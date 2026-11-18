@@ -1,0 +1,127 @@
+{
+  "telebirr|et-am": {
+    "fetched": 199,
+    "counts": {
+      "latin_unknown": 93,
+      "other": 5,
+      "amharic": 94,
+      "english_likely": 7
+    }
+  },
+  "telebirr|et-en": {
+    "fetched": 199,
+    "counts": {
+      "latin_unknown": 126,
+      "english_likely": 60,
+      "amharic": 9,
+      "other": 4
+    }
+  },
+  "telebirr|us-en": {
+    "fetched": 100,
+    "counts": {
+      "latin_unknown": 59,
+      "english_likely": 31,
+      "amharic": 8,
+      "other": 2
+    }
+  },
+  "cbe|et-am": {
+    "fetched": 103,
+    "counts": {
+      "amharic": 56,
+      "latin_unknown": 33,
+      "english_likely": 12,
+      "other": 2
+    }
+  },
+  "cbe|et-en": {
+    "fetched": 199,
+    "counts": {
+      "latin_unknown": 142,
+      "english_likely": 47,
+      "other": 2,
+      "amharic": 8
+    }
+  },
+  "cbe|us-en": {
+    "fetched": 100,
+    "counts": {
+      "latin_unknown": 74,
+      "english_likely": 21,
+      "other": 2,
+      "amharic": 3
+    }
+  },
+  "cbebirr_plus|et-am": {
+    "fetched": 34,
+    "counts": {
+      "other": 1,
+      "english_likely": 3,
+      "latin_unknown": 17,
+      "amharic": 13
+    }
+  },
+  "cbebirr_plus|et-en": {
+    "fetched": 199,
+    "counts": {
+      "latin_unknown": 118,
+      "english_likely": 70,
+      "amharic": 7,
+      "other": 4
+    }
+  },
+  "cbebirr_plus|us-en": {
+    "fetched": 100,
+    "counts": {
+      "latin_unknown": 61,
+      "english_likely": 34,
+      "amharic": 3,
+      "other": 2
+    }
+  },
+  "beu_delivery|et-am": {
+    "fetched": 0,
+    "counts": {}
+  },
+  "beu_delivery|et-en": {
+    "fetched": 199,
+    "counts": {
+      "english_likely": 168,
+      "amharic": 4,
+      "latin_unknown": 27
+    }
+  },
+  "beu_delivery|us-en": {
+    "fetched": 100,
+    "counts": {
+      "english_likely": 84,
+      "amharic": 3,
+      "latin_unknown": 13
+    }
+  },
+  "zmall|et-am": {
+    "fetched": 1,
+    "counts": {
+      "latin_unknown": 1
+    }
+  },
+  "zmall|et-en": {
+    "fetched": 199,
+    "counts": {
+      "latin_unknown": 40,
+      "english_likely": 154,
+      "other": 2,
+      "amharic": 3
+    }
+  },
+  "zmall|us-en": {
+    "fetched": 100,
+    "counts": {
+      "latin_unknown": 19,
+      "english_likely": 77,
+      "other": 2,
+      "amharic": 2
+    }
+  }
+}

@@ -1,0 +1,16 @@
+app,variant,fetched,amharic,english_likely,latin_unknown,other
+telebirr,et-am,199,94,7,93,5
+telebirr,et-en,199,9,60,126,4
+telebirr,us-en,100,8,31,59,2
+cbe,et-am,103,56,12,33,2
+cbe,et-en,199,8,47,142,2
+cbe,us-en,100,3,21,74,2
+cbebirr_plus,et-am,34,13,3,17,1
+cbebirr_plus,et-en,199,7,70,118,4
+cbebirr_plus,us-en,100,3,34,61,2
+beu_delivery,et-am,0,0,0,0,0
+beu_delivery,et-en,199,4,168,27,0
+beu_delivery,us-en,100,3,84,13,0
+zmall,et-am,1,0,0,1,0
+zmall,et-en,199,3,154,40,2
+zmall,us-en,100,2,77,19,2
