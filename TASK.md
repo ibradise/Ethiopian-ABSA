@@ -4,59 +4,68 @@
 
 ---
 
-## TASK 002 — Play Store Language-Verification Probe
+## TASK 003 (Revision) — Pure Play Store Collection + Re-fetch
 
-**Status:** Deliverable produced — awaiting user review
+**Status:** Old raw data removed — ready for re-fetch (awaiting user go-ahead)
 **Stage:** Phase 1 → Stage 1 (Data Collection)
 **Priority:** High
 
+### Why this revision exists
+
+The first TASK 003 run stored a heuristic `detected_language` field inside the raw
+records, reusing the weak `classify()` helper from the TASK 002 probe. That violated the
+separation of concerns: collection must store only source data + factual collection
+metadata. Language identification belongs to Stage 2, with a proper, evaluated method.
+
+Decision: delete the affected raw output, fix the collection script, re-fetch cleanly.
+No commit was made for the first TASK 003 run, so no history rewrite is needed.
+
 ### Objective
 
-Run a small, throttled probe of Google Play reviews for our target apps to measure the
-**actual language distribution** (Amharic / Afaan Oromoo / English / other) before
-committing to a full collection run. This is the verification step flagged in the
-TASK 001 report ("needs probe") — it must not be assumed.
+Re-collect the raw Play Store data with a **pure collection script** that stores only
+source fields and factual collection metadata — no interpretations, no language labels.
 
-### Context / Constraints
+### Changes already applied to `scripts/collect_play_reviews.py`
 
-- TASK 001 report (`docs/research/data_sources_report.md`) was reviewed and approved by the user.
-- Still **Stage 1** — no normalization, tokenization, or model work.
-- Throttle requests (sleep between calls) to respect Google Play's rate limits.
-- Raw probe data must be stored untouched; nothing overwrites existing data.
+- Removed `classify()` / language detection entirely (no `probe_play_reviews` import).
+- Added `schema_version = "raw_v1"` on every record and in the manifest `_meta`.
+- Added `collection_run_id` (UUID) per record and per manifest run.
+- Added `package_id`, `replied_at` to records.
+- Schema guard: refuses to append to files with a different/missing schema (protects
+  against mixing old and new data). Old manifest is archived, not overwritten.
+- Kept: throttling, retries with backoff, continuation paging (`count=199`),
+  dedupe/resume by `review_id`, per-run manifest, `KeyboardInterrupt` handling.
+- Excludes reviewer identity (`userName`/`userImage`) deliberately — privacy.
 
-### Scope (what to do)
+### New raw record schema
 
-1. Create a Python virtual environment (`.venv`) and install only:
-   `google-play-scraper`, `pandas` (dependency discipline per AGENTS.md §10).
-2. Probe apps (package IDs from TASK 001 report):
-   - `cn.tydic.ethiopay` (telebirr)
-   - `com.combanketh.mobilebanking` (CBE)
-   - `prod.cbe.birr` (CBEBirr Plus)
-   - `com.xmt.beu.applite` (beU Delivery)
-   - `com.zmall.user` (ZMall)
-3. Fetch ~200 reviews per app per storefront variant (throttled), e.g.:
-   `country='et', lang='am'` and `country='us', lang='en'`, sort NEWEST.
-4. Classify each review's language by script:
-   - Ethiopic range (U+1200–U+137F) → Amharic
-   - Latin script → check Oromo-specific keyword signal vs English
-   - No/empty text → count as "rating only"
-5. Store raw probe output in `data/raw/probe/` (JSONL, untouched) and produce
-   a summary table.
+`schema_version`, `collection_run_id`, `review_id`, `review_text`, `rating`,
+`review_date`, `app_version`, `thumbs_up`, `developer_reply`, `replied_at`,
+`platform`, `application`, `package_id`, `source_url`, `collected_at`,
+`storefront`, `storefront_lang`
 
-### Deliverables
+### Remaining steps (awaiting user command)
 
-- `data/raw/probe/<app>_<storefront>.jsonl` — raw probe reviews
-- `scripts/probe_play_reviews.py` — reusable probe script
-- `docs/research/play_probe_results.md` — language distribution table + recommendation
+1. ~~Move or delete the old raw output (`data/raw/play/`)~~ — done: old `data/raw/play/`
+   and the superseded collection report were removed. `data/raw/probe/` is kept as the
+   TASK 002 evidence. `data/raw/play/` is empty and ready for clean re-collection.
+2. Re-run collection with the updated script (depth decided by user).
+3. Validate: record counts, unique `review_id` audit, no language fields present.
+4. Write `docs/research/collection_report.md` using only objective statistics
+   (record counts, date ranges, script coverage) — no language claims.
+5. Update `PROGRESS.md`.
 
 ### Out of Scope
 
-- Full collection (thousands of reviews) — only the probe.
-- Annotation, normalization, tokenization.
+- Language identification / normalization (Stage 2).
+- Tokenization (Stage 3).
+- Any heuristic language labeling at collection time.
 
 ### Acceptance Criteria
 
-- [x] Probe runs successfully without errors for all listed apps.
-- [x] Actual language distribution measured and reported per app.
-- [x] Clear go / no-go recommendation for full collection (and from which storefronts).
-- [ ] TASK.md and PROGRESS.md updated.
+- [x] Collection script is independent of language detection.
+- [x] Schema versioning + guard prevent mixing old/new raw data.
+- [x] Old raw output moved or deleted (user decision).
+- [ ] Re-collection completes with zero unhandled errors.
+- [ ] Validation passes (counts, unique IDs, no language fields).
+- [ ] Collection report regenerated without language claims.

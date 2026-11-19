@@ -1,5 +1,10 @@
 # Play Store Language-Verification Probe — Results (TASK 002)
 
+> **Note (2026-11-19):** the probe's raw JSONL files are retained in `data/raw/probe/`
+> as the evidence for this first verification step. The labels quoted below are heuristic
+> estimates, not language ground truth, and are not used downstream; the authoritative
+> language work belongs to Stage 2.
+
 **Date:** 2026-11-17
 **Tool:** `google-play-scraper` 1.2.7 (Python 3.12, venv)
 **Script:** `scripts/probe_play_reviews.py` | **Raw data:** `data/raw/probe/*.jsonl` (untouched)
