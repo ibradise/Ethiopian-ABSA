@@ -6,7 +6,7 @@
 
 ## TASK 003 (Revision) — Pure Play Store Collection + Re-fetch
 
-**Status:** Old raw data removed — ready for re-fetch (awaiting user go-ahead)
+**Status:** Completed — re-fetched 2026-11-19, awaiting user review
 **Stage:** Phase 1 → Stage 1 (Data Collection)
 **Priority:** High
 
@@ -49,11 +49,13 @@ source fields and factual collection metadata — no interpretations, no languag
 1. ~~Move or delete the old raw output (`data/raw/play/`)~~ — done: old `data/raw/play/`
    and the superseded collection report were removed. `data/raw/probe/` is kept as the
    TASK 002 evidence. `data/raw/play/` is empty and ready for clean re-collection.
-2. Re-run collection with the updated script (depth decided by user).
-3. Validate: record counts, unique `review_id` audit, no language fields present.
-4. Write `docs/research/collection_report.md` using only objective statistics
-   (record counts, date ranges, script coverage) — no language claims.
-5. Update `PROGRESS.md`.
+2. ~~Re-run collection with the updated script (depth decided by user)~~ — done: B+ run
+   (`--max-per-variant 200000`) collected 33,272 unique records; the API returned empty
+   pages before the cap, so this is the practical ceiling (see report).
+3. ~~Validate: record counts, unique `review_id` audit, no language fields present~~ —
+   done: 33,272 records / 33,272 unique / 0 duplicates / 0 language fields.
+4. ~~Write `docs/research/collection_report.md`~~ — done, objective statistics only.
+5. ~~Update `PROGRESS.md`~~ — done.
 
 ### Out of Scope
 
@@ -66,6 +68,6 @@ source fields and factual collection metadata — no interpretations, no languag
 - [x] Collection script is independent of language detection.
 - [x] Schema versioning + guard prevent mixing old/new raw data.
 - [x] Old raw output moved or deleted (user decision).
-- [ ] Re-collection completes with zero unhandled errors.
-- [ ] Validation passes (counts, unique IDs, no language fields).
-- [ ] Collection report regenerated without language claims.
+- [x] Re-collection completes with zero unhandled errors.
+- [x] Validation passes (counts, unique IDs, no language fields).
+- [x] Collection report regenerated without language claims.
