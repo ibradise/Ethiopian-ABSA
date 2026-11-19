@@ -134,6 +134,13 @@ def build_record(r, app_name, app_id, country, lang, run_id, collected_at):
     }
 
 
+def seen_for_app(app_name):
+    seen = set()
+    for p in sorted(RAW_DIR.glob(f"{app_name}_*.jsonl")):
+        seen |= load_seen(p)
+    return seen
+
+
 def collect(app_name, app_id, country, lang, max_new, run_id, collected_at, app_seen):
     path = record_path(app_name, country, lang)
     assert_compatible(path)
@@ -145,6 +152,7 @@ def collect(app_name, app_id, country, lang, max_new, run_id, collected_at, app_
     page = 0
     new_total = 0
     error = None
+    exhausted = False
     started_at = now_iso()
     oldest = None
     newest = None
@@ -156,6 +164,7 @@ def collect(app_name, app_id, country, lang, max_new, run_id, collected_at, app_
                 break
             batch, token = result
             if not batch:
+                exhausted = True
                 break
             page += 1
             fresh = 0
@@ -176,6 +185,7 @@ def collect(app_name, app_id, country, lang, max_new, run_id, collected_at, app_
             f.flush()
             print(f"    page {page}: +{fresh} new (total new {new_total}, file {before + file_new})")
             if token is None:
+                exhausted = True
                 break
             if new_total < max_new:
                 time.sleep(THROTTLE_SECONDS)
@@ -184,7 +194,7 @@ def collect(app_name, app_id, country, lang, max_new, run_id, collected_at, app_
         status = "cap_reached"
     elif error:
         status = "error"
-    elif token is None:
+    elif exhausted:
         status = "complete"
     else:
         status = "partial"
@@ -215,6 +225,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-per-variant", type=int, default=5000)
     parser.add_argument("--apps", default=",".join(APPS))
+    parser.add_argument("--variants", default="et:am,et:en",
+                        help="comma-separated country:lang pairs, e.g. et:am,us:en")
     args = parser.parse_args()
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -222,7 +234,14 @@ def main():
     started_at = now_iso()
     collected_at = started_at
     apps = [a.strip() for a in args.apps.split(",") if a.strip()]
-    manifest = load_manifest(run_id, started_at, apps, VARIANTS)
+    variants = []
+    for pair in args.variants.split(","):
+        pair = pair.strip()
+        if not pair:
+            continue
+        country, lang = pair.split(":")
+        variants.append((country.strip(), lang.strip()))
+    manifest = load_manifest(run_id, started_at, apps, variants)
     manifest["_meta"]["last_run_id"] = run_id
     manifest["_meta"]["last_run_started_at"] = started_at
 
@@ -231,8 +250,8 @@ def main():
             if app_name not in APPS:
                 print(f"skip unknown app: {app_name}")
                 continue
-            app_seen = set()
-            for country, lang in VARIANTS:
+            app_seen = seen_for_app(app_name)
+            for country, lang in variants:
                 print(f"[{app_name}] {country}-{lang} (max {args.max_per_variant})")
                 entry = collect(app_name, APPS[app_name], country, lang,
                                 args.max_per_variant, run_id, collected_at, app_seen)

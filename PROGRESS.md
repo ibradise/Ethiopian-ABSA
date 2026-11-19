@@ -174,7 +174,30 @@ and the superseded `docs/research/collection_report.md`; removed `scripts/__pyca
 `data/raw/probe/` was restored from git and is kept as the TASK 002 verification
 evidence (heuristic labels, clearly marked provisional).
 
-**Next:** await user go-ahead to run the updated collection script.
+**Re-fetch (2026-11-19):** ran B+ deep collection
+(`--max-per-variant 200000`) on the pure script. Result: **33,272 unique records**,
+0 duplicates, 0 language fields, 1,741 (5.2%) with Ethiopic characters, 2014 → 2026.
+Full report at `docs/research/collection_report.md`.
+
+**Key finding — API ceiling:** Play returned empty pages before the cap for every
+variant (telebirr 91 pages / 17,969 records; CBE 57 / 11,243; CBEBirr 13 / 2,466).
+Expansion probes all failed to add reviews: `us`+`en` storefront returned the
+identical set, `Sort.MOST_RELEVANT` 0 new, star filters 1/5 0 new, `lang=om` 1 new in
+2,985. The collected volumes are the practical ceiling of this method.
+
+**Bug found and fixed:** dedupe was seeded only from the target file, so a new
+variant file could duplicate another variant's reviews. The `us`+`en` probe surfaced
+it (identical set collected twice). Fix: `seen_for_app()` seeds the guard from all
+`<app>_*.jsonl`; the duplicate files and their manifest entries were removed.
+Also added `--variants country:lang` CLI option and corrected `status` so an empty
+page marks a variant `complete` (with `stop_reason`) instead of `partial`.
+
+**Tests run:** `py_compile` OK; re-fetch completed with 0 errors; global duplicate
+audit 33,272/33,272 unique; no `language`/`detected_language` field present;
+cross-variant duplicate check verified against `et`+`en` (100% overlap detected).
+
+**Next:** user review of the re-fetched data and collection report, then approval to
+commit; afterwards Stage 2 (normalization + language handling) is the proposed task.
 
 
 
