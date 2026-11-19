@@ -51,7 +51,7 @@ Log of completed tasks, technical decisions, files, test results, and limitation
 ---
 
 ## TASK 002 — Play Store Language-Verification Probe
-**Status:** Completed (awaiting user review)
+**Status:** Completed — reviewed, approved, and committed (2026-11-17)
 **Date:** 2026-11-17
 
 ### What was done
@@ -89,7 +89,92 @@ Log of completed tasks, technical decisions, files, test results, and limitation
 - Afaan Oromoo review scarcity confirmed — corpus limitation documented.
 
 ### Next recommended task
-- **TASK 003 (proposed):** Full data collection run — throttled, continuation-token
-  loops for telebirr / CBE / CBEBirr Plus (+beU/ZMall supplementary), raw JSONL with
-  full metadata per AGENTS.md §7 schema, collection log per app. Awaiting approval.
+- **TASK 003 (in progress):** full Play Store collection run.
+
+---
+
+## TASK 003 — Full Play Store Data Collection
+**Status:** Completed (awaiting user review)
+**Date:** 2026-11-18
+
+### What was done
+- Wrote `scripts/collect_play_reviews.py`: resumable (skips existing `review_id`s),
+  throttled (0.8 s), retry/backoff, continuation-token paging (`count=199`), per-run
+  manifest at `data/raw/play/manifest.json`.
+- Fixed a resume flaw found during testing: the "caught up" early-stop skipped older
+  history when a previous run had capped mid-history. Removed; now always pages to end
+  or cap.
+- Ran capped test (300/variant, 2 apps), verified dedupe/resume, then full runs.
+- Collected **33,016 unique reviews** (0 duplicate IDs) across telebirr, CBE,
+  CBEBirr Plus, beU, ZMall; appended to immutable `data/raw/play/*.jsonl`.
+- Analyzed language distribution by hand sampling — discovered that the
+  `latin_unknown` pool contains transliterated Amharic and Afaan Oromoo in Latin script,
+  not just English.
+
+### Results
+- telebirr: 17,711 (973 script-Amharic) — more history remains available
+- CBE: 11,243 (462 script-Amharic) — history exhausted
+- CBEBirr Plus: 2,467 (90 script-Amharic) — history exhausted
+- beU 898 (21), ZMall 322 (5)
+- Total: 1,729 script-Amharic + 17,500 Latin-script mixed (incl. transliterated
+  Amharic/Oromo) + 13,217 heuristic-English
+- Date coverage: 2014 → 2026-11-17
+
+### Files created/modified
+- `scripts/collect_play_reviews.py`
+- `data/raw/play/*.jsonl` (10 files) + `manifest.json`
+- `docs/research/collection_report.md`
+- `TASK.md`, `PROGRESS.md`
+
+### Test results
+- Test run: dedupe and resume verified; second run produced 0 duplicates.
+- Full runs: 0 unhandled errors; manifest statuses `complete` or `cap_reached` only.
+- Duplicate audit: 33,016 records / 33,016 unique IDs.
+
+### Known limitations
+- Language labels are heuristic, not a trained classifier; `latin_unknown` mixes
+  languages (transliterated Amharic, Oromo, Arabic, informal English).
+- Play API exposes limited review history; `et-am` pools exhaust quickly.
+- telebirr still has unexploited depth if more Amharic volume is needed later.
+
+### Next recommended task
+- **TASK 004 (proposed):** Stage 2 — build language identification and
+  normalization/cleaning pipeline reading `data/raw/` and writing `data/processed/`
+  (Fidel homophone normalization, Qubee normalization, dedupe, noise removal,
+  code-switching/romanization handling), with raw-vs-processed demo output.
+  Awaiting approval.
+
+---
+
+## Correction — TASK 003 revised (2026-11-19)
+
+**What went wrong:** the first TASK 003 collection reused the TASK 002 probe's
+`classify()` heuristic and stored `detected_language` inside raw records. Collection
+must not contain interpretations; language ID belongs to Stage 2 with an evaluated
+method. The labels were also demonstrably incomplete (transliterated Amharic and Oromo
+were missed).
+
+**Decision:** delete the affected raw output, make the collection script pure, and
+re-fetch. The first TASK 003 run was never committed, so no history rewrite is needed.
+
+**Script changes applied:**
+- Removed all language-detection logic from collection.
+- Added `schema_version: "raw_v1"` per record and manifest `_meta`.
+- Added `collection_run_id`, `package_id`, `replied_at`.
+- Added schema guard that blocks appending to files with a different schema; old
+  manifests are archived rather than overwritten.
+- Retained throttling, backoff retries, continuation paging, dedupe/resume, manifest,
+  and interrupt handling.
+
+**Tests run:** `py_compile` OK; schema guard blocks the existing old-schema files;
+`build_record()` produces the new schema with no language field.
+
+**Cleanup done (2026-11-19):** removed the old enriched `data/raw/play/` (33k dataset)
+and the superseded `docs/research/collection_report.md`; removed `scripts/__pycache__/`.
+`data/raw/probe/` was restored from git and is kept as the TASK 002 verification
+evidence (heuristic labels, clearly marked provisional).
+
+**Next:** await user go-ahead to run the updated collection script.
+
+
 
