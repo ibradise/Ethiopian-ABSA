@@ -1,0 +1,70 @@
+seed = 42
+normalization_version = "norm_v1"
+audit_sample_size = 300
+min_chars = 3
+min_latin_score = 1
+
+[paths]
+raw_dir = "data/raw/play"
+processed_dir = "data/processed"
+raw_checksums = "data/raw/play/SHA256SUMS"
+
+[language_id]
+# Ethiopic letters / all letters
+ethiopic_am_ratio = 0.70
+ethiopic_mixed_min = 0.30
+# minimum Ethiopic letters for a Latin-dominant row to count as mixed
+mixed_min_ethiopic = 3
+
+markers_om = [
+  "maal", "maali", "akkanaa", "akka", "hanga", "yeroo", "waan", "kana", "sana",
+  "nama", "namoonni", "fayyaa", "fayyadama", "fayyadamu", "dandeettii", "dandeessa",
+  "qopheessuu", "galmee", "herrega", "maallaqaa", "maallaqa", "liqii", "baankii",
+  "baanka", "walqunnamtii", "saffisa", "nagaa", "amanamummaa", "gaarii", "badaa",
+  "guddaa", "xiqqaa", "jira", "jiraachuu", "irratti", "keessaa", "keessa", "harkisa",
+  "harkisuu", "argachuu", "argadhaa", "barbaachisa", "barbaadan", "sirreessaa",
+  "sirreessuu", "mirkaneeffannoo", "tokko", "lama", "sadii", "hedduu", "baayee",
+  "baay'ee", "ofii", "isaan", "isheen", "itti", "garuu", "ammoo", "tollaa", "tole",
+  "galatoomaa", "galatoomi", "dhiifama", "yaboo", "wuu", "anfici", "lasoodag",
+  "duwwaa", "gadi", "ol", "qulqullina", "sirna", "ajaja", "deebii", "gaafii",
+]
+
+markers_am_translit = [
+  "birr", "birru", "laboch", "amarachu", "amarach", "hzb", "yegna", "yene",
+  "selam", "tena", "dehna", "ameseginalehu", "amesegnalew", "betam", "wanaw",
+  "minim", "alchalkum", "enkwan", "des", "yichalal",
+  "yiset", "yiseral", "aychalem", "aychalkum", "tolo", "neger", "negeroch",
+  "setoch", "lijoch", "abatoch", "wondim", "wondime", "gobez", "konjo", "tiru",
+  "metfo", "kefu", "kifu", "leba", "endet", "inekwan", "minalew", "yemilew",
+  "yemile", "esu", "eset", "ersu", "erset", "sint", "yehe", "yehen", "yegn",
+]
+
+markers_en = [
+  "the", "a", "an", "is", "are", "was", "were", "be", "been", "to", "of", "and",
+  "or", "but", "in", "on", "for", "with", "this", "that", "it", "its", "i", "you",
+  "he", "she", "we", "they", "my", "your", "our", "their", "not", "no", "yes",
+  "very", "good", "bad", "best", "worst", "app", "apps", "update", "please", "fix",
+  "work", "working", "works", "time", "service", "bank", "banking", "account",
+  "transaction", "money", "mobile", "phone", "use", "using", "used", "can", "cannot",
+  "don't", "doesn't", "didn't", "have", "has", "had", "will", "would", "should",
+  "could", "from", "by", "at", "as", "if", "then", "so", "do", "does", "did", "get",
+  "got", "make", "made", "error", "problem", "issue", "slow", "fast", "easy",
+  "difficult", "nice", "great", "excellent", "terrible", "worse", "thanks", "thank",
+  "love", "like", "hate", "need", "want", "again", "still", "after", "before",
+  "when", "what", "why", "how", "all", "any", "some", "more", "most", "okay",
+]
+
+[language_id.weights]
+om = 2
+am_translit = 2
+en = 1
+
+[language_id.om_suffixes]
+# suffix -> weight (Oromo Qubee morphology cues)
+"uu" = 1
+"aa" = 1
+"tti" = 1
+"dha" = 1
+"dhaan" = 1
+"oota" = 1
+"ootni" = 1
