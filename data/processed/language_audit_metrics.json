@@ -1,0 +1,56 @@
+{
+  "rows": 300,
+  "accuracy": 0.907,
+  "per_class": {
+    "am": {
+      "support": 57,
+      "tp": 55,
+      "fp": 1,
+      "precision": 0.982,
+      "recall": 0.965,
+      "f1": 0.973
+    },
+    "om": {
+      "support": 60,
+      "tp": 59,
+      "fp": 3,
+      "precision": 0.952,
+      "recall": 0.983,
+      "f1": 0.967
+    },
+    "en": {
+      "support": 124,
+      "tp": 104,
+      "fp": 2,
+      "precision": 0.981,
+      "recall": 0.839,
+      "f1": 0.904
+    },
+    "mixed": {
+      "support": 33,
+      "tp": 32,
+      "fp": 5,
+      "precision": 0.865,
+      "recall": 0.97,
+      "f1": 0.914
+    },
+    "unknown": {
+      "support": 26,
+      "tp": 22,
+      "fp": 17,
+      "precision": 0.564,
+      "recall": 0.846,
+      "f1": 0.677
+    }
+  },
+  "confusion": {
+    "am->unknown": 2,
+    "om->unknown": 1,
+    "en->am": 1,
+    "en->mixed": 5,
+    "en->unknown": 14,
+    "mixed->om": 1,
+    "unknown->om": 2,
+    "unknown->en": 2
+  }
+}

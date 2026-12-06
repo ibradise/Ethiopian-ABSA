@@ -1,0 +1,35 @@
+{
+  "built_at": "2026-12-06T08:39:23.617439+00:00",
+  "config_file": "configs/stage2.toml",
+  "config_hash": "7436046b4b034020013328625636025b529bbc41408b67cab15692a233924011",
+  "dropped_by_reason": {
+    "duplicate_text": 10859,
+    "empty_after_clean": 951,
+    "no_letters": 277
+  },
+  "dropped_records": 12087,
+  "kept_records": 21185,
+  "language_counts": {
+    "am": 1485,
+    "en": 16387,
+    "mixed": 222,
+    "om": 286,
+    "unknown": 2805
+  },
+  "normalization_version": "norm_v1",
+  "processing_run_id": "39a1f791-d452-5c1c-a444-996b06504fa8",
+  "raw_checksums": {
+    "beu_delivery_et_am.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "beu_delivery_et_en.jsonl": "3a8195e51cbce676bec64803e1bd267db727dc307da61bc17d64ac448b21d39d",
+    "cbe_et_am.jsonl": "de33cefed61ea56f8c6b877ddc2b9c7ee4b4f12b439bde0084fd3565b868b4bd",
+    "cbe_et_en.jsonl": "24805e0a8141ef6e9e674d3cac73e3b5c11f562db5e04fbf0179fbdde16e1289",
+    "cbebirr_plus_et_am.jsonl": "a9500efcf036ae7411c2f55c9244e397d1ccd8c588d90487def1bce05f908a54",
+    "cbebirr_plus_et_en.jsonl": "47ba238d4e47ea7fe60bfb270e734a22d9638b21a9c63383a095f494d0d49503",
+    "manifest.json": "428e1ffd7c2337a40512083d6d7981c2e9b8f7643f812469c0d768b024fcfd71",
+    "telebirr_et_am.jsonl": "ba36c69a1411459e2bfe2d4c5dcb49e4352760171cd530f7aaef8264ee50f04e",
+    "telebirr_et_en.jsonl": "0a365135e6e1848b76be390cdbe9598decaf07985d373265e78c464a1173b2b9",
+    "zmall_et_am.jsonl": "7bc15d05f02ccc4d59233eebeb16cf638a65a4860c0aea9f2532700ec76992d8",
+    "zmall_et_en.jsonl": "6e2f602b3b522bddf1a4b7e754975608081ce8536c1f80f368ac30b3a4e1770b"
+  },
+  "raw_records": 33272
+}

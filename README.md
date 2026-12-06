@@ -12,6 +12,8 @@ Tokenization) are the current submission scope.
 |---|---|---|
 | TASK 001 | Data source research & collection strategy | Completed |
 | TASK 002 | Play Store language-verification probe | Completed |
+| TASK 003 | Full raw Play Store collection (33,272 reviews) | Completed |
+| TASK 004 | Normalization, cleaning & language ID | Completed |
 
 ## Project Structure
 
@@ -20,11 +22,18 @@ Tokenization) are the current submission scope.
 ├── AGENTS.md              # project context and rules
 ├── TASK.md                # current task
 ├── PROGRESS.md            # completed tasks, decisions, limitations
-├── requirements.txt
+├── README.md
+├── requirements.txt       # direct dependencies
+├── requirements.lock      # full pinned environment (pip freeze)
+├── configs/
+│   └── stage2.toml        # Stage 2 parameters, markers, seed
 ├── data/
-│   └── raw/               # immutable collected data (probe output so far)
+│   ├── raw/               # immutable collected data (never edited)
+│   │   ├── play/          # 33,272 reviews + manifest + SHA256SUMS
+│   │   └── probe/         # TASK 002 probe evidence
+│   └── processed/         # derived, rebuildable Stage 2 output
 ├── docs/
-│   └── research/          # research reports
+│   └── research/          # research and pipeline reports
 └── scripts/               # collection and processing scripts
 ```
 
@@ -52,9 +61,35 @@ curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py
 
 ## Running
 
+### Stage 1 — collection (writes `data/raw/play/`)
+
 ```bash
-.venv/bin/python scripts/probe_play_reviews.py
+.venv/bin/python scripts/collect_play_reviews.py --max-per-variant 200000
 ```
 
-Probe output is written to `data/raw/probe/` as JSONL plus summary files.
-Raw data is never modified or overwritten.
+Resumable and deduplicated; never modifies existing raw records. The Play API
+returns a bounded pool (~18k for Telebirr), so deeper caps do not add data.
+
+### Stage 2 — normalization, cleaning, language ID (writes `data/processed/`)
+
+```bash
+.venv/bin/python scripts/build_processed.py
+```
+
+Verifies raw checksums, then writes `reviews.jsonl`, `dropped.jsonl`, `stats.json`.
+The build is idempotent: same raw data + config → identical output.
+
+Language identification is a documented **heuristic baseline** (rule-based), not a
+state-of-the-art model; see the limitations and future-work note in
+`docs/research/normalization_report.md`.
+
+Optional language-ID audit:
+
+```bash
+.venv/bin/python scripts/audit_language_id.py --make    # draw 300-row sample
+.venv/bin/python scripts/audit_language_id.py --score   # score after labeling
+```
+
+Raw data is never modified. Processed data can be deleted and rebuilt at any time.
+Reports: `docs/research/collection_report.md`,
+`docs/research/normalization_report.md`.

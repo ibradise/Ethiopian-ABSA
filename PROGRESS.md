@@ -199,5 +199,63 @@ cross-variant duplicate check verified against `et`+`en` (100% overlap detected)
 **Next:** user review of the re-fetched data and collection report, then approval to
 commit; afterwards Stage 2 (normalization + language handling) is the proposed task.
 
+---
+
+## TASK 004 — Stage 2: Normalization, Cleaning & Language Identification
+**Status:** Completed — implemented 2026-12-06, awaiting user review
+**Date:** 2026-12-06
+
+### What was done
+- Added light reproducibility: `configs/stage2.toml`, `requirements.lock`,
+  `data/raw/play/SHA256SUMS`; build verifies raw checksums and derives a deterministic
+  `processing_run_id` (UUID5 of config hash + raw checksums).
+- Wrote `scripts/build_processed.py`: Amharic homophone normalization (vowel order
+  preserved), Ethiopic punctuation → ASCII, URL/@mention removal, whitespace collapse,
+  Latin case folding + repeat collapse for Qubee, exact-duplicate removal, noise removal,
+  rule-based language ID (`am`/`om`/`en`/`mixed`/`unknown`).
+- Wrote `scripts/audit_language_id.py` (`--make`, `--score`, `--rescore`).
+- Created a stratified 300-review audit sample and labeled it with the AI assistant
+  (provisional; human verification pending); computed per-class metrics.
+- Fixed a rules flaw found by the audit: brand names (`telebirr`, `cbe`, …) were counted
+  as Amharic-transliteration evidence, mislabeling English reviews as `mixed`.
+  Removing brand tokens raised overall audit accuracy from 0.763 to 0.907.
+- Wrote `docs/research/normalization_report.md`; updated `README.md`, `TASK.md`.
+
+### Results
+- Raw 33,272 → kept **21,185**; dropped 12,087 (`duplicate_text` 10,859,
+  `empty_after_clean` 951, `no_letters` 277); every drop recorded in `dropped.jsonl`.
+- Languages: `en` 16,387 · `unknown` 2,805 · `am` 1,485 · `om` 286 · `mixed` 222.
+- Audit (300 rows, seed 42, labels produced by the AI assistant — provisional):
+  accuracy **0.907**; F1 am 0.973, om 0.967, en 0.904, mixed 0.914, unknown 0.677.
+- Build is idempotent (second run byte-identical `reviews.jsonl`); raw verified unchanged
+  by checksums.
+
+### Files created/modified
+- `scripts/build_processed.py`, `scripts/audit_language_id.py`
+- `configs/stage2.toml`, `requirements.lock`, `data/raw/play/SHA256SUMS`
+- `data/processed/reviews.jsonl`, `dropped.jsonl`, `stats.json`,
+  `language_audit_labeled.tsv`, `language_audit_metrics.json`,
+  `language_audit_labels.tsv`
+- `docs/research/normalization_report.md`, `README.md`, `TASK.md`, `PROGRESS.md`
+
+### Test results
+- `py_compile` OK for both scripts; build runs end-to-end without errors.
+- Idempotence verified via SHA-256 of `reviews.jsonl` across two builds.
+- Raw checksum verification passes; audit scoring runs (300 labeled rows).
+
+### Known limitations
+- Rule-based language ID: strong am/om precision (0.98/0.95) but English recall 0.84 on
+  very short fragments; `unknown` (13.2%) is an "insufficient evidence" bucket.
+- LID is a **documented heuristic baseline**, not SOTA. Audit labels are AI-produced
+  and were used to tune the rules (optimistic); human verification + κ pending.
+  Decision (2026-12-06): keep the baseline for Phase 1; a GlotLID/AfroLID-based upgrade
+  is documented as future work (see `normalization_report.md`).
+- Afaan Oromoo exists only in Latin script; 286 rows detected.
+- Half of raw rows are exact-text duplicates (generic reviews); one copy kept.
+
+### Next recommended task
+- **TASK 005 (proposed):** Stage 3 — custom BPE/WordPiece tokenizer trained on
+  `normalized_text`, with token-split inspection for Amharic/Oromo. Awaiting approval.
+
 
 
