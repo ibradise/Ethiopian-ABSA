@@ -1,0 +1,105 @@
+{
+  "dataset": "afrisenti-semeval/afrisent-semeval-2023",
+  "fetch_run_id": "8412692b-57e9-5b91-817b-8e79497421f4",
+  "fetch_version": "external_v1",
+  "fetched_at": "2026-12-07T13:01:28.085818+00:00",
+  "files": [
+    {
+      "bytes": 1128020,
+      "config": "amh",
+      "file": "data/external/raw/afrisenti/amh/train.tsv",
+      "kept": {
+        "am": 5975
+      },
+      "language_counts": {
+        "am": 5984
+      },
+      "path": "data/amh/train.tsv",
+      "rows": 5984,
+      "sha256": "70408ef3dc742039d23347fa8d8ef553a01de4624c67153259d8f5223de84fca",
+      "split": "train",
+      "target": {
+        "am": 5984
+      }
+    },
+    {
+      "bytes": 280350,
+      "config": "amh",
+      "file": "data/external/raw/afrisenti/amh/validation.tsv",
+      "kept": {
+        "am": 1497
+      },
+      "language_counts": {
+        "am": 1497
+      },
+      "path": "data/amh/dev.tsv",
+      "rows": 1497,
+      "sha256": "b5b803b7591eb8b45710131f8ea263d369794ff5e681b327c5a605df01c796f8",
+      "split": "validation",
+      "target": {
+        "am": 1497
+      }
+    },
+    {
+      "bytes": 404163,
+      "config": "amh",
+      "file": "data/external/raw/afrisenti/amh/test.tsv",
+      "kept": {
+        "am": 1999
+      },
+      "language_counts": {
+        "am": 1999
+      },
+      "path": "data/amh/test.tsv",
+      "rows": 1999,
+      "sha256": "a3b2425d20af63371c20dd8c5248ffec7317454a7bad513fa58e00de81669819",
+      "split": "test",
+      "target": {
+        "am": 1999
+      }
+    },
+    {
+      "bytes": 65893,
+      "config": "orm",
+      "file": "data/external/raw/afrisenti/orm/validation.tsv",
+      "kept": {
+        "om": 396
+      },
+      "language_counts": {
+        "om": 396
+      },
+      "path": "data/orm/dev.tsv",
+      "rows": 396,
+      "sha256": "38ec2d527b6b0619c63a5bb485f1f8ff8a76117045f15d8b4d2173722d982a9f",
+      "split": "validation",
+      "target": {
+        "om": 396
+      }
+    },
+    {
+      "bytes": 418590,
+      "config": "orm",
+      "file": "data/external/raw/afrisenti/orm/test.tsv",
+      "kept": {
+        "om": 2096
+      },
+      "language_counts": {
+        "om": 2096
+      },
+      "path": "data/orm/test.tsv",
+      "rows": 2096,
+      "sha256": "225425705a7db79b2ae9ed01e91ad07e1ae20fcccf2461f8744352a63c1d5fb3",
+      "split": "test",
+      "target": {
+        "om": 2096
+      }
+    }
+  ],
+  "kept_before_dedupe": 11963,
+  "license": "CC-BY-4.0",
+  "raw_rows": 11972,
+  "revision": "5aec3cfcf87b59f885e98641f72e52182776429d",
+  "slug": "afrisenti",
+  "target_rows": 11972,
+  "task": "sentiment"
+}

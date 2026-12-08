@@ -1,0 +1,123 @@
+{
+  "dataset": "Tadesse/EthioEmo",
+  "fetch_run_id": "8412692b-57e9-5b91-817b-8e79497421f4",
+  "fetch_version": "external_v1",
+  "fetched_at": "2026-12-07T13:01:30.691304+00:00",
+  "files": [
+    {
+      "bytes": 1002371,
+      "config": "amh",
+      "file": "data/external/raw/ethioemo/amh/train.csv",
+      "kept": {
+        "am": 3549
+      },
+      "language_counts": {
+        "am": 3549
+      },
+      "path": "train/amh.csv",
+      "rows": 3549,
+      "sha256": "6cef364f1eaffd903f46df1962d4efc64855ec23e41d7af3cceecaaee66f21e8",
+      "split": "train",
+      "target": {
+        "am": 3549
+      }
+    },
+    {
+      "bytes": 169990,
+      "config": "amh",
+      "file": "data/external/raw/ethioemo/amh/validation.csv",
+      "kept": {
+        "am": 592
+      },
+      "language_counts": {
+        "am": 592
+      },
+      "path": "dev/amh.csv",
+      "rows": 592,
+      "sha256": "5c49f4b14bd8d75c1c2a6b218fc15bcc3080359e1ef935ec0cc7d3d99e921969",
+      "split": "validation",
+      "target": {
+        "am": 592
+      }
+    },
+    {
+      "bytes": 503787,
+      "config": "amh",
+      "file": "data/external/raw/ethioemo/amh/test.csv",
+      "kept": {
+        "am": 1774
+      },
+      "language_counts": {
+        "am": 1774
+      },
+      "path": "test/amh.csv",
+      "rows": 1774,
+      "sha256": "0510394dec6c40f618f2beafcf89717805915f3cbf6f58b67d8e6583de5f1ac3",
+      "split": "test",
+      "target": {
+        "am": 1774
+      }
+    },
+    {
+      "bytes": 646622,
+      "config": "orm",
+      "file": "data/external/raw/ethioemo/orm/train.csv",
+      "kept": {
+        "om": 3442
+      },
+      "language_counts": {
+        "om": 3442
+      },
+      "path": "train/orm.csv",
+      "rows": 3442,
+      "sha256": "025291ec11e5f7e0f9ed7b0169162a65e4752413030c374e76b6172cceeda306",
+      "split": "train",
+      "target": {
+        "om": 3442
+      }
+    },
+    {
+      "bytes": 109554,
+      "config": "orm",
+      "file": "data/external/raw/ethioemo/orm/validation.csv",
+      "kept": {
+        "om": 574
+      },
+      "language_counts": {
+        "om": 574
+      },
+      "path": "dev/orm.csv",
+      "rows": 574,
+      "sha256": "975da911137c29f946b04a82a618d91146a913f5fc50c2edf5998c8fcd56fb3b",
+      "split": "validation",
+      "target": {
+        "om": 574
+      }
+    },
+    {
+      "bytes": 320868,
+      "config": "orm",
+      "file": "data/external/raw/ethioemo/orm/test.csv",
+      "kept": {
+        "om": 1721
+      },
+      "language_counts": {
+        "om": 1721
+      },
+      "path": "test/orm.csv",
+      "rows": 1721,
+      "sha256": "98d346b69930d031c8d756b7b02e04ac28e4fed31fa2207bb90eb2bf1d16967d",
+      "split": "test",
+      "target": {
+        "om": 1721
+      }
+    }
+  ],
+  "kept_before_dedupe": 11652,
+  "license": "MIT",
+  "raw_rows": 11652,
+  "revision": "6f3481401e01cdf421d12f9105146aea806ef205",
+  "slug": "ethioemo",
+  "target_rows": 11652,
+  "task": "emotion"
+}

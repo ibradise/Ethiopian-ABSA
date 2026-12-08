@@ -14,6 +14,7 @@ Tokenization) are the current submission scope.
 | TASK 002 | Play Store language-verification probe | Completed |
 | TASK 003 | Full raw Play Store collection (33,272 reviews) | Completed |
 | TASK 004 | Normalization, cleaning & language ID | Completed |
+| TASK 005 | External Amharic/Oromo benchmarks (EthioNLP/HF) | Completed |
 
 ## Project Structure
 
@@ -26,11 +27,14 @@ Tokenization) are the current submission scope.
 ├── requirements.txt       # direct dependencies
 ├── requirements.lock      # full pinned environment (pip freeze)
 ├── configs/
-│   └── stage2.toml        # Stage 2 parameters, markers, seed
+│   ├── stage2.toml        # Stage 2 parameters, markers, seed
+│   └── external.toml      # pinned external datasets, revisions, filters
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 33,272 reviews + manifest + SHA256SUMS
 │   │   └── probe/         # TASK 002 probe evidence
+│   ├── external/          # external benchmarks: manifests + SHA256SUMS tracked,
+│   │                      # raw payloads gitignored
 │   └── processed/         # derived, rebuildable Stage 2 output
 ├── docs/
 │   └── research/          # research and pipeline reports
@@ -93,3 +97,16 @@ Optional language-ID audit:
 Raw data is never modified. Processed data can be deleted and rebuilt at any time.
 Reports: `docs/research/collection_report.md`,
 `docs/research/normalization_report.md`.
+
+### Stage 1 (external) — Amharic/Oromo benchmark data (writes `data/external/`)
+
+```bash
+.venv/bin/python scripts/fetch_external.py           # download + build corpus
+.venv/bin/python scripts/fetch_external.py --verify   # checksums and counts
+```
+
+Pinned to committed revisions (AfriSenti official GitHub; EthioSenti, EthioEmo,
+EthioHate on Hugging Face). Only `am`/`om` rows are kept; raw payloads and the
+derived corpus are gitignored. Output: ~82k normalized, deduplicated rows for
+Stage 3/4. See `docs/research/external_data_report.md` and
+`data/external/README.md`.
