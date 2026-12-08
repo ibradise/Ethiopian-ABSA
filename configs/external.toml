@@ -1,0 +1,214 @@
+# TASK 005 — external Amharic/Oromo benchmark data.
+#
+# Every dataset is pinned to a Hugging Face commit SHA. Counts are the rows
+# served on 2026-12-07 and are asserted during fetch. Raw payloads and the
+# derived corpus are intentionally not tracked by git (see .gitignore).
+
+seed = 42
+normalization_version = "norm_v1"
+min_chars = 3
+fetch_version = "external_v1"
+
+[paths]
+raw_dir = "data/external/raw"
+manifest_dir = "data/external/manifests"
+checksums = "data/external/SHA256SUMS"
+processed_dir = "data/processed"
+corpus = "data/processed/external_corpus.jsonl"
+dropped = "data/processed/external_dropped.jsonl"
+stats = "data/processed/external_stats.json"
+
+# ---------------------------------------------------------------------------
+# 1. AfriSenti (official GitHub release, CC BY 4.0).
+#    The masakhane/afrisenti HF mirror has a broken `orm` train split (English
+#    data), so we use the official repository pinned to a commit instead.
+#    Oromo has no public train split: dev 396 + test 2,096 = 2,492 rows.
+# ---------------------------------------------------------------------------
+[[datasets]]
+slug = "afrisenti"
+repo_id = "afrisenti-semeval/afrisent-semeval-2023"
+revision = "5aec3cfcf87b59f885e98641f72e52182776429d"
+source = "github"
+license = "CC-BY-4.0"
+task = "sentiment"
+format = "tsv"
+text_field = "tweet"
+label_field = "label"
+precedence = 1
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "train"
+path = "data/amh/train.tsv"
+expected_rows = 5984
+expected_kept = { am = 5984 }
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "validation"
+path = "data/amh/dev.tsv"
+expected_rows = 1497
+expected_kept = { am = 1497 }
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "test"
+path = "data/amh/test.tsv"
+expected_rows = 1999
+expected_kept = { am = 1999 }
+
+[[datasets.files]]
+config = "orm"
+language = "om"
+split = "validation"
+path = "data/orm/dev.tsv"
+expected_rows = 396
+expected_kept = { om = 396 }
+
+[[datasets.files]]
+config = "orm"
+language = "om"
+split = "test"
+path = "data/orm/test.tsv"
+expected_rows = 2096
+expected_kept = { om = 2096 }
+
+# ---------------------------------------------------------------------------
+# 2. EthioSenti — sentiment tweets, MIT. Keep amh/oro only (drop tig).
+# ---------------------------------------------------------------------------
+[[datasets]]
+slug = "ethiosenti"
+repo_id = "EthioNLP/EthioSenti"
+revision = "cd1caed9b4d0c0089145bfdb18ca4919f4a9a4d3"
+license = "MIT"
+task = "sentiment"
+format = "csv"
+text_field = "tweet"
+label_field = "label"
+language_field = "language"
+language_map = { amh = "am", oro = "om" }
+precedence = 2
+
+[[datasets.files]]
+config = "default"
+split = "train"
+path = "train.csv"
+expected_rows = 47412
+expected_kept = { am = 6636, om = 1744 }
+
+[[datasets.files]]
+config = "default"
+split = "validation"
+path = "dev.csv"
+expected_rows = 6774
+expected_kept = { am = 948, om = 249 }
+
+[[datasets.files]]
+config = "default"
+split = "test"
+path = "test.csv"
+expected_rows = 13550
+expected_kept = { am = 1896, om = 499 }
+
+# ---------------------------------------------------------------------------
+# 3. EthioEmo — multi-label emotion, MIT. Emotion labels are NOT sentiment.
+# ---------------------------------------------------------------------------
+[[datasets]]
+slug = "ethioemo"
+repo_id = "Tadesse/EthioEmo"
+revision = "6f3481401e01cdf421d12f9105146aea806ef205"
+license = "MIT"
+task = "emotion"
+format = "csv"
+text_field = "text"
+id_field = "id"
+label_fields = ["anger", "disgust", "fear", "joy", "sadness", "surprise"]
+precedence = 3
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "train"
+path = "train/amh.csv"
+expected_rows = 3549
+expected_kept = { am = 3549 }
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "validation"
+path = "dev/amh.csv"
+expected_rows = 592
+expected_kept = { am = 592 }
+
+[[datasets.files]]
+config = "amh"
+language = "am"
+split = "test"
+path = "test/amh.csv"
+expected_rows = 1774
+expected_kept = { am = 1774 }
+
+[[datasets.files]]
+config = "orm"
+language = "om"
+split = "train"
+path = "train/orm.csv"
+expected_rows = 3442
+expected_kept = { om = 3442 }
+
+[[datasets.files]]
+config = "orm"
+language = "om"
+split = "validation"
+path = "dev/orm.csv"
+expected_rows = 574
+expected_kept = { om = 574 }
+
+[[datasets.files]]
+config = "orm"
+language = "om"
+split = "test"
+path = "test/orm.csv"
+expected_rows = 1721
+expected_kept = { om = 1721 }
+
+# ---------------------------------------------------------------------------
+# 4. EthioHate — Amharic/Oromo text, MIT. Labels are inconsistent and are
+#    intentionally NOT used; this supplies unsupervised text only.
+# ---------------------------------------------------------------------------
+[[datasets]]
+slug = "ethiohate"
+repo_id = "EthioNLP/EthioHate"
+revision = "4d8e4daaf67b9ec2efb251fc99794fd3f97cc3da"
+license = "MIT"
+task = "text"
+format = "csv"
+text_field = "text"
+language_field = "language"
+language_map = { amh = "am", orm = "om" }
+precedence = 4
+
+[[datasets.files]]
+config = "default"
+split = "train"
+path = "train.csv"
+expected_rows = 45553
+expected_kept = { am = 36585, om = 8968 }
+
+[[datasets.files]]
+config = "default"
+split = "validation"
+path = "validation.csv"
+expected_rows = 6508
+expected_kept = { am = 5227, om = 1281 }
+
+[[datasets.files]]
+config = "default"
+split = "test"
+path = "test.csv"
+expected_rows = 13016
+expected_kept = { am = 10453, om = 2563 }

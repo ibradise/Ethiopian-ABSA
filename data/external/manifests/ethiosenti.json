@@ -1,0 +1,81 @@
+{
+  "dataset": "EthioNLP/EthioSenti",
+  "fetch_run_id": "8412692b-57e9-5b91-817b-8e79497421f4",
+  "fetch_version": "external_v1",
+  "fetched_at": "2026-12-07T13:01:29.481015+00:00",
+  "files": [
+    {
+      "bytes": 11138009,
+      "config": "default",
+      "file": "data/external/raw/ethiosenti/default/train.csv",
+      "kept": {
+        "am": 6627,
+        "om": 1744
+      },
+      "language_counts": {
+        "amh": 6636,
+        "oro": 1744,
+        "tig": 39032
+      },
+      "path": "train.csv",
+      "rows": 47412,
+      "sha256": "7cb8404dd0b90ef4115c2b43aca2c4d5c8c265ade9e24c3e8080756d7f14e244",
+      "split": "train",
+      "target": {
+        "am": 6636,
+        "om": 1744
+      }
+    },
+    {
+      "bytes": 1615643,
+      "config": "default",
+      "file": "data/external/raw/ethiosenti/default/validation.csv",
+      "kept": {
+        "am": 948,
+        "om": 249
+      },
+      "language_counts": {
+        "amh": 948,
+        "oro": 249,
+        "tig": 5577
+      },
+      "path": "dev.csv",
+      "rows": 6774,
+      "sha256": "eb81a512494b1ad3c381628f15756ca390d22c602e78e82f350dc69b69affc3a",
+      "split": "validation",
+      "target": {
+        "am": 948,
+        "om": 249
+      }
+    },
+    {
+      "bytes": 3029699,
+      "config": "default",
+      "file": "data/external/raw/ethiosenti/default/test.csv",
+      "kept": {
+        "am": 1896,
+        "om": 499
+      },
+      "language_counts": {
+        "amh": 1896,
+        "oro": 499,
+        "tig": 11155
+      },
+      "path": "test.csv",
+      "rows": 13550,
+      "sha256": "616ffdce8c86320e01439f9eb265e6f406bc757e9a530267b1256ca370f55622",
+      "split": "test",
+      "target": {
+        "am": 1896,
+        "om": 499
+      }
+    }
+  ],
+  "kept_before_dedupe": 11963,
+  "license": "MIT",
+  "raw_rows": 67736,
+  "revision": "cd1caed9b4d0c0089145bfdb18ca4919f4a9a4d3",
+  "slug": "ethiosenti",
+  "target_rows": 11972,
+  "task": "sentiment"
+}

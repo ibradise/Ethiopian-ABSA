@@ -1,0 +1,78 @@
+{
+  "dataset": "EthioNLP/EthioHate",
+  "fetch_run_id": "8412692b-57e9-5b91-817b-8e79497421f4",
+  "fetch_version": "external_v1",
+  "fetched_at": "2026-12-07T13:01:36.244455+00:00",
+  "files": [
+    {
+      "bytes": 9793414,
+      "config": "default",
+      "file": "data/external/raw/ethiohate/default/train.csv",
+      "kept": {
+        "am": 36559,
+        "om": 8967
+      },
+      "language_counts": {
+        "amh": 36585,
+        "orm": 8968
+      },
+      "path": "train.csv",
+      "rows": 45553,
+      "sha256": "6926dd1bab7629297707bd7ae84216e28c852de1b92861ab732406ccbf37f51f",
+      "split": "train",
+      "target": {
+        "am": 36585,
+        "om": 8968
+      }
+    },
+    {
+      "bytes": 1286269,
+      "config": "default",
+      "file": "data/external/raw/ethiohate/default/validation.csv",
+      "kept": {
+        "am": 5227,
+        "om": 1281
+      },
+      "language_counts": {
+        "amh": 5227,
+        "orm": 1281
+      },
+      "path": "validation.csv",
+      "rows": 6508,
+      "sha256": "a7bfde63e0506e7fcaa1c3dbe649f7695d9c10b97e20115069c1f0035396f3ba",
+      "split": "validation",
+      "target": {
+        "am": 5227,
+        "om": 1281
+      }
+    },
+    {
+      "bytes": 2420452,
+      "config": "default",
+      "file": "data/external/raw/ethiohate/default/test.csv",
+      "kept": {
+        "am": 10453,
+        "om": 2563
+      },
+      "language_counts": {
+        "amh": 10453,
+        "orm": 2563
+      },
+      "path": "test.csv",
+      "rows": 13016,
+      "sha256": "ce7a82b97a4201f646f5a0ecf548563a9d7802a544e23c7e932703c84f037176",
+      "split": "test",
+      "target": {
+        "am": 10453,
+        "om": 2563
+      }
+    }
+  ],
+  "kept_before_dedupe": 65050,
+  "license": "MIT",
+  "raw_rows": 65077,
+  "revision": "4d8e4daaf67b9ec2efb251fc99794fd3f97cc3da",
+  "slug": "ethiohate",
+  "target_rows": 65077,
+  "task": "text"
+}

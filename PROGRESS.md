@@ -253,9 +253,66 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 - Afaan Oromoo exists only in Latin script; 286 rows detected.
 - Half of raw rows are exact-text duplicates (generic reviews); one copy kept.
 
+## TASK 005 — External Amharic/Oromo Data Acquisition (2026-12-07)
+
+**Status:** Completed (awaiting user review)
+
+### What was done
+- Downloaded and pinned four benchmarks: AfriSenti (official GitHub, CC BY 4.0),
+  EthioSenti (MIT), EthioEmo (MIT), EthioHate (MIT). Only `am`/`om` rows kept.
+- Added `scripts/textnorm.py` and refactored `scripts/build_processed.py` to
+  import it (Stage 2 output unchanged).
+- Added `scripts/fetch_external.py` (urllib + pandas, no new dependencies):
+  pinned download, column/count verification, language filter, normalization,
+  cross-dataset dedupe, manifests, SHA-256 checksums, `--verify`.
+- Raw payloads and the derived corpus are gitignored; manifests, checksums,
+  config, script, and report are tracked.
+
+### Key corrections found
+- `masakhane/afrisenti` HF mirror is broken: its `orm` train split is English
+  (11,763 rows). Switched to the official GitHub release and its valid splits.
+  Real AfriSenti Oromo = 2,492 (dev 396 + test 2,096); no public train split.
+- EthioSenti is not Tigrinya-only (amh 9,480, oro 2,492, tig 55,764), but all
+  its Amharic/Oromo rows duplicate AfriSenti → 0 net contribution.
+- `data_sources_report.md` D1/D3/D4 corrected.
+
+### Results
+- Raw 156,437 → in-target 100,673 → after noise 100,628 → **kept 81,974**
+  (am 62,576 / om 19,398); dropped 18,699 (`duplicate_text` 18,654,
+  `empty_after_clean` 45).
+- `external_fetch_run_id = 8412692b-57e9-5b91-817b-8e79497421f4`; config SHA-256
+  `e6570ba1…f1df3`; 17 raw files verified.
+- Full report: `docs/research/external_data_report.md`.
+
+### Files created/modified
+- `configs/external.toml`, `scripts/fetch_external.py`, `scripts/textnorm.py`
+- `scripts/build_processed.py` (refactor only)
+- `data/external/manifests/*.json`, `data/external/SHA256SUMS`,
+  `data/external/README.md`
+- `data/processed/external_corpus.jsonl`, `external_dropped.jsonl`,
+  `external_stats.json` (gitignored)
+- `docs/research/external_data_report.md`, `docs/research/data_sources_report.md`
+- `.gitignore`, `README.md`, `TASK.md`, `PROGRESS.md`
+
+### Test results
+- Two consecutive fetches → byte-identical corpus and dropped files.
+- `fetch_external.py --verify` passes (17 files, checksums + expected rows).
+- Language purity: corpus contains only `am`/`om`.
+- Stage 2 rebuilt after refactor: same build ID `39a1f791…` and
+  `reviews.jsonl` SHA-256 `77cdc13b…0053b30a`; raw Play data untouched.
+- Both scripts compile.
+
+### Known limitations
+- External data is tweets/social text; no ABSA labels and strong domain mismatch.
+- Oromo remains smaller (19,398 vs 62,576 Amharic).
+- Exact-duplicate dedupe only; paraphrase leakage across Twitter-derived sets
+  remains possible.
+- EthioHate contains offensive text; used only as unsupervised corpus.
+
 ### Next recommended task
-- **TASK 005 (proposed):** Stage 3 — custom BPE/WordPiece tokenizer trained on
-  `normalized_text`, with token-split inspection for Amharic/Oromo. Awaiting approval.
+- **TASK 006 (proposed):** Stage 3 — custom BPE/WordPiece tokenizer trained on
+  Play + external `normalized_text`, with token-split inspection for
+  Amharic/Oromo. Awaiting approval.
 
 
 
