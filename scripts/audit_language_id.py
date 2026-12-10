@@ -56,7 +56,7 @@ def make_sample(cfg):
 
 def score(cfg):
     rows = []
-    with open(LABELED_PATH, encoding="utf-8", newlintase="") as f:
+    with open(LABELED_PATH, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r.get("manual"):
                 rows.append(r)

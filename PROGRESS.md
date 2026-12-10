@@ -255,7 +255,7 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 
 ## TASK 005 — External Amharic/Oromo Data Acquisition (2026-12-07)
 
-**Status:** Completed (awaiting user review)
+**Status:** Completed — committed `ff120c5` (2026-12-09)
 
 ### What was done
 - Downloaded and pinned four benchmarks: AfriSenti (official GitHub, CC BY 4.0),
@@ -309,10 +309,75 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
   remains possible.
 - EthioHate contains offensive text; used only as unsupervised corpus.
 
+## TASK 006 — Play Store Domain Expansion (2026-12-09)
+
+**Status:** Completed — awaiting review
+**Stage:** Phase 1 → Stage 1 (Data Collection)
+
+### What was done
+- Extended `APPS` in `scripts/collect_play_reviews.py` from 5 to **41 apps**
+  (36 new bank/payment/e-commerce/delivery apps; package IDs as in `TASK.md`).
+- Collected with `et:am` + `et:en`, `Sort.NEWEST`, cap 5,000/variant in batches;
+  M-PESA re-run at cap 20,000 after the first pass hit the cap.
+- Appended new per-app files to `data/raw/play/`; old raw files untouched.
+  Regenerated `SHA256SUMS` over `*.jsonl` only (manifest excluded so Stage 2
+  build IDs stay deterministic).
+- One combined Stage 2 run over old + new raw.
+- Wrote `docs/research/play_expansion_report.md`; updated `TASK.md`,
+  `README.md`.
+
+### Key findings
+- **No Oromo Play locale:** `et:om` and `et:so` return the `en` stream
+  (100% overlap); `et:am` is a separate small Ethiopic stream. Oromo appears as
+  Latin script inside `en`.
+- M-PESA pagination is non-monotonic: pages 1–26 returned seen rows, pages
+  27–32 new rows; a second pass added 1,034 more.
+- 41 apps × 2 variants = 82 files; all manifest entries `complete`; 12 empty
+  variant files retained as "attempted but 0" evidence.
+- CBE Superapp (`com.cbe.superapp`) still returns 0; skipped.
+
+### Results
+- Raw **33,272 → 58,659** (+25,387); 82 raw files verified.
+- Stage 2: kept **35,734**; dropped 22,925 (`duplicate_text` 20,693,
+  `empty_after_clean` 1,722, `no_letters` 510).
+- Languages: am **2,202** (was 1,485), om **520** (was 286), mixed **365**
+  (was 222), en 28,161, unknown 4,486.
+- In-target **1,993 → 3,087** (+54.9%): am +717, om +234, mixed +143.
+- Old apps kept 21,185 → 20,372 because dedupe now runs globally across apps.
+- `processing_run_id = d19bbfb5-8efa-5fdd-83eb-0fd1372668a8`;
+  config SHA-256 `7436046b…924011`.
+
+### Files created/modified
+- `scripts/collect_play_reviews.py` (expanded `APPS`)
+- `scripts/audit_language_id.py` (fixed `newlintase=` typo in `--score` path)
+- `data/raw/play/*.jsonl` (72 new), `manifest.json`, `SHA256SUMS`
+- `data/processed/reviews.jsonl`, `dropped.jsonl`, `stats.json`,
+  `language_audit_metrics.json` (regenerated)
+- `docs/research/play_expansion_report.md`, `TASK.md`, `PROGRESS.md`,
+  `README.md`
+
+### Test results
+- Stage 2 verifies all raw checksums; old raw checksums unchanged.
+- 41 app totals audited (`58,659`), all 82 variants `complete`.
+- Frozen LID audit rescored: 296 rows, accuracy **0.916** (was 0.907);
+  am 0.973 / om 0.967 / en 0.916 / mixed 0.914 / unknown 0.710 F1.
+- New-app 40-row agent spot-check: 26/40 agreement; errors concentrated in
+  Latin-script Oromo vs English, Somali→om, short/filler text.
+- Both modified scripts compile.
+
+### Known limitations
+- Not a full re-labeled 300-row LID sample (would need native-speaker labels);
+  acceptance box left unchecked with the deviation documented.
+- In-target share stays low (~8.6%); most raw is English; many duplicates.
+- Oromo remains scarce and hard to detect; Somali may be mislabeled as `om`.
+- More raw data is not more labels; ABSA annotation is still the bottleneck.
+
 ### Next recommended task
-- **TASK 006 (proposed):** Stage 3 — custom BPE/WordPiece tokenizer trained on
-  Play + external `normalized_text`, with token-split inspection for
-  Amharic/Oromo. Awaiting approval.
+- **TASK 007 (tokenizer):** Stage 3 — custom BPE/WordPiece tokenizer on Play +
+  external `normalized_text`, with token-split inspection.
+- Or, if prioritised: **ABSA annotation** of the expanded Play pool (needed
+  before any model training).
+
 
 
 

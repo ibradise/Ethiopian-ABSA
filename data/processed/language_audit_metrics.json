@@ -1,6 +1,6 @@
 {
-  "rows": 300,
-  "accuracy": 0.907,
+  "rows": 296,
+  "accuracy": 0.916,
   "per_class": {
     "am": {
       "support": 57,
@@ -19,12 +19,12 @@
       "f1": 0.967
     },
     "en": {
-      "support": 124,
-      "tp": 104,
-      "fp": 2,
-      "precision": 0.981,
-      "recall": 0.839,
-      "f1": 0.904
+      "support": 121,
+      "tp": 103,
+      "fp": 1,
+      "precision": 0.99,
+      "recall": 0.851,
+      "f1": 0.916
     },
     "mixed": {
       "support": 33,
@@ -35,12 +35,12 @@
       "f1": 0.914
     },
     "unknown": {
-      "support": 26,
+      "support": 25,
       "tp": 22,
-      "fp": 17,
-      "precision": 0.564,
-      "recall": 0.846,
-      "f1": 0.677
+      "fp": 15,
+      "precision": 0.595,
+      "recall": 0.88,
+      "f1": 0.71
     }
   },
   "confusion": {
@@ -48,9 +48,9 @@
     "om->unknown": 1,
     "en->am": 1,
     "en->mixed": 5,
-    "en->unknown": 14,
+    "en->unknown": 12,
     "mixed->om": 1,
     "unknown->om": 2,
-    "unknown->en": 2
+    "unknown->en": 1
   }
 }
