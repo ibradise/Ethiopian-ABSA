@@ -7,7 +7,7 @@
 
 **Date:** 2026-11-17
 **Tool:** `google-play-scraper` 1.2.7 (Python 3.12, venv)
-**Script:** `scripts/probe_play_reviews.py` | **Raw data:** `data/raw/probe/*.jsonl` (untouched)
+**Script:** `scripts/t002_probe_play.py` | **Raw data:** `data/raw/probe/*.jsonl` (untouched)
 
 ## Method
 

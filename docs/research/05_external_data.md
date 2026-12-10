@@ -2,14 +2,14 @@
 
 **Task:** TASK 005 (Phase 1, external data acquisition)
 **Date:** 2026-12-07
-**Script:** `scripts/fetch_external.py` · **Config:** `configs/external.toml`
+**Script:** `scripts/t005_fetch_external.py` · **Config:** `configs/t005_external.toml`
 
 ## 1. Objective
 
 Add curated Amharic and Afaan Oromoo benchmark data from EthioNLP and Hugging
 Face to strengthen Stage 3 tokenizer training and Stage 4 MLM adaptation. This
 data is **auxiliary**: it has no ABSA labels and is never merged into the domain
-review dataset (`data/raw/play/`, `data/processed/reviews.jsonl`).
+review dataset (`data/raw/play/`, `data/processed/play/reviews.jsonl`).
 
 ## 2. Source corrections found during implementation
 
@@ -134,9 +134,9 @@ of rows; residual disagreement is mostly `unknown` (short text) or `mixed`
 ## 9. Reproduce
 
 ```bash
-.venv/bin/python scripts/fetch_external.py            # download + build
-.venv/bin/python scripts/fetch_external.py --verify    # checksums + counts
-.venv/bin/python scripts/fetch_external.py --refresh   # force re-download
+.venv/bin/python scripts/t005_fetch_external.py            # download + build
+.venv/bin/python scripts/t005_fetch_external.py --verify    # checksums + counts
+.venv/bin/python scripts/t005_fetch_external.py --refresh   # force re-download
 ```
 
 Deterministic `external_fetch_run_id` for this run:
@@ -145,10 +145,10 @@ Config SHA-256: `e6570ba12c66b5fcfd9d0b1c4e30c7c7649a0393e99a22f2159665efcb7f1df
 
 ## 10. Files
 
-- `scripts/fetch_external.py`, `scripts/textnorm.py` (shared with Stage 2)
-- `configs/external.toml`
+- `scripts/t005_fetch_external.py`, `scripts/textnorm.py` (shared with Stage 2)
+- `configs/t005_external.toml`
 - `data/external/manifests/{afrisenti,ethiosenti,ethioemo,ethiohate}.json`
 - `data/external/SHA256SUMS`, `data/external/README.md`
-- `data/processed/external_corpus.jsonl` (gitignored)
-- `data/processed/external_dropped.jsonl` (gitignored)
-- `data/processed/external_stats.json` (gitignored)
+- `data/processed/external/corpus.jsonl` (gitignored)
+- `data/processed/external/dropped.jsonl` (gitignored)
+- `data/processed/external/stats.json` (gitignored)

@@ -1,12 +1,12 @@
 """Stage 2: normalization, cleaning, and language identification.
 
 Reads the immutable raw Play Store dataset, writes a derived dataset to
-``data/processed/``. Raw files are never modified; input checksums are verified
-against ``data/raw/play/SHA256SUMS`` before processing.
+``data/processed/play/``. Raw files are never modified; input checksums are
+verified against ``data/raw/play/SHA256SUMS`` before processing.
 
 Usage:
-    python scripts/build_processed.py
-    python scripts/build_processed.py --config configs/stage2.toml
+    python scripts/t004_build_processed.py
+    python scripts/t004_build_processed.py --config configs/t004_cleaning.toml
 """
 
 import argparse
@@ -64,7 +64,7 @@ def verify_raw(raw_dir, checksums_path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/stage2.toml")
+    parser.add_argument("--config", default="configs/t004_cleaning.toml")
     args = parser.parse_args()
 
     cfg = load_config(ROOT / args.config)

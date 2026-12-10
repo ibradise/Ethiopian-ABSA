@@ -1,7 +1,8 @@
 """Shared text normalization and language-ID helpers.
 
-Used by both the Stage 2 review build (``build_processed.py``) and the external
-data fetch (``fetch_external.py``) so both corpora are normalized identically.
+Used by both the Stage 2 review build (``t004_build_processed.py``) and the
+external data fetch (``t005_fetch_external.py``) so both corpora are normalized
+identically.
 
 The rules here are documented in ``docs/research/normalization_report.md``.
 """

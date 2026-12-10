@@ -2,8 +2,8 @@
 
 **Task:** TASK 003 (Revision) — pure Play Store collection
 **Date:** 2026-11-19
-**Script:** `scripts/collect_play_reviews.py` (schema `raw_v1`)
-**Command:** `.venv/bin/python scripts/collect_play_reviews.py --max-per-variant 200000`
+**Script:** `scripts/t003_collect_play.py` (schema `raw_v1`)
+**Command:** `.venv/bin/python scripts/t003_collect_play.py --max-per-variant 200000`
 **Run IDs:** `40bbf67cff8b4fb7914d0a51915431d8` (main run); follow-up variant
 experiments are described under "Collection-ceiling investigation" below.
 **Raw data:** `data/raw/play/*.jsonl` + `data/raw/play/manifest.json`
@@ -120,4 +120,4 @@ entries removed.
 ## 5. Next step
 
 Stage 2: normalization + language handling on top of this raw set, with raw data kept
-immutable (`data/processed/` will hold derived text).
+immutable (`data/processed/play/` will hold derived text).

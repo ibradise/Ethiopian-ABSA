@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-09T13:32:33.280382+00:00",
-  "config_file": "configs/stage2.toml",
-  "config_hash": "7436046b4b034020013328625636025b529bbc41408b67cab15692a233924011",
+  "built_at": "2026-12-10T07:17:33.944563+00:00",
+  "config_file": "configs/t004_cleaning.toml",
+  "config_hash": "64fe06aacbc3c4291c5eb291a15c8679fe96ef16f4ad0d00b6f059b3d3803360",
   "dropped_by_reason": {
     "duplicate_text": 20693,
     "empty_after_clean": 1722,
@@ -17,7 +17,7 @@
     "unknown": 4486
   },
   "normalization_version": "norm_v1",
-  "processing_run_id": "d19bbfb5-8efa-5fdd-83eb-0fd1372668a8",
+  "processing_run_id": "cbe0b58d-67c8-5d00-be0a-3bd819b627fa",
   "raw_checksums": {
     "abay_et_am.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "abay_et_en.jsonl": "f9d2b4e7b91b85ae6bc15a5084ce6f833a77cba513380a88d3c8000015ec89c5",

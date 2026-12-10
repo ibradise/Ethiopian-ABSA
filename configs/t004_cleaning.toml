@@ -6,7 +6,7 @@ min_latin_score = 1
 
 [paths]
 raw_dir = "data/raw/play"
-processed_dir = "data/processed"
+processed_dir = "data/processed/play"
 raw_checksums = "data/raw/play/SHA256SUMS"
 
 [language_id]

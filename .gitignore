@@ -8,6 +8,4 @@ __pycache__/
 
 # External benchmark data: raw payloads and derived corpus are not redistributed.
 data/external/raw/
-data/processed/external_corpus.jsonl
-data/processed/external_dropped.jsonl
-data/processed/external_stats.json
+data/processed/external/

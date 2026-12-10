@@ -1,13 +1,14 @@
 """Language-ID audit helper for Stage 2.
 
---make   : draw a deterministic stratified sample from data/processed/reviews.jsonl
-           and write a TSV with an empty 'manual' column.
+--make   : draw a deterministic stratified sample from
+           data/processed/play/reviews.jsonl and write a TSV with an empty
+           'manual' column.
 --score  : read the filled TSV and report per-class precision/recall/F1 and
            overall accuracy.
 
 Usage:
-    python scripts/audit_language_id.py --make
-    python scripts/audit_language_id.py --score
+    python scripts/t004_audit_language.py --make
+    python scripts/t004_audit_language.py --score
 """
 
 import argparse
@@ -19,9 +20,16 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_PATH = ROOT / "data/processed/language_audit_sample.tsv"
-LABELED_PATH = ROOT / "data/processed/language_audit_labeled.tsv"
 LABELS = ["am", "om", "en", "mixed", "unknown"]
+
+
+def audit_paths(cfg):
+    processed = ROOT / cfg["paths"]["processed_dir"]
+    return (
+        processed / "lid_audit_sample.tsv",
+        processed / "lid_audit_labeled.tsv",
+        processed / "lid_audit_metrics.json",
+    )
 
 
 def load_jsonl(path):
@@ -33,6 +41,7 @@ def load_jsonl(path):
 
 
 def make_sample(cfg):
+    sample_path, _, _ = audit_paths(cfg)
     rows = list(load_jsonl(ROOT / cfg["paths"]["processed_dir"] / "reviews.jsonl"))
     rng = random.Random(cfg["seed"])
     per_class = cfg["audit_sample_size"] // len(LABELS)
@@ -45,18 +54,19 @@ def make_sample(cfg):
         take = min(per_class, len(pool))
         sample.extend(rng.sample(pool, take))
     sample.sort(key=lambda r: (r["language"], r["review_id"]))
-    with open(SAMPLE_PATH, "w", encoding="utf-8", newline="") as f:
+    with open(sample_path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow(["idx", "review_id", "predicted", "manual", "text"])
         for i, r in enumerate(sample, 1):
             text = r["normalized_text"].replace("\t", " ").replace("\n", " ")
             w.writerow([i, r["review_id"], r["language"], "", text])
-    print(f"wrote {len(sample)} rows to {SAMPLE_PATH}")
+    print(f"wrote {len(sample)} rows to {sample_path}")
 
 
 def score(cfg):
+    _, labeled_path, metrics_path = audit_paths(cfg)
     rows = []
-    with open(LABELED_PATH, encoding="utf-8", newline="") as f:
+    with open(labeled_path, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r.get("manual"):
                 rows.append(r)
@@ -97,26 +107,25 @@ def score(cfg):
             if (n := per_class[gold][pred])
         },
     }
-    with open(ROOT / "data/processed/language_audit_metrics.json", "w", encoding="utf-8") as f:
+    with open(metrics_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     print(json.dumps(result, indent=2))
 
 
 def rescore(cfg):
-    import sys
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from build_processed import detect_language as detect
+    _, labeled_path, _ = audit_paths(cfg)
+    from textnorm import detect_language as detect
     by_id = {r["review_id"]: r for r in load_jsonl(
         ROOT / cfg["paths"]["processed_dir"] / "reviews.jsonl")}
     rows = []
-    with open(LABELED_PATH, encoding="utf-8", newline="") as f:
+    with open(labeled_path, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             src = by_id.get(r["review_id"])
             if src is None:
                 continue
             r["predicted"] = detect(src["normalized_text"], cfg)
             rows.append(r)
-    with open(LABELED_PATH, "w", encoding="utf-8", newline="") as f:
+    with open(labeled_path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["idx", "review_id", "predicted", "manual", "text"],
                            delimiter="\t")
         w.writeheader()
@@ -126,7 +135,7 @@ def rescore(cfg):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/stage2.toml")
+    parser.add_argument("--config", default="configs/t004_cleaning.toml")
     parser.add_argument("--make", action="store_true")
     parser.add_argument("--score", action="store_true")
     parser.add_argument("--rescore", action="store_true")

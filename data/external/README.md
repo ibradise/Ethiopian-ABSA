@@ -1,7 +1,7 @@
 # External benchmark data (Amharic / Afaan Oromoo)
 
-Downloaded by `scripts/fetch_external.py` from pinned revisions. See
-`docs/research/external_data_report.md` for the full report.
+Downloaded by `scripts/t005_fetch_external.py` from pinned revisions. See
+`docs/research/05_external_data.md` for the full report.
 
 ## Contents
 
@@ -19,14 +19,14 @@ Only Amharic (`am`) and Oromo (`om`) rows are used.
 - `manifests/<slug>.json` — tracked: revision, license, per-file counts and SHA-256.
 - `SHA256SUMS` — tracked: checksums of the raw downloads.
 - `raw/<slug>/<config>/<split>.<ext>` — **gitignored** raw payloads.
-- `data/processed/external_corpus.jsonl` — **gitignored** normalized, deduplicated corpus.
-- `data/processed/external_dropped.jsonl`, `external_stats.json` — **gitignored**.
+- `data/processed/external/corpus.jsonl` — **gitignored** normalized, deduplicated corpus.
+- `data/processed/external/dropped.jsonl`, `data/processed/external/stats.json` — **gitignored**.
 
 ## Rebuild
 
 ```bash
-.venv/bin/python scripts/fetch_external.py
-.venv/bin/python scripts/fetch_external.py --verify
+.venv/bin/python scripts/t005_fetch_external.py
+.venv/bin/python scripts/t005_fetch_external.py --verify
 ```
 
 ## Attribution
