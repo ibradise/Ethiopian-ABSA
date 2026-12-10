@@ -15,6 +15,7 @@ Tokenization) are the current submission scope.
 | TASK 003 | Full raw Play Store collection (33,272 reviews) | Completed |
 | TASK 004 | Normalization, cleaning & language ID | Completed |
 | TASK 005 | External Amharic/Oromo benchmarks (EthioNLP/HF) | Completed |
+| TASK 006 | Play Store domain expansion (41 apps total) | Completed — pending review |
 
 ## Project Structure
 
@@ -31,7 +32,7 @@ Tokenization) are the current submission scope.
 │   └── external.toml      # pinned external datasets, revisions, filters
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
-│   │   ├── play/          # 33,272 reviews + manifest + SHA256SUMS
+│   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
 │   │   └── probe/         # TASK 002 probe evidence
 │   ├── external/          # external benchmarks: manifests + SHA256SUMS tracked,
 │   │                      # raw payloads gitignored
