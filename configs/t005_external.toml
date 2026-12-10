@@ -13,10 +13,10 @@ fetch_version = "external_v1"
 raw_dir = "data/external/raw"
 manifest_dir = "data/external/manifests"
 checksums = "data/external/SHA256SUMS"
-processed_dir = "data/processed"
-corpus = "data/processed/external_corpus.jsonl"
-dropped = "data/processed/external_dropped.jsonl"
-stats = "data/processed/external_stats.json"
+processed_dir = "data/processed/external"
+corpus = "data/processed/external/corpus.jsonl"
+dropped = "data/processed/external/dropped.jsonl"
+stats = "data/processed/external/stats.json"
 
 # ---------------------------------------------------------------------------
 # 1. AfriSenti (official GitHub release, CC BY 4.0).

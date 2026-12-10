@@ -6,9 +6,9 @@ for tokenizer/MLM use. Raw payloads and the derived corpus are not tracked by
 git; manifests and checksums are.
 
 Usage:
-    python scripts/fetch_external.py
-    python scripts/fetch_external.py --refresh
-    python scripts/fetch_external.py --verify
+    python scripts/t005_fetch_external.py
+    python scripts/t005_fetch_external.py --refresh
+    python scripts/t005_fetch_external.py --verify
 """
 
 import argparse
@@ -385,7 +385,7 @@ def verify(cfg):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/external.toml")
+    parser.add_argument("--config", default="configs/t005_external.toml")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--allow-count-drift", action="store_true")

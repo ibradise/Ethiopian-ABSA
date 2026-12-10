@@ -3,9 +3,9 @@
 **Date:** 2026-12-09
 **Scope:** Phase 1 → Stage 1 (Data Collection). Expand in-domain Play data;
 no annotation, tokenizer, or model work.
-**Collector:** `scripts/collect_play_reviews.py` (unchanged logic; `APPS` extended)
+**Collector:** `scripts/t003_collect_play.py` (unchanged logic; `APPS` extended)
 **Stage 2 run:** `processing_run_id = d19bbfb5-8efa-5fdd-83eb-0fd1372668a8`
-**Stage 2 config SHA-256:** `7436046b…924011` (`configs/stage2.toml`, `norm_v1`)
+**Stage 2 config SHA-256:** `7436046b…924011` (`configs/t004_cleaning.toml`, `norm_v1`)
 
 ## 1. Method
 
@@ -21,13 +21,13 @@ no annotation, tokenizer, or model work.
   touched.
 
 ```bash
-.venv/bin/python scripts/collect_play_reviews.py \
+.venv/bin/python scripts/t003_collect_play.py \
   --apps <batch> --max-per-variant 5000 --variants et:am,et:en
-.venv/bin/python scripts/collect_play_reviews.py \
+.venv/bin/python scripts/t003_collect_play.py \
   --apps mpesa --max-per-variant 20000 --variants et:am,et:en
 sha256sum data/raw/play/*.jsonl > data/raw/play/SHA256SUMS
-.venv/bin/python scripts/build_processed.py
-.venv/bin/python scripts/audit_language_id.py --rescore
+.venv/bin/python scripts/t004_build_processed.py
+.venv/bin/python scripts/t004_audit_language.py --rescore
 ```
 
 ## 2. Collection results
@@ -182,15 +182,21 @@ in-target (7.4%). Overall in-target share of kept rows is 8.6% (was 9.4%).
   only unseen reviews.
 - Empty variant files are intentional (attempted, zero results).
 - To rebuild: `sha256sum data/raw/play/*.jsonl > data/raw/play/SHA256SUMS` then
-  `.venv/bin/python scripts/build_processed.py`.
-- `data/processed/reviews.jsonl` is regenerated; `dropped.jsonl` and
+  `.venv/bin/python scripts/t004_build_processed.py`.
+- `data/processed/play/reviews.jsonl` is regenerated; `dropped.jsonl` and
   `stats.json` record every drop reason.
+- **Post-rename rebuild (TASK 007):** after outputs moved to
+  `data/processed/play/`, Stage 2 reran with config hash
+  `64fe06aa…3360` and run ID `cbe0b58d-67c8-5d00-be0a-3bd819b627fa`.
+  Counts/languages were identical (raw 58,659; kept 35,734; in-target 3,087);
+  LID audit stayed at 0.916.
 
 ## 9. Recommendation
 
 Keep this raw expansion (raw stays immutable once committed). The next
 task should be **annotation** of the expanded Play pool (aspect + per-aspect
-sentiment), not more scraping. The tokenizer (TASK 007) can then train on the
+sentiment), not more scraping. The tokenizer (TASK 008; TASK 007 was the naming
+cleanup) can then train on the
 larger Play + external corpus. If Oromo remains a project requirement, plan a
 targeted non-Play Oromo source or an Oromo-speaker review pass, because Play
 alone will not supply enough.

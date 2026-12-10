@@ -16,6 +16,7 @@ Tokenization) are the current submission scope.
 | TASK 004 | Normalization, cleaning & language ID | Completed |
 | TASK 005 | External Amharic/Oromo benchmarks (EthioNLP/HF) | Completed |
 | TASK 006 | Play Store domain expansion (41 apps total) | Completed — pending review |
+| TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed — pending review |
 
 ## Project Structure
 
@@ -28,18 +29,20 @@ Tokenization) are the current submission scope.
 ├── requirements.txt       # direct dependencies
 ├── requirements.lock      # full pinned environment (pip freeze)
 ├── configs/
-│   ├── stage2.toml        # Stage 2 parameters, markers, seed
-│   └── external.toml      # pinned external datasets, revisions, filters
+│   ├── t004_cleaning.toml # Stage 2 parameters, markers, seed
+│   └── t005_external.toml # pinned external datasets, revisions, filters
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
 │   │   └── probe/         # TASK 002 probe evidence
 │   ├── external/          # external benchmarks: manifests + SHA256SUMS tracked,
 │   │                      # raw payloads gitignored
-│   └── processed/         # derived, rebuildable Stage 2 output
+│   └── processed/
+│       ├── play/          # cleaned Play reviews + LID audit (tracked)
+│       └── external/      # auxiliary am/om corpus (gitignored)
 ├── docs/
-│   └── research/          # research and pipeline reports
-└── scripts/               # collection and processing scripts
+│   └── research/          # reports numbered in task order (01_…06_)
+└── scripts/               # scripts numbered in task order (t002_…t005_)
 ```
 
 ## Setup
@@ -69,16 +72,16 @@ curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py
 ### Stage 1 — collection (writes `data/raw/play/`)
 
 ```bash
-.venv/bin/python scripts/collect_play_reviews.py --max-per-variant 200000
+.venv/bin/python scripts/t003_collect_play.py --max-per-variant 200000
 ```
 
 Resumable and deduplicated; never modifies existing raw records. The Play API
 returns a bounded pool (~18k for Telebirr), so deeper caps do not add data.
 
-### Stage 2 — normalization, cleaning, language ID (writes `data/processed/`)
+### Stage 2 — normalization, cleaning, language ID (writes `data/processed/play/`)
 
 ```bash
-.venv/bin/python scripts/build_processed.py
+.venv/bin/python scripts/t004_build_processed.py
 ```
 
 Verifies raw checksums, then writes `reviews.jsonl`, `dropped.jsonl`, `stats.json`.
@@ -86,28 +89,28 @@ The build is idempotent: same raw data + config → identical output.
 
 Language identification is a documented **heuristic baseline** (rule-based), not a
 state-of-the-art model; see the limitations and future-work note in
-`docs/research/normalization_report.md`.
+`docs/research/04_normalization.md`.
 
 Optional language-ID audit:
 
 ```bash
-.venv/bin/python scripts/audit_language_id.py --make    # draw 300-row sample
-.venv/bin/python scripts/audit_language_id.py --score   # score after labeling
+.venv/bin/python scripts/t004_audit_language.py --make    # draw 300-row sample
+.venv/bin/python scripts/t004_audit_language.py --score   # score after labeling
 ```
 
 Raw data is never modified. Processed data can be deleted and rebuilt at any time.
-Reports: `docs/research/collection_report.md`,
-`docs/research/normalization_report.md`.
+Reports: `docs/research/03_collection.md`,
+`docs/research/04_normalization.md`.
 
 ### Stage 1 (external) — Amharic/Oromo benchmark data (writes `data/external/`)
 
 ```bash
-.venv/bin/python scripts/fetch_external.py           # download + build corpus
-.venv/bin/python scripts/fetch_external.py --verify   # checksums and counts
+.venv/bin/python scripts/t005_fetch_external.py           # download + build corpus
+.venv/bin/python scripts/t005_fetch_external.py --verify   # checksums and counts
 ```
 
 Pinned to committed revisions (AfriSenti official GitHub; EthioSenti, EthioEmo,
 EthioHate on Hugging Face). Only `am`/`om` rows are kept; raw payloads and the
 derived corpus are gitignored. Output: ~82k normalized, deduplicated rows for
-Stage 3/4. See `docs/research/external_data_report.md` and
+Stage 3/4. See `docs/research/05_external_data.md` and
 `data/external/README.md`.

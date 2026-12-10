@@ -373,10 +373,56 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 - More raw data is not more labels; ABSA annotation is still the bottleneck.
 
 ### Next recommended task
-- **TASK 007 (tokenizer):** Stage 3 — custom BPE/WordPiece tokenizer on Play +
-  external `normalized_text`, with token-split inspection.
+- **TASK 008 (tokenizer):** Stage 3 — custom BPE/WordPiece tokenizer on Play +
+  external `normalized_text`, with token-split inspection. (TASK 007 became the
+  naming cleanup below.)
 - Or, if prioritised: **ABSA annotation** of the expanded Play pool (needed
   before any model training).
+
+## TASK 007 — Naming & Order Cleanup (2026-12-09)
+
+**Status:** Completed — awaiting review
+
+### What changed
+- Renamed scripts to task order: `t002_probe_play.py`,
+  `t003_collect_play.py`, `t004_build_processed.py`,
+  `t004_audit_language.py`, `t005_fetch_external.py`; `textnorm.py` unchanged
+  (shared library).
+- Renamed configs: `t004_cleaning.toml`, `t005_external.toml`.
+- Split processed output: `data/processed/play/` (reviews, dropped, stats,
+  `lid_audit_*`) and `data/processed/external/` (corpus, dropped, stats).
+- Renamed reports to `docs/research/01_…`–`06_…` in task order.
+- Audit script now derives paths from config and imports `detect_language`
+  from `textnorm`; no dependency on a renamed script.
+- Updated `.gitignore`, README, external README, report commands; historical
+  entries above kept untouched.
+
+### Rename map
+| Old | New |
+|---|---|
+| `data/processed/reviews.jsonl` | `data/processed/play/reviews.jsonl` |
+| `data/processed/dropped.jsonl` | `data/processed/play/dropped.jsonl` |
+| `data/processed/stats.json` | `data/processed/play/stats.json` |
+| `data/processed/language_audit_labeled.tsv` | `data/processed/play/lid_audit_labeled.tsv` |
+| `data/processed/language_audit_labels.tsv` | `data/processed/play/lid_audit_labels.tsv` |
+| `data/processed/language_audit_metrics.json` | `data/processed/play/lid_audit_metrics.json` |
+| `data/processed/external_corpus.jsonl` | `data/processed/external/corpus.jsonl` |
+| `data/processed/external_dropped.jsonl` | `data/processed/external/dropped.jsonl` |
+| `data/processed/external_stats.json` | `data/processed/external/stats.json` |
+
+### Results
+- Stage 2 rerun: raw 58,659 → kept 35,734; am 2,202 / om 520 / mixed 365 /
+  en 28,161 / unknown 4,486; drops 22,925 — identical to TASK 006.
+- New `processing_run_id = cbe0b58d-67c8-5d00-be0a-3bd819b627fa`;
+  config SHA-256 `64fe06aa…3360` (processed-dir change legitimately changes
+  the config hash).
+- LID rescore: 296 rows, accuracy 0.916 (unchanged).
+- `t005_fetch_external.py --verify`: 17 files OK. All scripts compile.
+
+### Next recommended task
+- **TASK 008 (tokenizer):** Stage 3 — custom BPE/WordPiece tokenizer on Play +
+  external `normalized_text`, with token-split inspection.
+- Or **ABSA annotation** of the expanded Play pool before model training.
 
 
 

@@ -2,11 +2,11 @@
 
 **Task:** TASK 004
 **Date:** 2026-12-06
-**Scripts:** `scripts/build_processed.py`, `scripts/audit_language_id.py`
-**Config:** `configs/stage2.toml` (hash `7436046b…4011`)
+**Scripts:** `scripts/t004_build_processed.py`, `scripts/t004_audit_language.py`
+**Config:** `configs/t004_cleaning.toml` (hash `7436046b…4011`)
 **Build ID:** `39a1f791-d452-5c1c-a444-996b06504fa8` (deterministic UUID5)
 **Input (read-only):** `data/raw/play/` (verified against `SHA256SUMS`)
-**Output:** `data/processed/reviews.jsonl`, `dropped.jsonl`, `stats.json`
+**Output:** `data/processed/play/reviews.jsonl`, `dropped.jsonl`, `stats.json`
 
 Raw data was **not modified**; input SHA-256 checksums are verified before every build
 and recorded in `stats.json`. The build was re-run and `reviews.jsonl` was
@@ -42,7 +42,7 @@ No translation is performed; code-switched text is kept intact.
 
 Duplicates are dominated by generic short reviews (`good` ×2,394, `nice` ×711,
 `best` ×665); the first occurrence is kept (sorted by review date, then id).
-Every dropped row is written to `data/processed/dropped.jsonl` with a reason.
+Every dropped row is written to `data/processed/play/dropped.jsonl` with a reason.
 
 ## 3. Language identification — heuristic baseline (not SOTA)
 
@@ -50,7 +50,7 @@ Every dropped row is written to `data/processed/dropped.jsonl` with a reason.
 lists + thresholds. It is a transparent **baseline**, not a state-of-the-art language
 ID model (see "Professional alternative" below).
 
-Rules (in `scripts/build_processed.py`):
+Rules (in `scripts/t004_build_processed.py`):
 
 1. **Ethiopic ratio** — Ethiopic letters / all letters:
    - ≥ 0.70 → `am`
@@ -80,8 +80,8 @@ Rules (in `scripts/build_processed.py`):
 
 Stratified random sample of 300 kept rows (seed 42). The 300 texts and both the
 predicted and "manual" labels are recorded in
-`data/processed/language_audit_labeled.tsv`; metrics in
-`data/processed/language_audit_metrics.json`.
+`data/processed/play/lid_audit_labeled.tsv`; metrics in
+`data/processed/play/lid_audit_metrics.json`.
 
 **Annotation provenance (important):** the "manual" labels were produced by the **AI
 coding assistant, not a human**. They are therefore **provisional**: a human should
@@ -137,7 +137,7 @@ stage if stronger LID is needed.
 
 ## 5. Reproducibility
 
-- `configs/stage2.toml` — all thresholds, marker lists, seed, version.
+- `configs/t004_cleaning.toml` — all thresholds, marker lists, seed, version.
 - `requirements.lock` — full pinned environment (`pip freeze`).
 - `data/raw/play/SHA256SUMS` — raw checksums, verified at build time.
 - `stats.json` — config hash, raw checksums, run IDs, counts, drop reasons.
@@ -146,11 +146,17 @@ stage if stronger LID is needed.
   (verified).
 - Audit sample is reproducible from `seed` in the config.
 
+> **TASK 007 note:** the config was renamed to `configs/t004_cleaning.toml` and
+> outputs moved to `data/processed/play/`. The processed-dir path change yields a
+> new config hash (`64fe06aa…3360`) and build ID
+> (`cbe0b58d-67c8-5d00-be0a-3bd819b627fa`), with identical counts. The values
+> above describe the historical TASK 004 run.
+
 Reproduce:
 
 ```bash
-.venv/bin/python scripts/build_processed.py
-.venv/bin/python scripts/audit_language_id.py --make   # optional: new audit sample
+.venv/bin/python scripts/t004_build_processed.py
+.venv/bin/python scripts/t004_audit_language.py --make   # optional: new audit sample
 ```
 
 ## 6. Limitations
