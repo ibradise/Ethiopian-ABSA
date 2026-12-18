@@ -6,8 +6,9 @@
 
 ## No active task
 
-**TASK 008 — ABSA Draft Annotation** is completed and approved (2026-12-19).
-Outputs: `data/annotation/`, `docs/annotation/`, `scripts/t008_annotation_tools.py`.
-Full record: `PROGRESS.md` → TASK 008.
+**TASK 009 — AfriBERTa Tokenizer Audit & Vocabulary Extension** is completed and approved (2026-12-19).
+Outputs: `configs/t009_tokenizer.toml`, `scripts/t009_extend_tokenizer.py`,
+`tokenizer/`, `docs/research/07_tokenizer.md`.
+Full record: `PROGRESS.md` → TASK 009.
 
-**Next task:** not defined yet. Do not start TASK 009 (tokenizer) without user approval.
+**Next task:** not defined yet. Do not start TASK 010 without user approval.

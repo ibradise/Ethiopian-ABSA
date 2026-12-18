@@ -1,0 +1,3414 @@
+{
+  "base_tokenizer": {
+    "model_id": "castorini/afriberta_large",
+    "revision": "231d92411ab8a99add67eda412ee948c74a4b179",
+    "license": "MIT",
+    "class": "XLMRobertaTokenizer",
+    "vocab_size": 70006,
+    "len": 70006,
+    "unk_token": "<unk>",
+    "unk_token_id": 4,
+    "unk_token_ids": [
+      3,
+      4
+    ],
+    "note": "Tokenizer encodes unknown characters with ID 3 while unk_token_id is configured as 4; both decode as <unk>."
+  },
+  "selection": {
+    "scope": "Play target corpus (Amharic, mixed, Afaan Oromoo); external corpus counts are reported only.",
+    "min_play_frequency": 2,
+    "min_total_frequency": 2,
+    "min_word_length": 3,
+    "min_base_tokens": 2,
+    "max_lexemes": 150,
+    "max_new_tokens": 300,
+    "leading_space_variant": true,
+    "leading_space_prefix": "▁",
+    "normalized": true,
+    "leading_space_single_word": false,
+    "plain_single_word": true,
+    "score": "play_count * (base_token_count - 1)",
+    "exclude_words": [
+      "url",
+      "username",
+      "http",
+      "https",
+      "www",
+      "the",
+      "and",
+      "for",
+      "you",
+      "are",
+      "but",
+      "not",
+      "this",
+      "that",
+      "with",
+      "have",
+      "was",
+      "were",
+      "from",
+      "they",
+      "your",
+      "my",
+      "our",
+      "his",
+      "her",
+      "its",
+      "their",
+      "what",
+      "when",
+      "where",
+      "who",
+      "how",
+      "why",
+      "all",
+      "any",
+      "can",
+      "will",
+      "just",
+      "too",
+      "very",
+      "wow",
+      "nice",
+      "thanks",
+      "pls",
+      "please",
+      "don't",
+      "doesn't",
+      "didn't",
+      "isn't",
+      "aren't",
+      "wasn't",
+      "weren't",
+      "can't",
+      "won't",
+      "i'm",
+      "it's",
+      "that's",
+      "what's",
+      "you're",
+      "we're",
+      "they're",
+      "i've",
+      "you've",
+      "we've",
+      "they've",
+      "i'll",
+      "you'll",
+      "we'll",
+      "they'll"
+    ],
+    "source_file": "tokenizer/extension_candidates.tsv",
+    "selected_lexemes": [
+      "birr",
+      "ተመችቶኛል",
+      "telebirr",
+      "baay'ee",
+      "betam",
+      "አፕዴት",
+      "አፕሊኬሽን",
+      "ለአጠቃቀም",
+      "ቴሌብር",
+      "ወድጄዋለሁ",
+      "በርቱ",
+      "cbe",
+      "አፕልኬሽን",
+      "bareedadha",
+      "አፕሊኬሽኑ",
+      "ቀጥሉበት",
+      "ላጠቃቀም",
+      "awash",
+      "በርቱልን",
+      "transaction",
+      "አይከፍትም",
+      "አፑን",
+      "አመሰግናለው",
+      "arif",
+      "bayyee",
+      "አብዴት",
+      "አስተካክሉት",
+      "አፕልኬሽኑ",
+      "CBE",
+      "አልሰራም",
+      "galatoomaa",
+      "ቢስተካከል",
+      "ቀላልና",
+      "አልከፍትም",
+      "እባካቹ",
+      "መተግበርያ",
+      "ፍጥነቱ",
+      "bayye",
+      "ብጣእሚ",
+      "ሀሪፍ",
+      "ምርጫዬ",
+      "safaricom",
+      "ምቹና",
+      "አይስራም",
+      "የተመቸኝ",
+      "ቢኖረው",
+      "አያሳይም",
+      "ተጠቀሙበት",
+      "ባንኪንግ",
+      "bareedaadha",
+      "አስተካክሉ",
+      "ይቀረዋል",
+      "ወድጀዋለሁ",
+      "የሚተማመኑበት",
+      "Telebirr",
+      "baredadha",
+      "otp",
+      "ussd",
+      "በዋይፋይ",
+      "አፕፕ",
+      "ena",
+      "አርፍ",
+      "gaaridha",
+      "wifi",
+      "አልሰራ",
+      "banking",
+      "password",
+      "ሰኣት",
+      "bareeda",
+      "መስተካከል",
+      "በጠም",
+      "login",
+      "ምረጥ",
+      "ያስጠላል",
+      "ይመልሳል",
+      "ይዘገያል",
+      "የተጋነነ",
+      "ፓኬጅ",
+      "ሲስተሙ",
+      "ዋይፋይ",
+      "ፓስወርድ",
+      "Transaction",
+      "ሳፋሪኮም",
+      "አሪፋ",
+      "አሻሽሉት",
+      "አፕሊኬሽኑን",
+      "ቀጥሉ",
+      "baye",
+      "አገልግሎቱ",
+      "appin",
+      "des",
+      "ኔትዎርክ",
+      "አገልገሎት",
+      "annoying",
+      "awashbirr",
+      "daddabarsa",
+      "transactions",
+      "አልሰራልኝም",
+      "ዎውው",
+      "የለቀቃችሁት",
+      "ethiopia",
+      "አድርጉት",
+      "ምርጡ",
+      "አዋሽ",
+      "የማይሰራው",
+      "ቀርፋፋ",
+      "error",
+      "leba",
+      "ta'e",
+      "ta'u",
+      "harargee",
+      "ta'eef",
+      "ዘገምተኛ",
+      "baay'een",
+      "የወደድኩት",
+      "ጨምሩበት",
+      "ገላግሌ",
+      "abdallaa",
+      "አጠቃቀሙ",
+      "ወድጄዋለው",
+      "የማረጋገጫ",
+      "aappii",
+      "apk",
+      "app'n",
+      "hafteen",
+      "merchant",
+      "unlimited",
+      "በአሻራ",
+      "ብትጨምሩበት",
+      "እስታክ",
+      "የሲስተም",
+      "appilikeeshiniin",
+      "appilikeshini",
+      "experiencing",
+      "temechitognal",
+      "ትራንዛክሽን",
+      "ዲቨሎኘር",
+      "ገራሚ",
+      "bayee",
+      "ቀሽም",
+      "የማይሰራ",
+      "ኑሮን",
+      "baayye",
+      "gariidha",
+      "ይመቻቹ",
+      "ፈጣንና",
+      "konjo",
+      "tiru",
+      "neger",
+      "በሃላ"
+    ]
+  },
+  "added": {
+    "lexeme_count": 150,
+    "requested_token_entries": 300,
+    "new_token_count": 292,
+    "reused_base_token_count": 8,
+    "base_len": 70006,
+    "extended_len": 70298,
+    "new_ids_start": 70006,
+    "new_ids_end": 70297,
+    "entries": [
+      {
+        "lexeme": "birr",
+        "variant": "leading_space",
+        "content": "▁birr",
+        "id": 70006,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " birr"
+      },
+      {
+        "lexeme": "birr",
+        "variant": "plain",
+        "content": "birr",
+        "id": 70007,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "birr"
+      },
+      {
+        "lexeme": "ተመችቶኛል",
+        "variant": "leading_space",
+        "content": "▁ተመችቶኛል",
+        "id": 70008,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ተመችቶኛል"
+      },
+      {
+        "lexeme": "ተመችቶኛል",
+        "variant": "plain",
+        "content": "ተመችቶኛል",
+        "id": 70009,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ተመችቶኛል"
+      },
+      {
+        "lexeme": "telebirr",
+        "variant": "leading_space",
+        "content": "▁telebirr",
+        "id": 70010,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " telebirr"
+      },
+      {
+        "lexeme": "telebirr",
+        "variant": "plain",
+        "content": "telebirr",
+        "id": 70011,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "telebirr"
+      },
+      {
+        "lexeme": "baay'ee",
+        "variant": "leading_space",
+        "content": "▁baay'ee",
+        "id": 70012,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " baay'ee"
+      },
+      {
+        "lexeme": "baay'ee",
+        "variant": "plain",
+        "content": "baay'ee",
+        "id": 70013,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "baay'ee"
+      },
+      {
+        "lexeme": "betam",
+        "variant": "leading_space",
+        "content": "▁betam",
+        "id": 70014,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " betam"
+      },
+      {
+        "lexeme": "betam",
+        "variant": "plain",
+        "content": "betam",
+        "id": 70015,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "betam"
+      },
+      {
+        "lexeme": "አፕዴት",
+        "variant": "leading_space",
+        "content": "▁አፕዴት",
+        "id": 70016,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕዴት"
+      },
+      {
+        "lexeme": "አፕዴት",
+        "variant": "plain",
+        "content": "አፕዴት",
+        "id": 70017,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕዴት"
+      },
+      {
+        "lexeme": "አፕሊኬሽን",
+        "variant": "leading_space",
+        "content": "▁አፕሊኬሽን",
+        "id": 70018,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕሊኬሽን"
+      },
+      {
+        "lexeme": "አፕሊኬሽን",
+        "variant": "plain",
+        "content": "አፕሊኬሽን",
+        "id": 70019,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕሊኬሽን"
+      },
+      {
+        "lexeme": "ለአጠቃቀም",
+        "variant": "leading_space",
+        "content": "▁ለአጠቃቀም",
+        "id": 70020,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ለአጠቃቀም"
+      },
+      {
+        "lexeme": "ለአጠቃቀም",
+        "variant": "plain",
+        "content": "ለአጠቃቀም",
+        "id": 70021,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ለአጠቃቀም"
+      },
+      {
+        "lexeme": "ቴሌብር",
+        "variant": "leading_space",
+        "content": "▁ቴሌብር",
+        "id": 70022,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቴሌብር"
+      },
+      {
+        "lexeme": "ቴሌብር",
+        "variant": "plain",
+        "content": "ቴሌብር",
+        "id": 70023,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቴሌብር"
+      },
+      {
+        "lexeme": "ወድጄዋለሁ",
+        "variant": "leading_space",
+        "content": "▁ወድጄዋለሁ",
+        "id": 70024,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ወድጄዋለሁ"
+      },
+      {
+        "lexeme": "ወድጄዋለሁ",
+        "variant": "plain",
+        "content": "ወድጄዋለሁ",
+        "id": 70025,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ወድጄዋለሁ"
+      },
+      {
+        "lexeme": "በርቱ",
+        "variant": "leading_space",
+        "content": "▁በርቱ",
+        "id": 70026,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በርቱ"
+      },
+      {
+        "lexeme": "በርቱ",
+        "variant": "plain",
+        "content": "በርቱ",
+        "id": 70027,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በርቱ"
+      },
+      {
+        "lexeme": "cbe",
+        "variant": "leading_space",
+        "content": "▁cbe",
+        "id": 70028,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " cbe"
+      },
+      {
+        "lexeme": "cbe",
+        "variant": "plain",
+        "content": "cbe",
+        "id": 70029,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "cbe"
+      },
+      {
+        "lexeme": "አፕልኬሽን",
+        "variant": "leading_space",
+        "content": "▁አፕልኬሽን",
+        "id": 70030,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕልኬሽን"
+      },
+      {
+        "lexeme": "አፕልኬሽን",
+        "variant": "plain",
+        "content": "አፕልኬሽን",
+        "id": 70031,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕልኬሽን"
+      },
+      {
+        "lexeme": "bareedadha",
+        "variant": "leading_space",
+        "content": "▁bareedadha",
+        "id": 70032,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bareedadha"
+      },
+      {
+        "lexeme": "bareedadha",
+        "variant": "plain",
+        "content": "bareedadha",
+        "id": 70033,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bareedadha"
+      },
+      {
+        "lexeme": "አፕሊኬሽኑ",
+        "variant": "leading_space",
+        "content": "▁አፕሊኬሽኑ",
+        "id": 70034,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕሊኬሽኑ"
+      },
+      {
+        "lexeme": "አፕሊኬሽኑ",
+        "variant": "plain",
+        "content": "አፕሊኬሽኑ",
+        "id": 70035,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕሊኬሽኑ"
+      },
+      {
+        "lexeme": "ቀጥሉበት",
+        "variant": "leading_space",
+        "content": "▁ቀጥሉበት",
+        "id": 70036,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቀጥሉበት"
+      },
+      {
+        "lexeme": "ቀጥሉበት",
+        "variant": "plain",
+        "content": "ቀጥሉበት",
+        "id": 70037,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቀጥሉበት"
+      },
+      {
+        "lexeme": "ላጠቃቀም",
+        "variant": "leading_space",
+        "content": "▁ላጠቃቀም",
+        "id": 70038,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ላጠቃቀም"
+      },
+      {
+        "lexeme": "ላጠቃቀም",
+        "variant": "plain",
+        "content": "ላጠቃቀም",
+        "id": 70039,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ላጠቃቀም"
+      },
+      {
+        "lexeme": "awash",
+        "variant": "leading_space",
+        "content": "▁awash",
+        "id": 70040,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " awash"
+      },
+      {
+        "lexeme": "awash",
+        "variant": "plain",
+        "content": "awash",
+        "id": 70041,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "awash"
+      },
+      {
+        "lexeme": "በርቱልን",
+        "variant": "leading_space",
+        "content": "▁በርቱልን",
+        "id": 70042,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በርቱልን"
+      },
+      {
+        "lexeme": "በርቱልን",
+        "variant": "plain",
+        "content": "በርቱልን",
+        "id": 70043,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በርቱልን"
+      },
+      {
+        "lexeme": "transaction",
+        "variant": "leading_space",
+        "content": "▁transaction",
+        "id": 70044,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " transaction"
+      },
+      {
+        "lexeme": "transaction",
+        "variant": "plain",
+        "content": "transaction",
+        "id": 70045,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "transaction"
+      },
+      {
+        "lexeme": "አይከፍትም",
+        "variant": "leading_space",
+        "content": "▁አይከፍትም",
+        "id": 70046,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አይከፍትም"
+      },
+      {
+        "lexeme": "አይከፍትም",
+        "variant": "plain",
+        "content": "አይከፍትም",
+        "id": 70047,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አይከፍትም"
+      },
+      {
+        "lexeme": "አፑን",
+        "variant": "leading_space",
+        "content": "▁አፑን",
+        "id": 70048,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፑን"
+      },
+      {
+        "lexeme": "አፑን",
+        "variant": "plain",
+        "content": "አፑን",
+        "id": 70049,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፑን"
+      },
+      {
+        "lexeme": "አመሰግናለው",
+        "variant": "leading_space",
+        "content": "▁አመሰግናለው",
+        "id": 70050,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አመሰግናለው"
+      },
+      {
+        "lexeme": "አመሰግናለው",
+        "variant": "plain",
+        "content": "አመሰግናለው",
+        "id": 70051,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አመሰግናለው"
+      },
+      {
+        "lexeme": "arif",
+        "variant": "leading_space",
+        "content": "▁arif",
+        "id": 70052,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " arif"
+      },
+      {
+        "lexeme": "arif",
+        "variant": "plain",
+        "content": "arif",
+        "id": 70053,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "arif"
+      },
+      {
+        "lexeme": "bayyee",
+        "variant": "leading_space",
+        "content": "▁bayyee",
+        "id": 70054,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bayyee"
+      },
+      {
+        "lexeme": "bayyee",
+        "variant": "plain",
+        "content": "bayyee",
+        "id": 70055,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bayyee"
+      },
+      {
+        "lexeme": "አብዴት",
+        "variant": "leading_space",
+        "content": "▁አብዴት",
+        "id": 70056,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አብዴት"
+      },
+      {
+        "lexeme": "አብዴት",
+        "variant": "plain",
+        "content": "አብዴት",
+        "id": 70057,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አብዴት"
+      },
+      {
+        "lexeme": "አስተካክሉት",
+        "variant": "leading_space",
+        "content": "▁አስተካክሉት",
+        "id": 70058,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አስተካክሉት"
+      },
+      {
+        "lexeme": "አስተካክሉት",
+        "variant": "plain",
+        "content": "አስተካክሉት",
+        "id": 70059,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አስተካክሉት"
+      },
+      {
+        "lexeme": "አፕልኬሽኑ",
+        "variant": "leading_space",
+        "content": "▁አፕልኬሽኑ",
+        "id": 70060,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕልኬሽኑ"
+      },
+      {
+        "lexeme": "አፕልኬሽኑ",
+        "variant": "plain",
+        "content": "አፕልኬሽኑ",
+        "id": 70061,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕልኬሽኑ"
+      },
+      {
+        "lexeme": "CBE",
+        "variant": "leading_space",
+        "content": "▁CBE",
+        "id": 70062,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " CBE"
+      },
+      {
+        "lexeme": "CBE",
+        "variant": "plain",
+        "content": "CBE",
+        "id": 70063,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "CBE"
+      },
+      {
+        "lexeme": "አልሰራም",
+        "variant": "leading_space",
+        "content": "▁አልሰራም",
+        "id": 70064,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አልሰራም"
+      },
+      {
+        "lexeme": "አልሰራም",
+        "variant": "plain",
+        "content": "አልሰራም",
+        "id": 70065,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አልሰራም"
+      },
+      {
+        "lexeme": "galatoomaa",
+        "variant": "leading_space",
+        "content": "▁galatoomaa",
+        "id": 70066,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " galatoomaa"
+      },
+      {
+        "lexeme": "galatoomaa",
+        "variant": "plain",
+        "content": "galatoomaa",
+        "id": 70067,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "galatoomaa"
+      },
+      {
+        "lexeme": "ቢስተካከል",
+        "variant": "leading_space",
+        "content": "▁ቢስተካከል",
+        "id": 70068,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቢስተካከል"
+      },
+      {
+        "lexeme": "ቢስተካከል",
+        "variant": "plain",
+        "content": "ቢስተካከል",
+        "id": 70069,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቢስተካከል"
+      },
+      {
+        "lexeme": "ቀላልና",
+        "variant": "leading_space",
+        "content": "▁ቀላልና",
+        "id": 70070,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቀላልና"
+      },
+      {
+        "lexeme": "ቀላልና",
+        "variant": "plain",
+        "content": "ቀላልና",
+        "id": 70071,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቀላልና"
+      },
+      {
+        "lexeme": "አልከፍትም",
+        "variant": "leading_space",
+        "content": "▁አልከፍትም",
+        "id": 70072,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አልከፍትም"
+      },
+      {
+        "lexeme": "አልከፍትም",
+        "variant": "plain",
+        "content": "አልከፍትም",
+        "id": 70073,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አልከፍትም"
+      },
+      {
+        "lexeme": "እባካቹ",
+        "variant": "leading_space",
+        "content": "▁እባካቹ",
+        "id": 70074,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " እባካቹ"
+      },
+      {
+        "lexeme": "እባካቹ",
+        "variant": "plain",
+        "content": "እባካቹ",
+        "id": 70075,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "እባካቹ"
+      },
+      {
+        "lexeme": "መተግበርያ",
+        "variant": "leading_space",
+        "content": "▁መተግበርያ",
+        "id": 70076,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " መተግበርያ"
+      },
+      {
+        "lexeme": "መተግበርያ",
+        "variant": "plain",
+        "content": "መተግበርያ",
+        "id": 70077,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "መተግበርያ"
+      },
+      {
+        "lexeme": "ፍጥነቱ",
+        "variant": "leading_space",
+        "content": "▁ፍጥነቱ",
+        "id": 70078,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ፍጥነቱ"
+      },
+      {
+        "lexeme": "ፍጥነቱ",
+        "variant": "plain",
+        "content": "ፍጥነቱ",
+        "id": 70079,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ፍጥነቱ"
+      },
+      {
+        "lexeme": "bayye",
+        "variant": "leading_space",
+        "content": "▁bayye",
+        "id": 70080,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bayye"
+      },
+      {
+        "lexeme": "bayye",
+        "variant": "plain",
+        "content": "bayye",
+        "id": 70081,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bayye"
+      },
+      {
+        "lexeme": "ብጣእሚ",
+        "variant": "leading_space",
+        "content": "▁ብጣእሚ",
+        "id": 70082,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ብጣእሚ"
+      },
+      {
+        "lexeme": "ብጣእሚ",
+        "variant": "plain",
+        "content": "ብጣእሚ",
+        "id": 70083,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ብጣእሚ"
+      },
+      {
+        "lexeme": "ሀሪፍ",
+        "variant": "leading_space",
+        "content": "▁ሀሪፍ",
+        "id": 70084,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ሀሪፍ"
+      },
+      {
+        "lexeme": "ሀሪፍ",
+        "variant": "plain",
+        "content": "ሀሪፍ",
+        "id": 70085,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ሀሪፍ"
+      },
+      {
+        "lexeme": "ምርጫዬ",
+        "variant": "leading_space",
+        "content": "▁ምርጫዬ",
+        "id": 70086,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ምርጫዬ"
+      },
+      {
+        "lexeme": "ምርጫዬ",
+        "variant": "plain",
+        "content": "ምርጫዬ",
+        "id": 70087,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ምርጫዬ"
+      },
+      {
+        "lexeme": "safaricom",
+        "variant": "leading_space",
+        "content": "▁safaricom",
+        "id": 70088,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " safaricom"
+      },
+      {
+        "lexeme": "safaricom",
+        "variant": "plain",
+        "content": "safaricom",
+        "id": 70089,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "safaricom"
+      },
+      {
+        "lexeme": "ምቹና",
+        "variant": "leading_space",
+        "content": "▁ምቹና",
+        "id": 70090,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ምቹና"
+      },
+      {
+        "lexeme": "ምቹና",
+        "variant": "plain",
+        "content": "ምቹና",
+        "id": 70091,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ምቹና"
+      },
+      {
+        "lexeme": "አይስራም",
+        "variant": "leading_space",
+        "content": "▁አይስራም",
+        "id": 70092,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አይስራም"
+      },
+      {
+        "lexeme": "አይስራም",
+        "variant": "plain",
+        "content": "አይስራም",
+        "id": 70093,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አይስራም"
+      },
+      {
+        "lexeme": "የተመቸኝ",
+        "variant": "leading_space",
+        "content": "▁የተመቸኝ",
+        "id": 70094,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የተመቸኝ"
+      },
+      {
+        "lexeme": "የተመቸኝ",
+        "variant": "plain",
+        "content": "የተመቸኝ",
+        "id": 70095,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የተመቸኝ"
+      },
+      {
+        "lexeme": "ቢኖረው",
+        "variant": "leading_space",
+        "content": "▁ቢኖረው",
+        "id": 70096,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቢኖረው"
+      },
+      {
+        "lexeme": "ቢኖረው",
+        "variant": "plain",
+        "content": "ቢኖረው",
+        "id": 70097,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቢኖረው"
+      },
+      {
+        "lexeme": "አያሳይም",
+        "variant": "leading_space",
+        "content": "▁አያሳይም",
+        "id": 70098,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አያሳይም"
+      },
+      {
+        "lexeme": "አያሳይም",
+        "variant": "plain",
+        "content": "አያሳይም",
+        "id": 70099,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አያሳይም"
+      },
+      {
+        "lexeme": "ተጠቀሙበት",
+        "variant": "leading_space",
+        "content": "▁ተጠቀሙበት",
+        "id": 70100,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ተጠቀሙበት"
+      },
+      {
+        "lexeme": "ተጠቀሙበት",
+        "variant": "plain",
+        "content": "ተጠቀሙበት",
+        "id": 70101,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ተጠቀሙበት"
+      },
+      {
+        "lexeme": "ባንኪንግ",
+        "variant": "leading_space",
+        "content": "▁ባንኪንግ",
+        "id": 70102,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ባንኪንግ"
+      },
+      {
+        "lexeme": "ባንኪንግ",
+        "variant": "plain",
+        "content": "ባንኪንግ",
+        "id": 70103,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ባንኪንግ"
+      },
+      {
+        "lexeme": "bareedaadha",
+        "variant": "leading_space",
+        "content": "▁bareedaadha",
+        "id": 70104,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bareedaadha"
+      },
+      {
+        "lexeme": "bareedaadha",
+        "variant": "plain",
+        "content": "bareedaadha",
+        "id": 70105,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bareedaadha"
+      },
+      {
+        "lexeme": "አስተካክሉ",
+        "variant": "leading_space",
+        "content": "▁አስተካክሉ",
+        "id": 70106,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አስተካክሉ"
+      },
+      {
+        "lexeme": "አስተካክሉ",
+        "variant": "plain",
+        "content": "አስተካክሉ",
+        "id": 70107,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አስተካክሉ"
+      },
+      {
+        "lexeme": "ይቀረዋል",
+        "variant": "leading_space",
+        "content": "▁ይቀረዋል",
+        "id": 70108,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ይቀረዋል"
+      },
+      {
+        "lexeme": "ይቀረዋል",
+        "variant": "plain",
+        "content": "ይቀረዋል",
+        "id": 70109,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ይቀረዋል"
+      },
+      {
+        "lexeme": "ወድጀዋለሁ",
+        "variant": "leading_space",
+        "content": "▁ወድጀዋለሁ",
+        "id": 70110,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ወድጀዋለሁ"
+      },
+      {
+        "lexeme": "ወድጀዋለሁ",
+        "variant": "plain",
+        "content": "ወድጀዋለሁ",
+        "id": 70111,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ወድጀዋለሁ"
+      },
+      {
+        "lexeme": "የሚተማመኑበት",
+        "variant": "leading_space",
+        "content": "▁የሚተማመኑበት",
+        "id": 70112,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የሚተማመኑበት"
+      },
+      {
+        "lexeme": "የሚተማመኑበት",
+        "variant": "plain",
+        "content": "የሚተማመኑበት",
+        "id": 70113,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የሚተማመኑበት"
+      },
+      {
+        "lexeme": "Telebirr",
+        "variant": "leading_space",
+        "content": "▁Telebirr",
+        "id": 70114,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " Telebirr"
+      },
+      {
+        "lexeme": "Telebirr",
+        "variant": "plain",
+        "content": "Telebirr",
+        "id": 70115,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "Telebirr"
+      },
+      {
+        "lexeme": "baredadha",
+        "variant": "leading_space",
+        "content": "▁baredadha",
+        "id": 70116,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " baredadha"
+      },
+      {
+        "lexeme": "baredadha",
+        "variant": "plain",
+        "content": "baredadha",
+        "id": 70117,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "baredadha"
+      },
+      {
+        "lexeme": "otp",
+        "variant": "leading_space",
+        "content": "▁otp",
+        "id": 70118,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " otp"
+      },
+      {
+        "lexeme": "otp",
+        "variant": "plain",
+        "content": "otp",
+        "id": 70119,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "otp"
+      },
+      {
+        "lexeme": "ussd",
+        "variant": "leading_space",
+        "content": "▁ussd",
+        "id": 70120,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ussd"
+      },
+      {
+        "lexeme": "ussd",
+        "variant": "plain",
+        "content": "ussd",
+        "id": 70121,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ussd"
+      },
+      {
+        "lexeme": "በዋይፋይ",
+        "variant": "leading_space",
+        "content": "▁በዋይፋይ",
+        "id": 70122,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በዋይፋይ"
+      },
+      {
+        "lexeme": "በዋይፋይ",
+        "variant": "plain",
+        "content": "በዋይፋይ",
+        "id": 70123,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በዋይፋይ"
+      },
+      {
+        "lexeme": "አፕፕ",
+        "variant": "leading_space",
+        "content": "▁አፕፕ",
+        "id": 70124,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕፕ"
+      },
+      {
+        "lexeme": "አፕፕ",
+        "variant": "plain",
+        "content": "አፕፕ",
+        "id": 70125,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕፕ"
+      },
+      {
+        "lexeme": "ena",
+        "variant": "leading_space",
+        "content": "▁ena",
+        "id": 70126,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ena"
+      },
+      {
+        "lexeme": "ena",
+        "variant": "plain",
+        "content": "ena",
+        "id": 70127,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ena"
+      },
+      {
+        "lexeme": "አርፍ",
+        "variant": "leading_space",
+        "content": "▁አርፍ",
+        "id": 70128,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አርፍ"
+      },
+      {
+        "lexeme": "አርፍ",
+        "variant": "plain",
+        "content": "አርፍ",
+        "id": 70129,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አርፍ"
+      },
+      {
+        "lexeme": "gaaridha",
+        "variant": "leading_space",
+        "content": "▁gaaridha",
+        "id": 70130,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " gaaridha"
+      },
+      {
+        "lexeme": "gaaridha",
+        "variant": "plain",
+        "content": "gaaridha",
+        "id": 70131,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "gaaridha"
+      },
+      {
+        "lexeme": "wifi",
+        "variant": "leading_space",
+        "content": "▁wifi",
+        "id": 70132,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " wifi"
+      },
+      {
+        "lexeme": "wifi",
+        "variant": "plain",
+        "content": "wifi",
+        "id": 70133,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "wifi"
+      },
+      {
+        "lexeme": "አልሰራ",
+        "variant": "leading_space",
+        "content": "▁አልሰራ",
+        "id": 70134,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አልሰራ"
+      },
+      {
+        "lexeme": "አልሰራ",
+        "variant": "plain",
+        "content": "አልሰራ",
+        "id": 70135,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አልሰራ"
+      },
+      {
+        "lexeme": "banking",
+        "variant": "leading_space",
+        "content": "▁banking",
+        "id": 70136,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " banking"
+      },
+      {
+        "lexeme": "banking",
+        "variant": "plain",
+        "content": "banking",
+        "id": 70137,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "banking"
+      },
+      {
+        "lexeme": "password",
+        "variant": "leading_space",
+        "content": "▁password",
+        "id": 70138,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " password"
+      },
+      {
+        "lexeme": "password",
+        "variant": "plain",
+        "content": "password",
+        "id": 50944,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "password"
+      },
+      {
+        "lexeme": "ሰኣት",
+        "variant": "leading_space",
+        "content": "▁ሰኣት",
+        "id": 70139,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ሰኣት"
+      },
+      {
+        "lexeme": "ሰኣት",
+        "variant": "plain",
+        "content": "ሰኣት",
+        "id": 70140,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ሰኣት"
+      },
+      {
+        "lexeme": "bareeda",
+        "variant": "leading_space",
+        "content": "▁bareeda",
+        "id": 70141,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bareeda"
+      },
+      {
+        "lexeme": "bareeda",
+        "variant": "plain",
+        "content": "bareeda",
+        "id": 70142,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bareeda"
+      },
+      {
+        "lexeme": "መስተካከል",
+        "variant": "leading_space",
+        "content": "▁መስተካከል",
+        "id": 70143,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " መስተካከል"
+      },
+      {
+        "lexeme": "መስተካከል",
+        "variant": "plain",
+        "content": "መስተካከል",
+        "id": 70144,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "መስተካከል"
+      },
+      {
+        "lexeme": "በጠም",
+        "variant": "leading_space",
+        "content": "▁በጠም",
+        "id": 70145,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በጠም"
+      },
+      {
+        "lexeme": "በጠም",
+        "variant": "plain",
+        "content": "በጠም",
+        "id": 70146,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በጠም"
+      },
+      {
+        "lexeme": "login",
+        "variant": "leading_space",
+        "content": "▁login",
+        "id": 70147,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " login"
+      },
+      {
+        "lexeme": "login",
+        "variant": "plain",
+        "content": "login",
+        "id": 70148,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "login"
+      },
+      {
+        "lexeme": "ምረጥ",
+        "variant": "leading_space",
+        "content": "▁ምረጥ",
+        "id": 70149,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ምረጥ"
+      },
+      {
+        "lexeme": "ምረጥ",
+        "variant": "plain",
+        "content": "ምረጥ",
+        "id": 70150,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ምረጥ"
+      },
+      {
+        "lexeme": "ያስጠላል",
+        "variant": "leading_space",
+        "content": "▁ያስጠላል",
+        "id": 70151,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ያስጠላል"
+      },
+      {
+        "lexeme": "ያስጠላል",
+        "variant": "plain",
+        "content": "ያስጠላል",
+        "id": 70152,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ያስጠላል"
+      },
+      {
+        "lexeme": "ይመልሳል",
+        "variant": "leading_space",
+        "content": "▁ይመልሳል",
+        "id": 70153,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ይመልሳል"
+      },
+      {
+        "lexeme": "ይመልሳል",
+        "variant": "plain",
+        "content": "ይመልሳል",
+        "id": 70154,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ይመልሳል"
+      },
+      {
+        "lexeme": "ይዘገያል",
+        "variant": "leading_space",
+        "content": "▁ይዘገያል",
+        "id": 70155,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ይዘገያል"
+      },
+      {
+        "lexeme": "ይዘገያል",
+        "variant": "plain",
+        "content": "ይዘገያል",
+        "id": 70156,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ይዘገያል"
+      },
+      {
+        "lexeme": "የተጋነነ",
+        "variant": "leading_space",
+        "content": "▁የተጋነነ",
+        "id": 70157,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የተጋነነ"
+      },
+      {
+        "lexeme": "የተጋነነ",
+        "variant": "plain",
+        "content": "የተጋነነ",
+        "id": 70158,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የተጋነነ"
+      },
+      {
+        "lexeme": "ፓኬጅ",
+        "variant": "leading_space",
+        "content": "▁ፓኬጅ",
+        "id": 70159,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ፓኬጅ"
+      },
+      {
+        "lexeme": "ፓኬጅ",
+        "variant": "plain",
+        "content": "ፓኬጅ",
+        "id": 70160,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ፓኬጅ"
+      },
+      {
+        "lexeme": "ሲስተሙ",
+        "variant": "leading_space",
+        "content": "▁ሲስተሙ",
+        "id": 70161,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ሲስተሙ"
+      },
+      {
+        "lexeme": "ሲስተሙ",
+        "variant": "plain",
+        "content": "ሲስተሙ",
+        "id": 70162,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ሲስተሙ"
+      },
+      {
+        "lexeme": "ዋይፋይ",
+        "variant": "leading_space",
+        "content": "▁ዋይፋይ",
+        "id": 70163,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ዋይፋይ"
+      },
+      {
+        "lexeme": "ዋይፋይ",
+        "variant": "plain",
+        "content": "ዋይፋይ",
+        "id": 70164,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ዋይፋይ"
+      },
+      {
+        "lexeme": "ፓስወርድ",
+        "variant": "leading_space",
+        "content": "▁ፓስወርድ",
+        "id": 70165,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ፓስወርድ"
+      },
+      {
+        "lexeme": "ፓስወርድ",
+        "variant": "plain",
+        "content": "ፓስወርድ",
+        "id": 70166,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ፓስወርድ"
+      },
+      {
+        "lexeme": "Transaction",
+        "variant": "leading_space",
+        "content": "▁Transaction",
+        "id": 70167,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " Transaction"
+      },
+      {
+        "lexeme": "Transaction",
+        "variant": "plain",
+        "content": "Transaction",
+        "id": 70168,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "Transaction"
+      },
+      {
+        "lexeme": "ሳፋሪኮም",
+        "variant": "leading_space",
+        "content": "▁ሳፋሪኮም",
+        "id": 70169,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ሳፋሪኮም"
+      },
+      {
+        "lexeme": "ሳፋሪኮም",
+        "variant": "plain",
+        "content": "ሳፋሪኮም",
+        "id": 70170,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ሳፋሪኮም"
+      },
+      {
+        "lexeme": "አሪፋ",
+        "variant": "leading_space",
+        "content": "▁አሪፋ",
+        "id": 70171,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አሪፋ"
+      },
+      {
+        "lexeme": "አሪፋ",
+        "variant": "plain",
+        "content": "አሪፋ",
+        "id": 70172,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አሪፋ"
+      },
+      {
+        "lexeme": "አሻሽሉት",
+        "variant": "leading_space",
+        "content": "▁አሻሽሉት",
+        "id": 70173,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አሻሽሉት"
+      },
+      {
+        "lexeme": "አሻሽሉት",
+        "variant": "plain",
+        "content": "አሻሽሉት",
+        "id": 70174,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አሻሽሉት"
+      },
+      {
+        "lexeme": "አፕሊኬሽኑን",
+        "variant": "leading_space",
+        "content": "▁አፕሊኬሽኑን",
+        "id": 70175,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አፕሊኬሽኑን"
+      },
+      {
+        "lexeme": "አፕሊኬሽኑን",
+        "variant": "plain",
+        "content": "አፕሊኬሽኑን",
+        "id": 70176,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አፕሊኬሽኑን"
+      },
+      {
+        "lexeme": "ቀጥሉ",
+        "variant": "leading_space",
+        "content": "▁ቀጥሉ",
+        "id": 70177,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቀጥሉ"
+      },
+      {
+        "lexeme": "ቀጥሉ",
+        "variant": "plain",
+        "content": "ቀጥሉ",
+        "id": 27699,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "ቀጥሉ"
+      },
+      {
+        "lexeme": "baye",
+        "variant": "leading_space",
+        "content": "▁baye",
+        "id": 70178,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " baye"
+      },
+      {
+        "lexeme": "baye",
+        "variant": "plain",
+        "content": "baye",
+        "id": 5283,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "baye"
+      },
+      {
+        "lexeme": "አገልግሎቱ",
+        "variant": "leading_space",
+        "content": "▁አገልግሎቱ",
+        "id": 70179,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አገልግሎቱ"
+      },
+      {
+        "lexeme": "አገልግሎቱ",
+        "variant": "plain",
+        "content": "አገልግሎቱ",
+        "id": 30287,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "አገልግሎቱ"
+      },
+      {
+        "lexeme": "appin",
+        "variant": "leading_space",
+        "content": "▁appin",
+        "id": 70180,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " appin"
+      },
+      {
+        "lexeme": "appin",
+        "variant": "plain",
+        "content": "appin",
+        "id": 70181,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "appin"
+      },
+      {
+        "lexeme": "des",
+        "variant": "leading_space",
+        "content": "▁des",
+        "id": 70182,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " des"
+      },
+      {
+        "lexeme": "des",
+        "variant": "plain",
+        "content": "des",
+        "id": 11037,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "des"
+      },
+      {
+        "lexeme": "ኔትዎርክ",
+        "variant": "leading_space",
+        "content": "▁ኔትዎርክ",
+        "id": 70183,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ኔትዎርክ"
+      },
+      {
+        "lexeme": "ኔትዎርክ",
+        "variant": "plain",
+        "content": "ኔትዎርክ",
+        "id": 70184,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ኔትዎርክ"
+      },
+      {
+        "lexeme": "አገልገሎት",
+        "variant": "leading_space",
+        "content": "▁አገልገሎት",
+        "id": 70185,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አገልገሎት"
+      },
+      {
+        "lexeme": "አገልገሎት",
+        "variant": "plain",
+        "content": "አገልገሎት",
+        "id": 70186,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አገልገሎት"
+      },
+      {
+        "lexeme": "annoying",
+        "variant": "leading_space",
+        "content": "▁annoying",
+        "id": 70187,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " annoying"
+      },
+      {
+        "lexeme": "annoying",
+        "variant": "plain",
+        "content": "annoying",
+        "id": 70188,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "annoying"
+      },
+      {
+        "lexeme": "awashbirr",
+        "variant": "leading_space",
+        "content": "▁awashbirr",
+        "id": 70189,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " awashbirr"
+      },
+      {
+        "lexeme": "awashbirr",
+        "variant": "plain",
+        "content": "awashbirr",
+        "id": 70190,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "awashbirr"
+      },
+      {
+        "lexeme": "daddabarsa",
+        "variant": "leading_space",
+        "content": "▁daddabarsa",
+        "id": 70191,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " daddabarsa"
+      },
+      {
+        "lexeme": "daddabarsa",
+        "variant": "plain",
+        "content": "daddabarsa",
+        "id": 70192,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "daddabarsa"
+      },
+      {
+        "lexeme": "transactions",
+        "variant": "leading_space",
+        "content": "▁transactions",
+        "id": 70193,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " transactions"
+      },
+      {
+        "lexeme": "transactions",
+        "variant": "plain",
+        "content": "transactions",
+        "id": 70194,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "transactions"
+      },
+      {
+        "lexeme": "አልሰራልኝም",
+        "variant": "leading_space",
+        "content": "▁አልሰራልኝም",
+        "id": 70195,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አልሰራልኝም"
+      },
+      {
+        "lexeme": "አልሰራልኝም",
+        "variant": "plain",
+        "content": "አልሰራልኝም",
+        "id": 70196,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አልሰራልኝም"
+      },
+      {
+        "lexeme": "ዎውው",
+        "variant": "leading_space",
+        "content": "▁ዎውው",
+        "id": 70197,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ዎውው"
+      },
+      {
+        "lexeme": "ዎውው",
+        "variant": "plain",
+        "content": "ዎውው",
+        "id": 70198,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ዎውው"
+      },
+      {
+        "lexeme": "የለቀቃችሁት",
+        "variant": "leading_space",
+        "content": "▁የለቀቃችሁት",
+        "id": 70199,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የለቀቃችሁት"
+      },
+      {
+        "lexeme": "የለቀቃችሁት",
+        "variant": "plain",
+        "content": "የለቀቃችሁት",
+        "id": 70200,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የለቀቃችሁት"
+      },
+      {
+        "lexeme": "ethiopia",
+        "variant": "leading_space",
+        "content": "▁ethiopia",
+        "id": 70201,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ethiopia"
+      },
+      {
+        "lexeme": "ethiopia",
+        "variant": "plain",
+        "content": "ethiopia",
+        "id": 36822,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "ethiopia"
+      },
+      {
+        "lexeme": "አድርጉት",
+        "variant": "leading_space",
+        "content": "▁አድርጉት",
+        "id": 70202,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አድርጉት"
+      },
+      {
+        "lexeme": "አድርጉት",
+        "variant": "plain",
+        "content": "አድርጉት",
+        "id": 70203,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አድርጉት"
+      },
+      {
+        "lexeme": "ምርጡ",
+        "variant": "leading_space",
+        "content": "▁ምርጡ",
+        "id": 70204,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ምርጡ"
+      },
+      {
+        "lexeme": "ምርጡ",
+        "variant": "plain",
+        "content": "ምርጡ",
+        "id": 70205,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ምርጡ"
+      },
+      {
+        "lexeme": "አዋሽ",
+        "variant": "leading_space",
+        "content": "▁አዋሽ",
+        "id": 70206,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አዋሽ"
+      },
+      {
+        "lexeme": "አዋሽ",
+        "variant": "plain",
+        "content": "አዋሽ",
+        "id": 44883,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "አዋሽ"
+      },
+      {
+        "lexeme": "የማይሰራው",
+        "variant": "leading_space",
+        "content": "▁የማይሰራው",
+        "id": 70207,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የማይሰራው"
+      },
+      {
+        "lexeme": "የማይሰራው",
+        "variant": "plain",
+        "content": "የማይሰራው",
+        "id": 70208,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የማይሰራው"
+      },
+      {
+        "lexeme": "ቀርፋፋ",
+        "variant": "leading_space",
+        "content": "▁ቀርፋፋ",
+        "id": 70209,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቀርፋፋ"
+      },
+      {
+        "lexeme": "ቀርፋፋ",
+        "variant": "plain",
+        "content": "ቀርፋፋ",
+        "id": 70210,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቀርፋፋ"
+      },
+      {
+        "lexeme": "error",
+        "variant": "leading_space",
+        "content": "▁error",
+        "id": 70211,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " error"
+      },
+      {
+        "lexeme": "error",
+        "variant": "plain",
+        "content": "error",
+        "id": 70212,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "error"
+      },
+      {
+        "lexeme": "leba",
+        "variant": "leading_space",
+        "content": "▁leba",
+        "id": 70213,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " leba"
+      },
+      {
+        "lexeme": "leba",
+        "variant": "plain",
+        "content": "leba",
+        "id": 70214,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "leba"
+      },
+      {
+        "lexeme": "ta'e",
+        "variant": "leading_space",
+        "content": "▁ta'e",
+        "id": 70215,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ta'e"
+      },
+      {
+        "lexeme": "ta'e",
+        "variant": "plain",
+        "content": "ta'e",
+        "id": 70216,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ta'e"
+      },
+      {
+        "lexeme": "ta'u",
+        "variant": "leading_space",
+        "content": "▁ta'u",
+        "id": 70217,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ta'u"
+      },
+      {
+        "lexeme": "ta'u",
+        "variant": "plain",
+        "content": "ta'u",
+        "id": 70218,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ta'u"
+      },
+      {
+        "lexeme": "harargee",
+        "variant": "leading_space",
+        "content": "▁harargee",
+        "id": 70219,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " harargee"
+      },
+      {
+        "lexeme": "harargee",
+        "variant": "plain",
+        "content": "harargee",
+        "id": 70220,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "harargee"
+      },
+      {
+        "lexeme": "ta'eef",
+        "variant": "leading_space",
+        "content": "▁ta'eef",
+        "id": 70221,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ta'eef"
+      },
+      {
+        "lexeme": "ta'eef",
+        "variant": "plain",
+        "content": "ta'eef",
+        "id": 70222,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ta'eef"
+      },
+      {
+        "lexeme": "ዘገምተኛ",
+        "variant": "leading_space",
+        "content": "▁ዘገምተኛ",
+        "id": 70223,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ዘገምተኛ"
+      },
+      {
+        "lexeme": "ዘገምተኛ",
+        "variant": "plain",
+        "content": "ዘገምተኛ",
+        "id": 70224,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ዘገምተኛ"
+      },
+      {
+        "lexeme": "baay'een",
+        "variant": "leading_space",
+        "content": "▁baay'een",
+        "id": 70225,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " baay'een"
+      },
+      {
+        "lexeme": "baay'een",
+        "variant": "plain",
+        "content": "baay'een",
+        "id": 70226,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "baay'een"
+      },
+      {
+        "lexeme": "የወደድኩት",
+        "variant": "leading_space",
+        "content": "▁የወደድኩት",
+        "id": 70227,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የወደድኩት"
+      },
+      {
+        "lexeme": "የወደድኩት",
+        "variant": "plain",
+        "content": "የወደድኩት",
+        "id": 70228,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የወደድኩት"
+      },
+      {
+        "lexeme": "ጨምሩበት",
+        "variant": "leading_space",
+        "content": "▁ጨምሩበት",
+        "id": 70229,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ጨምሩበት"
+      },
+      {
+        "lexeme": "ጨምሩበት",
+        "variant": "plain",
+        "content": "ጨምሩበት",
+        "id": 70230,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ጨምሩበት"
+      },
+      {
+        "lexeme": "ገላግሌ",
+        "variant": "leading_space",
+        "content": "▁ገላግሌ",
+        "id": 70231,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ገላግሌ"
+      },
+      {
+        "lexeme": "ገላግሌ",
+        "variant": "plain",
+        "content": "ገላግሌ",
+        "id": 70232,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ገላግሌ"
+      },
+      {
+        "lexeme": "abdallaa",
+        "variant": "leading_space",
+        "content": "▁abdallaa",
+        "id": 70233,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " abdallaa"
+      },
+      {
+        "lexeme": "abdallaa",
+        "variant": "plain",
+        "content": "abdallaa",
+        "id": 70234,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "abdallaa"
+      },
+      {
+        "lexeme": "አጠቃቀሙ",
+        "variant": "leading_space",
+        "content": "▁አጠቃቀሙ",
+        "id": 70235,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " አጠቃቀሙ"
+      },
+      {
+        "lexeme": "አጠቃቀሙ",
+        "variant": "plain",
+        "content": "አጠቃቀሙ",
+        "id": 70236,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "አጠቃቀሙ"
+      },
+      {
+        "lexeme": "ወድጄዋለው",
+        "variant": "leading_space",
+        "content": "▁ወድጄዋለው",
+        "id": 70237,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ወድጄዋለው"
+      },
+      {
+        "lexeme": "ወድጄዋለው",
+        "variant": "plain",
+        "content": "ወድጄዋለው",
+        "id": 70238,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ወድጄዋለው"
+      },
+      {
+        "lexeme": "የማረጋገጫ",
+        "variant": "leading_space",
+        "content": "▁የማረጋገጫ",
+        "id": 70239,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የማረጋገጫ"
+      },
+      {
+        "lexeme": "የማረጋገጫ",
+        "variant": "plain",
+        "content": "የማረጋገጫ",
+        "id": 70240,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የማረጋገጫ"
+      },
+      {
+        "lexeme": "aappii",
+        "variant": "leading_space",
+        "content": "▁aappii",
+        "id": 70241,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " aappii"
+      },
+      {
+        "lexeme": "aappii",
+        "variant": "plain",
+        "content": "aappii",
+        "id": 70242,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "aappii"
+      },
+      {
+        "lexeme": "apk",
+        "variant": "leading_space",
+        "content": "▁apk",
+        "id": 70243,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " apk"
+      },
+      {
+        "lexeme": "apk",
+        "variant": "plain",
+        "content": "apk",
+        "id": 70244,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "apk"
+      },
+      {
+        "lexeme": "app'n",
+        "variant": "leading_space",
+        "content": "▁app'n",
+        "id": 70245,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " app'n"
+      },
+      {
+        "lexeme": "app'n",
+        "variant": "plain",
+        "content": "app'n",
+        "id": 70246,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "app'n"
+      },
+      {
+        "lexeme": "hafteen",
+        "variant": "leading_space",
+        "content": "▁hafteen",
+        "id": 70247,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " hafteen"
+      },
+      {
+        "lexeme": "hafteen",
+        "variant": "plain",
+        "content": "hafteen",
+        "id": 70248,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "hafteen"
+      },
+      {
+        "lexeme": "merchant",
+        "variant": "leading_space",
+        "content": "▁merchant",
+        "id": 70249,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " merchant"
+      },
+      {
+        "lexeme": "merchant",
+        "variant": "plain",
+        "content": "merchant",
+        "id": 70250,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "merchant"
+      },
+      {
+        "lexeme": "unlimited",
+        "variant": "leading_space",
+        "content": "▁unlimited",
+        "id": 70251,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " unlimited"
+      },
+      {
+        "lexeme": "unlimited",
+        "variant": "plain",
+        "content": "unlimited",
+        "id": 70252,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "unlimited"
+      },
+      {
+        "lexeme": "በአሻራ",
+        "variant": "leading_space",
+        "content": "▁በአሻራ",
+        "id": 70253,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በአሻራ"
+      },
+      {
+        "lexeme": "በአሻራ",
+        "variant": "plain",
+        "content": "በአሻራ",
+        "id": 70254,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በአሻራ"
+      },
+      {
+        "lexeme": "ብትጨምሩበት",
+        "variant": "leading_space",
+        "content": "▁ብትጨምሩበት",
+        "id": 70255,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ብትጨምሩበት"
+      },
+      {
+        "lexeme": "ብትጨምሩበት",
+        "variant": "plain",
+        "content": "ብትጨምሩበት",
+        "id": 70256,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ብትጨምሩበት"
+      },
+      {
+        "lexeme": "እስታክ",
+        "variant": "leading_space",
+        "content": "▁እስታክ",
+        "id": 70257,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " እስታክ"
+      },
+      {
+        "lexeme": "እስታክ",
+        "variant": "plain",
+        "content": "እስታክ",
+        "id": 70258,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "እስታክ"
+      },
+      {
+        "lexeme": "የሲስተም",
+        "variant": "leading_space",
+        "content": "▁የሲስተም",
+        "id": 70259,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የሲስተም"
+      },
+      {
+        "lexeme": "የሲስተም",
+        "variant": "plain",
+        "content": "የሲስተም",
+        "id": 70260,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የሲስተም"
+      },
+      {
+        "lexeme": "appilikeeshiniin",
+        "variant": "leading_space",
+        "content": "▁appilikeeshiniin",
+        "id": 70261,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " appilikeeshiniin"
+      },
+      {
+        "lexeme": "appilikeeshiniin",
+        "variant": "plain",
+        "content": "appilikeeshiniin",
+        "id": 70262,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "appilikeeshiniin"
+      },
+      {
+        "lexeme": "appilikeshini",
+        "variant": "leading_space",
+        "content": "▁appilikeshini",
+        "id": 70263,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " appilikeshini"
+      },
+      {
+        "lexeme": "appilikeshini",
+        "variant": "plain",
+        "content": "appilikeshini",
+        "id": 70264,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "appilikeshini"
+      },
+      {
+        "lexeme": "experiencing",
+        "variant": "leading_space",
+        "content": "▁experiencing",
+        "id": 70265,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " experiencing"
+      },
+      {
+        "lexeme": "experiencing",
+        "variant": "plain",
+        "content": "experiencing",
+        "id": 70266,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "experiencing"
+      },
+      {
+        "lexeme": "temechitognal",
+        "variant": "leading_space",
+        "content": "▁temechitognal",
+        "id": 70267,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " temechitognal"
+      },
+      {
+        "lexeme": "temechitognal",
+        "variant": "plain",
+        "content": "temechitognal",
+        "id": 70268,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "temechitognal"
+      },
+      {
+        "lexeme": "ትራንዛክሽን",
+        "variant": "leading_space",
+        "content": "▁ትራንዛክሽን",
+        "id": 70269,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ትራንዛክሽን"
+      },
+      {
+        "lexeme": "ትራንዛክሽን",
+        "variant": "plain",
+        "content": "ትራንዛክሽን",
+        "id": 70270,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ትራንዛክሽን"
+      },
+      {
+        "lexeme": "ዲቨሎኘር",
+        "variant": "leading_space",
+        "content": "▁ዲቨሎኘር",
+        "id": 70271,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ዲቨሎኘር"
+      },
+      {
+        "lexeme": "ዲቨሎኘር",
+        "variant": "plain",
+        "content": "ዲቨሎኘር",
+        "id": 70272,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ዲቨሎኘር"
+      },
+      {
+        "lexeme": "ገራሚ",
+        "variant": "leading_space",
+        "content": "▁ገራሚ",
+        "id": 70273,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ገራሚ"
+      },
+      {
+        "lexeme": "ገራሚ",
+        "variant": "plain",
+        "content": "ገራሚ",
+        "id": 59315,
+        "is_new": false,
+        "is_reused_base_token": true,
+        "decoded_representation": "ገራሚ"
+      },
+      {
+        "lexeme": "bayee",
+        "variant": "leading_space",
+        "content": "▁bayee",
+        "id": 70274,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " bayee"
+      },
+      {
+        "lexeme": "bayee",
+        "variant": "plain",
+        "content": "bayee",
+        "id": 70275,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "bayee"
+      },
+      {
+        "lexeme": "ቀሽም",
+        "variant": "leading_space",
+        "content": "▁ቀሽም",
+        "id": 70276,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ቀሽም"
+      },
+      {
+        "lexeme": "ቀሽም",
+        "variant": "plain",
+        "content": "ቀሽም",
+        "id": 70277,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ቀሽም"
+      },
+      {
+        "lexeme": "የማይሰራ",
+        "variant": "leading_space",
+        "content": "▁የማይሰራ",
+        "id": 70278,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " የማይሰራ"
+      },
+      {
+        "lexeme": "የማይሰራ",
+        "variant": "plain",
+        "content": "የማይሰራ",
+        "id": 70279,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "የማይሰራ"
+      },
+      {
+        "lexeme": "ኑሮን",
+        "variant": "leading_space",
+        "content": "▁ኑሮን",
+        "id": 70280,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ኑሮን"
+      },
+      {
+        "lexeme": "ኑሮን",
+        "variant": "plain",
+        "content": "ኑሮን",
+        "id": 70281,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ኑሮን"
+      },
+      {
+        "lexeme": "baayye",
+        "variant": "leading_space",
+        "content": "▁baayye",
+        "id": 70282,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " baayye"
+      },
+      {
+        "lexeme": "baayye",
+        "variant": "plain",
+        "content": "baayye",
+        "id": 70283,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "baayye"
+      },
+      {
+        "lexeme": "gariidha",
+        "variant": "leading_space",
+        "content": "▁gariidha",
+        "id": 70284,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " gariidha"
+      },
+      {
+        "lexeme": "gariidha",
+        "variant": "plain",
+        "content": "gariidha",
+        "id": 70285,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "gariidha"
+      },
+      {
+        "lexeme": "ይመቻቹ",
+        "variant": "leading_space",
+        "content": "▁ይመቻቹ",
+        "id": 70286,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ይመቻቹ"
+      },
+      {
+        "lexeme": "ይመቻቹ",
+        "variant": "plain",
+        "content": "ይመቻቹ",
+        "id": 70287,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ይመቻቹ"
+      },
+      {
+        "lexeme": "ፈጣንና",
+        "variant": "leading_space",
+        "content": "▁ፈጣንና",
+        "id": 70288,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " ፈጣንና"
+      },
+      {
+        "lexeme": "ፈጣንና",
+        "variant": "plain",
+        "content": "ፈጣንና",
+        "id": 70289,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "ፈጣንና"
+      },
+      {
+        "lexeme": "konjo",
+        "variant": "leading_space",
+        "content": "▁konjo",
+        "id": 70290,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " konjo"
+      },
+      {
+        "lexeme": "konjo",
+        "variant": "plain",
+        "content": "konjo",
+        "id": 70291,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "konjo"
+      },
+      {
+        "lexeme": "tiru",
+        "variant": "leading_space",
+        "content": "▁tiru",
+        "id": 70292,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " tiru"
+      },
+      {
+        "lexeme": "tiru",
+        "variant": "plain",
+        "content": "tiru",
+        "id": 70293,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "tiru"
+      },
+      {
+        "lexeme": "neger",
+        "variant": "leading_space",
+        "content": "▁neger",
+        "id": 70294,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " neger"
+      },
+      {
+        "lexeme": "neger",
+        "variant": "plain",
+        "content": "neger",
+        "id": 70295,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "neger"
+      },
+      {
+        "lexeme": "በሃላ",
+        "variant": "leading_space",
+        "content": "▁በሃላ",
+        "id": 70296,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": " በሃላ"
+      },
+      {
+        "lexeme": "በሃላ",
+        "variant": "plain",
+        "content": "በሃላ",
+        "id": 70297,
+        "is_new": true,
+        "is_reused_base_token": false,
+        "decoded_representation": "በሃላ"
+      }
+    ]
+  },
+  "extended_tokenizer_dir": "tokenizer/afriberta_extended",
+  "validation": {
+    "passed": true,
+    "required_checks": {
+      "base_length_matches": true,
+      "extended_length_matches": true,
+      "extended_length_formula": true,
+      "old_token_ids_unchanged": true,
+      "new_token_ids_contiguous": true,
+      "all_requested_entries_resolved": true,
+      "new_token_count_matches": true,
+      "reused_token_count_matches": true,
+      "selected_lexeme_count_in_range": true,
+      "new_token_limit_respected": true,
+      "all_lexemes_single_token_at_start": true,
+      "all_leading_variants_used_mid_sentence": true,
+      "extended_decode_no_content_regression": true,
+      "extended_decode_content_at_least_baseline": true,
+      "token_reduction_positive": true
+    },
+    "checks": {
+      "base_length_matches": true,
+      "extended_length_matches": true,
+      "extended_length_formula": true,
+      "old_token_ids_unchanged": true,
+      "old_vocab_checked": 70005,
+      "new_token_ids_contiguous": true,
+      "all_requested_entries_resolved": true,
+      "new_token_count_matches": true,
+      "reused_token_count_matches": true,
+      "selected_lexeme_count_in_range": true,
+      "new_token_limit_respected": true,
+      "all_lexemes_single_token_at_start": true,
+      "all_leading_variants_used_mid_sentence": true,
+      "plain_failures": [],
+      "mid_failures": [],
+      "extended_decode_no_content_regression": true,
+      "extended_decode_content_at_least_baseline": true,
+      "token_reduction_positive": true
+    },
+    "decode": {
+      "base": {
+        "sample_size": 500,
+        "exact_rate": 0.89,
+        "content_rate": 0.89,
+        "non_exact_previews": [
+          {
+            "text": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ…",
+            "decoded": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ...",
+            "content_ok": false
+          },
+          {
+            "text": "እንቅጯን ቁጭ አደረካት ተባረክ",
+            "decoded": "እንቅ<unk>ን ቁጭ አደረካት ተባረክ",
+            "content_ok": false
+          },
+          {
+            "text": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦኧኧኧጭጭጭጭ ምድረ ባዶ",
+            "decoded": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦ<unk>ጭጭጭጭ ምድረ ባዶ",
+            "content_ok": false
+          }
+        ],
+        "content_failure_previews": [
+          {
+            "text": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ…",
+            "decoded": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ..."
+          },
+          {
+            "text": "እንቅጯን ቁጭ አደረካት ተባረክ",
+            "decoded": "እንቅ<unk>ን ቁጭ አደረካት ተባረክ"
+          },
+          {
+            "text": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦኧኧኧጭጭጭጭ ምድረ ባዶ",
+            "decoded": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦ<unk>ጭጭጭጭ ምድረ ባዶ"
+          }
+        ]
+      },
+      "extended": {
+        "sample_size": 500,
+        "exact_rate": 0.876,
+        "content_rate": 0.89,
+        "non_exact_previews": [
+          {
+            "text": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ…",
+            "decoded": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ...",
+            "content_ok": false
+          },
+          {
+            "text": "እንቅጯን ቁጭ አደረካት ተባረክ",
+            "decoded": "እንቅ<unk>ን ቁጭ አደረካት ተባረክ",
+            "content_ok": false
+          },
+          {
+            "text": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦኧኧኧጭጭጭጭ ምድረ ባዶ",
+            "decoded": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦ<unk>ጭጭጭጭ ምድረ ባዶ",
+            "content_ok": false
+          }
+        ],
+        "content_failure_previews": [
+          {
+            "text": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ…",
+            "decoded": "በአዲሱ ኣመት በመጀመሪያዋ ቀን እንዲህ የቀወሰ ሃሳብ አልጠበቅሁም, አቢይ የሰላም መልእክተኛ የሀገር ተስፋ በዘመናችን ያልታየ ልዩ መሪ ነው, ለምን ሆድ እ..."
+          },
+          {
+            "text": "እንቅጯን ቁጭ አደረካት ተባረክ",
+            "decoded": "እንቅ<unk>ን ቁጭ አደረካት ተባረክ"
+          },
+          {
+            "text": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦኧኧኧጭጭጭጭ ምድረ ባዶ",
+            "decoded": "ከሱ እኮ ደግሞ ይሄ ቂል ተሰብሳቤ! ኦኦኦ<unk>ጭጭጭጭ ምድረ ባዶ"
+          }
+        ]
+      },
+      "comparison": {
+        "baseline_content_ok": 445,
+        "extended_content_ok": 445,
+        "content_regression_count": 0,
+        "content_regression_previews": [],
+        "content_improvement_count": 0,
+        "content_improvement_previews": [],
+        "baseline_exact_ok": 445,
+        "extended_exact_ok": 438,
+        "exact_regression_count": 7,
+        "exact_regression_previews": [
+          {
+            "text": "oromia beautiful! it belongs to the oromos all its residents and the internationaldiplomats deserve peace! haraamuu malee lafa alootasaatti diina ta'ee gandaaf kan dalagu hattuuf saamtuuf kan wacuu namummaa hinqabu!url",
+            "base_decoded": "oromia beautiful! it belongs to the oromos all its residents and the internationaldiplomats deserve peace! haraamuu malee lafa alootasaatti diina ta'ee gandaaf kan dalagu hattuuf saamtuuf kan wacuu namummaa hinqabu!url",
+            "extended_decoded": "oromia beautiful! it belongs to the oromos all its residents and the internationaldiplomats des erve peace! haraamuu malee lafa alootasaatti diina ta'e e gandaaf kan dalagu hattuuf saamtuuf kan wacuu namummaa hinqabu!url"
+          },
+          {
+            "text": "atileet daraartuu tulluun pirezidantii federeeshinii atileetiksii itoophiyaa ta'un filamte",
+            "base_decoded": "atileet daraartuu tulluun pirezidantii federeeshinii atileetiksii itoophiyaa ta'un filamte",
+            "extended_decoded": "atileet daraartuu tulluun pirezidantii federeeshinii atileetiksii itoophiyaa ta'u n filamte"
+          },
+          {
+            "text": "mee diraamaa kijibaa paastaroonni pheenxee ittiin ummata sobanii dhamaasan viidiyoo ilaalaa dubbiin hafarsan hundi diraamaa ta'uusaa hubadhaa",
+            "base_decoded": "mee diraamaa kijibaa paastaroonni pheenxee ittiin ummata sobanii dhamaasan viidiyoo ilaalaa dubbiin hafarsan hundi diraamaa ta'uusaa hubadhaa",
+            "extended_decoded": "mee diraamaa kijibaa paastaroonni pheenxee ittiin ummata sobanii dhamaasan viidiyoo ilaalaa dubbiin hafarsan hundi diraamaa ta'u usaa hubadhaa"
+          }
+        ],
+        "note": "Baseline XLMRobertaTokenizer decode is not exact on some rare Unicode/special text (e.g. ellipsis, OOV ideographs). Validation requires no content regression versus baseline."
+      }
+    },
+    "corpus_token_counts": {
+      "language:am": {
+        "rows": 64756,
+        "before": 1954529,
+        "after": 1951550,
+        "reduction": 2979,
+        "reduction_pct": 0.1524,
+        "tokens_per_row_before": 30.183,
+        "tokens_per_row_after": 30.137
+      },
+      "language:mixed": {
+        "rows": 365,
+        "before": 9321,
+        "after": 8957,
+        "reduction": 364,
+        "reduction_pct": 3.9052,
+        "tokens_per_row_before": 25.537,
+        "tokens_per_row_after": 24.5397
+      },
+      "language:om": {
+        "rows": 19914,
+        "before": 451372,
+        "after": 449098,
+        "reduction": 2274,
+        "reduction_pct": 0.5038,
+        "tokens_per_row_before": 22.6661,
+        "tokens_per_row_after": 22.5519
+      },
+      "overall": {
+        "rows": 85035,
+        "before": 2415222,
+        "after": 2409605,
+        "reduction": 5617,
+        "reduction_pct": 0.2326,
+        "tokens_per_row_before": 28.4027,
+        "tokens_per_row_after": 28.3366
+      },
+      "source:external": {
+        "rows": 81948,
+        "before": 2367870,
+        "after": 2364688,
+        "reduction": 3182,
+        "reduction_pct": 0.1344,
+        "tokens_per_row_before": 28.8948,
+        "tokens_per_row_after": 28.856
+      },
+      "source:play": {
+        "rows": 3087,
+        "before": 47352,
+        "after": 44917,
+        "reduction": 2435,
+        "reduction_pct": 5.1423,
+        "tokens_per_row_before": 15.3392,
+        "tokens_per_row_after": 14.5504
+      },
+      "source_language:external:am": {
+        "rows": 62554,
+        "before": 1923607,
+        "after": 1922303,
+        "reduction": 1304,
+        "reduction_pct": 0.0678,
+        "tokens_per_row_before": 30.7511,
+        "tokens_per_row_after": 30.7303
+      },
+      "source_language:external:om": {
+        "rows": 19394,
+        "before": 444263,
+        "after": 442385,
+        "reduction": 1878,
+        "reduction_pct": 0.4227,
+        "tokens_per_row_before": 22.9072,
+        "tokens_per_row_after": 22.8104
+      },
+      "source_language:play:am": {
+        "rows": 2202,
+        "before": 30922,
+        "after": 29247,
+        "reduction": 1675,
+        "reduction_pct": 5.4169,
+        "tokens_per_row_before": 14.0427,
+        "tokens_per_row_after": 13.282
+      },
+      "source_language:play:mixed": {
+        "rows": 365,
+        "before": 9321,
+        "after": 8957,
+        "reduction": 364,
+        "reduction_pct": 3.9052,
+        "tokens_per_row_before": 25.537,
+        "tokens_per_row_after": 24.5397
+      },
+      "source_language:play:om": {
+        "rows": 520,
+        "before": 7109,
+        "after": 6713,
+        "reduction": 396,
+        "reduction_pct": 5.5704,
+        "tokens_per_row_before": 13.6712,
+        "tokens_per_row_after": 12.9096
+      }
+    },
+    "inspect_examples": [
+      {
+        "text": "መተግበሪያ",
+        "base_token_count": 1,
+        "base_tokens": [
+          "▁መተግበሪያ"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "▁መተግበሪያ"
+        ]
+      },
+      {
+        "text": "የሚያስተካክሉት",
+        "base_token_count": 4,
+        "base_tokens": [
+          "▁የሚያስ",
+          "ተካ",
+          "ክሉ",
+          "ት"
+        ],
+        "extended_token_count": 4,
+        "extended_tokens": [
+          "▁የሚያስ",
+          "ተካ",
+          "ክሉ",
+          "ት"
+        ]
+      },
+      {
+        "text": "ወድጄዋለሁ",
+        "base_token_count": 3,
+        "base_tokens": [
+          "▁ወድ",
+          "ጄ",
+          "ዋለሁ"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "ወድጄዋለሁ"
+        ]
+      },
+      {
+        "text": "ተመችቶኛል",
+        "base_token_count": 4,
+        "base_tokens": [
+          "▁ተመ",
+          "ች",
+          "ቶ",
+          "ኛል"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "ተመችቶኛል"
+        ]
+      },
+      {
+        "text": "ቴሌብር",
+        "base_token_count": 2,
+        "base_tokens": [
+          "▁ቴሌ",
+          "ብር"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "ቴሌብር"
+        ]
+      },
+      {
+        "text": "በርቱ",
+        "base_token_count": 2,
+        "base_tokens": [
+          "▁በ",
+          "ርቱ"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "በርቱ"
+        ]
+      },
+      {
+        "text": "አፕሊኬሽን",
+        "base_token_count": 3,
+        "base_tokens": [
+          "▁",
+          "አፕሊኬሽ",
+          "ን"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "አፕሊኬሽን"
+        ]
+      },
+      {
+        "text": "telebirr",
+        "base_token_count": 3,
+        "base_tokens": [
+          "▁tele",
+          "bir",
+          "r"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "telebirr"
+        ]
+      },
+      {
+        "text": "birr",
+        "base_token_count": 2,
+        "base_tokens": [
+          "▁bir",
+          "r"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "birr"
+        ]
+      },
+      {
+        "text": "cbe",
+        "base_token_count": 2,
+        "base_tokens": [
+          "▁c",
+          "be"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "cbe"
+        ]
+      },
+      {
+        "text": "baay'ee",
+        "base_token_count": 3,
+        "base_tokens": [
+          "▁baay",
+          "'",
+          "ee"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "baay'ee"
+        ]
+      },
+      {
+        "text": "bareedadha",
+        "base_token_count": 3,
+        "base_tokens": [
+          "▁baree",
+          "da",
+          "dha"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "bareedadha"
+        ]
+      },
+      {
+        "text": "walqunnamtii",
+        "base_token_count": 2,
+        "base_tokens": [
+          "▁wal",
+          "qunnamtii"
+        ],
+        "extended_token_count": 2,
+        "extended_tokens": [
+          "▁wal",
+          "qunnamtii"
+        ]
+      },
+      {
+        "text": "fayyadamaa",
+        "base_token_count": 1,
+        "base_tokens": [
+          "▁fayyadamaa"
+        ],
+        "extended_token_count": 1,
+        "extended_tokens": [
+          "▁fayyadamaa"
+        ]
+      },
+      {
+        "text": "ቴሌብር አፑ ጥሩ ነው",
+        "base_token_count": 6,
+        "base_tokens": [
+          "▁ቴሌ",
+          "ብር",
+          "▁አ",
+          "<unk>",
+          "▁ጥሩ",
+          "▁ነው"
+        ],
+        "extended_token_count": 5,
+        "extended_tokens": [
+          "ቴሌብር",
+          "▁አ",
+          "<unk>",
+          "▁ጥሩ",
+          "▁ነው"
+        ]
+      }
+    ]
+  }
+}
