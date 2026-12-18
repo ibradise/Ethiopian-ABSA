@@ -1,0 +1,97 @@
+{
+  "reviews": 3087,
+  "reviews_with_aspect": 1416,
+  "reviews_no_aspect": 1671,
+  "aspect_rows": 1723,
+  "languages": {
+    "am": {
+      "reviews": 2202,
+      "no_aspect": 1172,
+      "with_aspect": 1030
+    },
+    "mixed": {
+      "reviews": 365,
+      "with_aspect": 216,
+      "no_aspect": 149
+    },
+    "om": {
+      "reviews": 520,
+      "no_aspect": 350,
+      "with_aspect": 170
+    }
+  },
+  "aspect_counts": {
+    "app_performance": 484,
+    "customer_service": 57,
+    "delivery_experience": 18,
+    "other": 199,
+    "payment_experience": 151,
+    "product_quality": 8,
+    "reliability": 287,
+    "security": 114,
+    "transaction_speed": 64,
+    "ui": 341
+  },
+  "sentiment_counts": {
+    "negative": 942,
+    "neutral": 153,
+    "positive": 628
+  },
+  "aspect_sentiment": {
+    "app_performance": {
+      "negative": 320,
+      "neutral": 26,
+      "positive": 138
+    },
+    "customer_service": {
+      "negative": 43,
+      "neutral": 1,
+      "positive": 13
+    },
+    "delivery_experience": {
+      "negative": 15,
+      "positive": 3
+    },
+    "other": {
+      "negative": 99,
+      "neutral": 71,
+      "positive": 29
+    },
+    "payment_experience": {
+      "negative": 98,
+      "neutral": 24,
+      "positive": 29
+    },
+    "product_quality": {
+      "negative": 4,
+      "neutral": 1,
+      "positive": 3
+    },
+    "reliability": {
+      "negative": 250,
+      "neutral": 2,
+      "positive": 35
+    },
+    "security": {
+      "negative": 54,
+      "neutral": 11,
+      "positive": 49
+    },
+    "transaction_speed": {
+      "negative": 18,
+      "neutral": 2,
+      "positive": 44
+    },
+    "ui": {
+      "negative": 41,
+      "neutral": 15,
+      "positive": 285
+    }
+  },
+  "confidence_counts": {
+    "high": 593,
+    "low": 174,
+    "medium": 956
+  },
+  "low_confidence_reviews": 174
+}
