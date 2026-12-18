@@ -424,6 +424,57 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
   external `normalized_text`, with token-split inspection.
 - Or **ABSA annotation** of the expanded Play pool before model training.
 
+## TASK 008 — ABSA Draft Annotation (2026-12-10)
+
+**Status:** Completed — approved 2026-12-19
+
+### What was done
+- Built `data/annotation/annotation_pool.jsonl` from the 3,087 in-target Play
+  rows (`am` 2,202 / `mixed` 365 / `om` 520); no external rows included.
+- Wrote guidelines (`docs/annotation/guidelines.md`) with 9 task aspects + `other`,
+  3 sentiments, exact-evidence rule, confidence scale, no-aspect rule.
+- Annotated all 3,087 reviews as `assistant_draft` in 9 language-homogeneous
+  LLM batches; every batch validated before merge.
+- Merged and validated full set; exported flat TSV and stats.
+- Independent 120-row audit (60 am / 30 mixed / 30 om): 106/120 rows fully OK
+  (88.3%), 43/56 aspect rows OK (76.8%); 14 minor flags, 0 polarity errors.
+  Cleaned the 14 flagged rows (mostly generic-praise over-labeling).
+- Wrote `docs/annotation/annotation_report.md`; updated README/TASK/PROGRESS.
+
+### Files created/modified
+- `scripts/t008_annotation_tools.py` (`make-pool`, `merge`, `validate`,
+  `validate-batch`)
+- `data/annotation/annotation_pool.jsonl` (3,087)
+- `data/annotation/absa_annotations.jsonl` (3,087)
+- `data/annotation/absa_annotations.tsv` (3,394 data rows)
+- `data/annotation/annotation_stats.json`
+- `docs/annotation/guidelines.md`, `docs/annotation/annotation_report.md`
+- `TASK.md`, `README.md`, `PROGRESS.md`
+
+### Final counts
+- Reviews: 3,087; with aspect 1,416; no aspect 1,671; aspect rows 1,723.
+- Sentiment rows: negative 942 / positive 628 / neutral 153.
+- Confidence rows: high 593 / medium 956 / low 174; 174 reviews have a
+  low-confidence aspect.
+- Top aspects: app_performance 484, ui 341, reliability 287, other 199,
+  payment_experience 151, security 114.
+
+### Test results
+- `validate-batch` passed for every batch; `validate` passed full merge
+  (3,087 exact coverage, schema/evidence checks, TSV + stats writing).
+- `py_compile` passed for `t008_annotation_tools.py`.
+- Audit diagnostic only; no post-cleanup re-audit.
+
+### Known limitations
+- Draft labels only; non-native annotator, native review required.
+- Oromo/mixed weakest; generic-praise boundary and `other` taxonomy need review.
+- 174 low-confidence reviews and 2 audit bad-evidence cases should be checked.
+- Approved by user; committed with TASK 008.
+
+### Next recommended task
+- **TASK 009 (tokenizer)** — TASK 008 approved; custom BPE/WordPiece on Play +
+  external `normalized_text`, with Amharic/Oromo split inspection.
+
 
 
 

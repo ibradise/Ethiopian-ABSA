@@ -17,6 +17,7 @@ Tokenization) are the current submission scope.
 | TASK 005 | External Amharic/Oromo benchmarks (EthioNLP/HF) | Completed |
 | TASK 006 | Play Store domain expansion (41 apps total) | Completed — pending review |
 | TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed — pending review |
+| TASK 008 | ABSA draft annotation of 3,087 in-target Play reviews | Completed — approved |
 
 ## Project Structure
 
@@ -37,12 +38,14 @@ Tokenization) are the current submission scope.
 │   │   └── probe/         # TASK 002 probe evidence
 │   ├── external/          # external benchmarks: manifests + SHA256SUMS tracked,
 │   │                      # raw payloads gitignored
-│   └── processed/
-│       ├── play/          # cleaned Play reviews + LID audit (tracked)
-│       └── external/      # auxiliary am/om corpus (gitignored)
+│   ├── processed/
+│   │   ├── play/          # cleaned Play reviews + LID audit (tracked)
+│   │   └── external/      # auxiliary am/om corpus (gitignored)
+│   └── annotation/        # TASK 008 pool + assistant_draft ABSA labels
 ├── docs/
-│   └── research/          # reports numbered in task order (01_…06_)
-└── scripts/               # scripts numbered in task order (t002_…t005_)
+│   ├── research/          # reports numbered in task order (01_…06_)
+│   └── annotation/        # guidelines + annotation report
+└── scripts/               # scripts numbered in task order (t002_…t008_)
 ```
 
 ## Setup
@@ -101,6 +104,19 @@ Optional language-ID audit:
 Raw data is never modified. Processed data can be deleted and rebuilt at any time.
 Reports: `docs/research/03_collection.md`,
 `docs/research/04_normalization.md`.
+
+### Annotation — ABSA draft labels (writes `data/annotation/`)
+
+```bash
+.venv/bin/python scripts/t008_annotation_tools.py make-pool  # 3,087 in-target rows
+.venv/bin/python scripts/t008_annotation_tools.py merge --batches <dir>
+.venv/bin/python scripts/t008_annotation_tools.py validate   # schema + stats + TSV
+```
+
+Labels are `assistant_draft` / `pending_review`, **not ground truth**; review
+before model training. Guidelines and audit: `docs/annotation/guidelines.md`,
+`docs/annotation/annotation_report.md`. External benchmark rows are not
+annotated for ABSA.
 
 ### Stage 1 (external) — Amharic/Oromo benchmark data (writes `data/external/`)
 
