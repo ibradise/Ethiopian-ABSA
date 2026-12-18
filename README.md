@@ -3,10 +3,23 @@
 Natural Language Processing project (2026). ABSA for **Amharic** and **Afaan Oromoo**
 customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platforms.
 
+**Author:** Ibrahim Muhaba
+
+## Documentation
+
+- **[Full project report: `docs/final_report.md`](docs/final_report.md)** —
+  end-to-end documentation: sources, processing, algorithms, tools, decisions,
+  pretrained-vs-scratch choices, results, limitations, and planned stages.
+- Stage reports: [`docs/research/`](docs/research/)
+- Annotation guidelines and audit: [`docs/annotation/`](docs/annotation/)
+- Task history and decisions: [`PROGRESS.md`](PROGRESS.md)
+
 ## Status
 
-Phase 1 — Data Preparation. Stages 1–3 (Data Collection, Normalization & Cleaning,
-Tokenization) are the current submission scope.
+Current repository scope: data collection, cleaning/language ID, external
+benchmarks, draft ABSA annotation, and AfriBERTa tokenizer extension.
+Pretrained-model adaptation, classification heads, evaluation, and deployment
+are **planned but not yet implemented**.
 
 | Task | Description | Status |
 |---|---|---|
@@ -15,10 +28,11 @@ Tokenization) are the current submission scope.
 | TASK 003 | Full raw Play Store collection (33,272 reviews) | Completed |
 | TASK 004 | Normalization, cleaning & language ID | Completed |
 | TASK 005 | External Amharic/Oromo benchmarks (EthioNLP/HF) | Completed |
-| TASK 006 | Play Store domain expansion (41 apps total) | Completed — pending review |
-| TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed — pending review |
+| TASK 006 | Play Store domain expansion (41 apps total) | Completed |
+| TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed |
 | TASK 008 | ABSA draft annotation of 3,087 in-target Play reviews | Completed — approved |
 | TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
+| Next stages | AfriBERTa resize/MLM, custom heads, evaluation, Gradio | Planned — not implemented |
 
 ## Project Structure
 
@@ -45,6 +59,7 @@ Tokenization) are the current submission scope.
 │   │   └── external/      # auxiliary am/om corpus (gitignored)
 │   └── annotation/        # TASK 008 pool + assistant_draft ABSA labels
 ├── docs/
+│   ├── final_report.md    # end-to-end project documentation and report
 │   ├── research/          # reports numbered in task order (01_…07_)
 │   └── annotation/        # guidelines + annotation report
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
