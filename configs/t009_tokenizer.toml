@@ -1,0 +1,63 @@
+[paths]
+play_reviews = "data/processed/play/reviews.jsonl"
+external_corpus = "data/processed/external/corpus.jsonl"
+base_stats = "tokenizer/base_tokenizer_stats.json"
+word_fragmentation = "tokenizer/word_fragmentation.tsv"
+candidates = "tokenizer/extension_candidates.tsv"
+extended_dir = "tokenizer/afriberta_extended"
+metadata = "tokenizer/extension_metadata.json"
+
+[corpus]
+play_target_languages = ["am", "om", "mixed"]
+external_languages = ["am", "om"]
+
+[tokenizer]
+model_id = "castorini/afriberta_large"
+revision = "231d92411ab8a99add67eda412ee948c74a4b179"
+license = "MIT"
+normalized = true
+leading_space_single_word = false
+plain_single_word = true
+leading_space_prefix = "▁"
+
+[selection]
+min_play_frequency = 2
+min_total_frequency = 2
+min_word_length = 3
+min_base_tokens = 2
+min_lexemes = 100
+max_lexemes = 150
+max_new_tokens = 300
+leading_space_variant = true
+exclude_words = [
+  "url", "username", "http", "https", "www",
+  "the", "and", "for", "you", "are", "but", "not", "this", "that", "with",
+  "have", "was", "were", "from", "they", "your", "my", "our", "his", "her",
+  "its", "their", "what", "when", "where", "who", "how", "why", "all", "any",
+  "can", "will", "just", "too", "very", "wow", "nice", "thanks", "pls", "please",
+  "don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't",
+  "can't", "won't", "i'm", "it's", "that's", "what's", "you're", "we're",
+  "they're", "i've", "you've", "we've", "they've", "i'll", "you'll",
+  "we'll", "they'll",
+]
+
+[validation]
+random_seed = 42
+decode_sample_size = 500
+inspect_words = [
+  "መተግበሪያ",
+  "የሚያስተካክሉት",
+  "ወድጄዋለሁ",
+  "ተመችቶኛል",
+  "ቴሌብር",
+  "በርቱ",
+  "አፕሊኬሽን",
+  "telebirr",
+  "birr",
+  "cbe",
+  "baay'ee",
+  "bareedadha",
+  "walqunnamtii",
+  "fayyadamaa",
+  "ቴሌብር አፑ ጥሩ ነው",
+]

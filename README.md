@@ -18,6 +18,7 @@ Tokenization) are the current submission scope.
 | TASK 006 | Play Store domain expansion (41 apps total) | Completed — pending review |
 | TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed — pending review |
 | TASK 008 | ABSA draft annotation of 3,087 in-target Play reviews | Completed — approved |
+| TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
 
 ## Project Structure
 
@@ -31,7 +32,8 @@ Tokenization) are the current submission scope.
 ├── requirements.lock      # full pinned environment (pip freeze)
 ├── configs/
 │   ├── t004_cleaning.toml # Stage 2 parameters, markers, seed
-│   └── t005_external.toml # pinned external datasets, revisions, filters
+│   ├── t005_external.toml # pinned external datasets, revisions, filters
+│   └── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -43,9 +45,10 @@ Tokenization) are the current submission scope.
 │   │   └── external/      # auxiliary am/om corpus (gitignored)
 │   └── annotation/        # TASK 008 pool + assistant_draft ABSA labels
 ├── docs/
-│   ├── research/          # reports numbered in task order (01_…06_)
+│   ├── research/          # reports numbered in task order (01_…07_)
 │   └── annotation/        # guidelines + annotation report
-└── scripts/               # scripts numbered in task order (t002_…t008_)
+├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
+└── scripts/               # scripts numbered in task order (t002_…t009_)
 ```
 
 ## Setup
@@ -130,3 +133,22 @@ EthioHate on Hugging Face). Only `am`/`om` rows are kept; raw payloads and the
 derived corpus are gitignored. Output: ~82k normalized, deduplicated rows for
 Stage 3/4. See `docs/research/05_external_data.md` and
 `data/external/README.md`.
+
+### Stage 3 — AfriBERTa tokenizer audit & extension (writes `tokenizer/`)
+
+```bash
+.venv/bin/python scripts/t009_extend_tokenizer.py audit
+.venv/bin/python scripts/t009_extend_tokenizer.py select
+.venv/bin/python scripts/t009_extend_tokenizer.py extend
+.venv/bin/python scripts/t009_extend_tokenizer.py validate
+```
+
+Pins the official AfriBERTa tokenizer (`castorini/afriberta_large`, revision
+`231d92411ab8a99add67eda412ee948c74a4b179`, MIT) and extends it with 150
+Play-domain Amharic/Oromo/code-switched lexemes. The saved extended tokenizer is
+`tokenizer/afriberta_extended/` (base length 70,006 → extended 70,298; 292 new
+IDs, 8 reused base IDs). Validation passed with no content-decode regression
+versus baseline; overall token reduction is 0.23%, Play target reduction 5.14%.
+Details, limitations, and exact numbers: `docs/research/07_tokenizer.md` and
+`tokenizer/extension_metadata.json`. Model resizing/MLM is TASK 010 (not done
+here).

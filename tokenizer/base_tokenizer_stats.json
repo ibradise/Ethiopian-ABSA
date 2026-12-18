@@ -1,0 +1,762 @@
+{
+  "tokenizer": {
+    "model_id": "castorini/afriberta_large",
+    "revision": "231d92411ab8a99add67eda412ee948c74a4b179",
+    "license": "MIT",
+    "class": "XLMRobertaTokenizer",
+    "vocab_size": 70006,
+    "len": 70006,
+    "unk_token": "<unk>",
+    "unk_token_ids": [
+      3,
+      4
+    ],
+    "configured_unk_token_id": 4
+  },
+  "corpus": {
+    "raw_rows": 85061,
+    "unique_texts": 85035,
+    "duplicate_rows_removed": 26,
+    "raw_by_source_language": {
+      "external:am": 62576,
+      "external:om": 19398,
+      "play:am": 2202,
+      "play:mixed": 365,
+      "play:om": 520
+    },
+    "unique_by_source_language": {
+      "external:am": 62554,
+      "external:om": 19394,
+      "play:am": 2202,
+      "play:mixed": 365,
+      "play:om": 520
+    },
+    "duplicate_by_source_language": {
+      "external:am": 22,
+      "external:om": 4
+    },
+    "dedupe_rule": "Exact normalized_text match; Play rows are loaded first, so duplicates keep the Play occurrence."
+  },
+  "metrics": {
+    "language:am": {
+      "rows": 64756,
+      "chars": 5501416,
+      "words": 1116658,
+      "tokens": 1954529,
+      "tokens_per_word": 1.7503,
+      "tokens_per_char": 0.3553,
+      "unk_tokens": 7026,
+      "unk_rate": 0.003595,
+      "unique_words": 212395,
+      "multi_piece_word_occurrences": 459725,
+      "multi_piece_word_rate": 0.411697,
+      "unknown_word_occurrences": 5395,
+      "unknown_word_rate": 0.004831
+    },
+    "language:mixed": {
+      "rows": 365,
+      "chars": 30352,
+      "words": 4911,
+      "tokens": 9321,
+      "tokens_per_word": 1.898,
+      "tokens_per_char": 0.3071,
+      "unk_tokens": 77,
+      "unk_rate": 0.008261,
+      "unique_words": 2402,
+      "multi_piece_word_occurrences": 1611,
+      "multi_piece_word_rate": 0.328039,
+      "unknown_word_occurrences": 18,
+      "unknown_word_rate": 0.003665
+    },
+    "language:om": {
+      "rows": 19914,
+      "chars": 1923638,
+      "words": 251041,
+      "tokens": 451372,
+      "tokens_per_word": 1.798,
+      "tokens_per_char": 0.2346,
+      "unk_tokens": 1295,
+      "unk_rate": 0.002869,
+      "unique_words": 48680,
+      "multi_piece_word_occurrences": 112178,
+      "multi_piece_word_rate": 0.446851,
+      "unknown_word_occurrences": 0,
+      "unknown_word_rate": 0.0
+    },
+    "overall": {
+      "rows": 85035,
+      "chars": 7455406,
+      "words": 1372610,
+      "tokens": 2415222,
+      "tokens_per_word": 1.7596,
+      "tokens_per_char": 0.324,
+      "unk_tokens": 8398,
+      "unk_rate": 0.003477,
+      "unique_words": 261190,
+      "multi_piece_word_occurrences": 573514,
+      "multi_piece_word_rate": 0.417827,
+      "unknown_word_occurrences": 5413,
+      "unknown_word_rate": 0.003944
+    },
+    "source:external": {
+      "rows": 81948,
+      "chars": 7312373,
+      "words": 1346863,
+      "tokens": 2367870,
+      "tokens_per_word": 1.7581,
+      "tokens_per_char": 0.3238,
+      "unk_tokens": 7815,
+      "unk_rate": 0.0033,
+      "unique_words": 256765,
+      "multi_piece_word_occurrences": 563480,
+      "multi_piece_word_rate": 0.418365,
+      "unknown_word_occurrences": 5228,
+      "unknown_word_rate": 0.003882
+    },
+    "source:play": {
+      "rows": 3087,
+      "chars": 143033,
+      "words": 25747,
+      "tokens": 47352,
+      "tokens_per_word": 1.8391,
+      "tokens_per_char": 0.3311,
+      "unk_tokens": 583,
+      "unk_rate": 0.012312,
+      "unique_words": 9940,
+      "multi_piece_word_occurrences": 10034,
+      "multi_piece_word_rate": 0.389715,
+      "unknown_word_occurrences": 185,
+      "unknown_word_rate": 0.007185
+    },
+    "source_language:external:am": {
+      "rows": 62554,
+      "chars": 5418024,
+      "words": 1099914,
+      "tokens": 1923607,
+      "tokens_per_word": 1.7489,
+      "tokens_per_char": 0.355,
+      "unk_tokens": 6574,
+      "unk_rate": 0.003418,
+      "unique_words": 209606,
+      "multi_piece_word_occurrences": 453046,
+      "multi_piece_word_rate": 0.411892,
+      "unknown_word_occurrences": 5228,
+      "unknown_word_rate": 0.004753
+    },
+    "source_language:external:om": {
+      "rows": 19394,
+      "chars": 1894349,
+      "words": 246949,
+      "tokens": 444263,
+      "tokens_per_word": 1.799,
+      "tokens_per_char": 0.2345,
+      "unk_tokens": 1241,
+      "unk_rate": 0.002793,
+      "unique_words": 47760,
+      "multi_piece_word_occurrences": 110434,
+      "multi_piece_word_rate": 0.447194,
+      "unknown_word_occurrences": 0,
+      "unknown_word_rate": 0.0
+    },
+    "source_language:play:am": {
+      "rows": 2202,
+      "chars": 83392,
+      "words": 16744,
+      "tokens": 30922,
+      "tokens_per_word": 1.8468,
+      "tokens_per_char": 0.3708,
+      "unk_tokens": 452,
+      "unk_rate": 0.014617,
+      "unique_words": 6489,
+      "multi_piece_word_occurrences": 6679,
+      "multi_piece_word_rate": 0.398889,
+      "unknown_word_occurrences": 167,
+      "unknown_word_rate": 0.009974
+    },
+    "source_language:play:mixed": {
+      "rows": 365,
+      "chars": 30352,
+      "words": 4911,
+      "tokens": 9321,
+      "tokens_per_word": 1.898,
+      "tokens_per_char": 0.3071,
+      "unk_tokens": 77,
+      "unk_rate": 0.008261,
+      "unique_words": 2402,
+      "multi_piece_word_occurrences": 1611,
+      "multi_piece_word_rate": 0.328039,
+      "unknown_word_occurrences": 18,
+      "unknown_word_rate": 0.003665
+    },
+    "source_language:play:om": {
+      "rows": 520,
+      "chars": 29289,
+      "words": 4092,
+      "tokens": 7109,
+      "tokens_per_word": 1.7373,
+      "tokens_per_char": 0.2427,
+      "unk_tokens": 54,
+      "unk_rate": 0.007596,
+      "unique_words": 2079,
+      "multi_piece_word_occurrences": 1744,
+      "multi_piece_word_rate": 0.426197,
+      "unknown_word_occurrences": 0,
+      "unknown_word_rate": 0.0
+    }
+  },
+  "word_fragmentation": {
+    "file": "tokenizer/word_fragmentation.tsv",
+    "rows": 72776,
+    "min_total_frequency": 2,
+    "top_overall": [
+      {
+        "word": "nafxanyaa",
+        "count": 539,
+        "base_token_count": 4,
+        "base_tokens": "▁na|f|xan|yaa"
+      },
+      {
+        "word": "pheenxee",
+        "count": 419,
+        "base_token_count": 4,
+        "base_tokens": "▁|phee|n|xee"
+      },
+      {
+        "word": "broodkaastingi",
+        "count": 241,
+        "base_token_count": 6,
+        "base_tokens": "▁|bro|od|kaas|ting|i"
+      },
+      {
+        "word": "oromoon",
+        "count": 1049,
+        "base_token_count": 2,
+        "base_tokens": "▁oromoo|n"
+      },
+      {
+        "word": "yaa",
+        "count": 903,
+        "base_token_count": 2,
+        "base_tokens": "▁ya|a"
+      },
+      {
+        "word": "ቅማላም",
+        "count": 374,
+        "base_token_count": 3,
+        "base_tokens": "▁ቅ|ማላ|ም"
+      },
+      {
+        "word": "ኧረ",
+        "count": 374,
+        "base_token_count": 3,
+        "base_tokens": "▁|<unk>|ረ"
+      },
+      {
+        "word": "nafxanyaan",
+        "count": 237,
+        "base_token_count": 4,
+        "base_tokens": "▁na|f|xan|yaan"
+      },
+      {
+        "word": "neetwoork",
+        "count": 227,
+        "base_token_count": 4,
+        "base_tokens": "▁ne|et|woo|rk"
+      },
+      {
+        "word": "ተላላኪ",
+        "count": 294,
+        "base_token_count": 3,
+        "base_tokens": "▁|ተላላ|ኪ"
+      },
+      {
+        "word": "ustaaz",
+        "count": 290,
+        "base_token_count": 3,
+        "base_tokens": "▁u|staa|z"
+      },
+      {
+        "word": "ና",
+        "count": 577,
+        "base_token_count": 2,
+        "base_tokens": "▁|ና"
+      },
+      {
+        "word": "ዘመዴ",
+        "count": 284,
+        "base_token_count": 3,
+        "base_tokens": "▁|ዘመ|ዴ"
+      },
+      {
+        "word": "ደደብ",
+        "count": 555,
+        "base_token_count": 2,
+        "base_tokens": "▁ደ|ደብ"
+      },
+      {
+        "word": "፡፡",
+        "count": 528,
+        "base_token_count": 2,
+        "base_tokens": "▁|፡፡"
+      },
+      {
+        "word": "wbo",
+        "count": 502,
+        "base_token_count": 2,
+        "base_tokens": "▁w|bo"
+      },
+      {
+        "word": "ንጹሀን",
+        "count": 125,
+        "base_token_count": 5,
+        "base_tokens": "▁|ን|ጹ|ሀ|ን"
+      },
+      {
+        "word": "ta'e",
+        "count": 244,
+        "base_token_count": 3,
+        "base_tokens": "▁ta|'|e"
+      },
+      {
+        "word": "ውሸታም",
+        "count": 154,
+        "base_token_count": 4,
+        "base_tokens": "▁|ው|ሸ|ታም"
+      },
+      {
+        "word": "amaaraa",
+        "count": 448,
+        "base_token_count": 2,
+        "base_tokens": "▁ama|araa"
+      },
+      {
+        "word": "pheenxeen",
+        "count": 144,
+        "base_token_count": 4,
+        "base_tokens": "▁|phee|n|xeen"
+      },
+      {
+        "word": "ህውሀት",
+        "count": 144,
+        "base_token_count": 4,
+        "base_tokens": "▁|ህ|ው|ሀት"
+      },
+      {
+        "word": "amaarri",
+        "count": 427,
+        "base_token_count": 2,
+        "base_tokens": "▁ama|arri"
+      },
+      {
+        "word": "ta'uu",
+        "count": 209,
+        "base_token_count": 3,
+        "base_tokens": "▁ta|'|uu"
+      },
+      {
+        "word": "ደነዝ",
+        "count": 209,
+        "base_token_count": 3,
+        "base_tokens": "▁|ደነ|ዝ"
+      },
+      {
+        "word": "ጁንታው",
+        "count": 209,
+        "base_token_count": 3,
+        "base_tokens": "▁|ጁን|ታው"
+      },
+      {
+        "word": "ር",
+        "count": 402,
+        "base_token_count": 2,
+        "base_tokens": "▁|ር"
+      },
+      {
+        "word": "ነሽ",
+        "count": 402,
+        "base_token_count": 2,
+        "base_tokens": "▁|ነሽ"
+      },
+      {
+        "word": "አብን",
+        "count": 398,
+        "base_token_count": 2,
+        "base_tokens": "▁አብ|ን"
+      },
+      {
+        "word": "ፋኖ",
+        "count": 389,
+        "base_token_count": 2,
+        "base_tokens": "▁|ፋኖ"
+      }
+    ],
+    "top_by_language": {
+      "am": [
+        {
+          "word": "ቅማላም",
+          "count": 374,
+          "base_token_count": 3,
+          "base_tokens": "▁ቅ|ማላ|ም"
+        },
+        {
+          "word": "ኧረ",
+          "count": 374,
+          "base_token_count": 3,
+          "base_tokens": "▁|<unk>|ረ"
+        },
+        {
+          "word": "ተላላኪ",
+          "count": 294,
+          "base_token_count": 3,
+          "base_tokens": "▁|ተላላ|ኪ"
+        },
+        {
+          "word": "ና",
+          "count": 577,
+          "base_token_count": 2,
+          "base_tokens": "▁|ና"
+        },
+        {
+          "word": "ዘመዴ",
+          "count": 284,
+          "base_token_count": 3,
+          "base_tokens": "▁|ዘመ|ዴ"
+        },
+        {
+          "word": "ደደብ",
+          "count": 555,
+          "base_token_count": 2,
+          "base_tokens": "▁ደ|ደብ"
+        },
+        {
+          "word": "፡፡",
+          "count": 526,
+          "base_token_count": 2,
+          "base_tokens": "▁|፡፡"
+        },
+        {
+          "word": "ንጹሀን",
+          "count": 125,
+          "base_token_count": 5,
+          "base_tokens": "▁|ን|ጹ|ሀ|ን"
+        },
+        {
+          "word": "ውሸታም",
+          "count": 154,
+          "base_token_count": 4,
+          "base_tokens": "▁|ው|ሸ|ታም"
+        },
+        {
+          "word": "ህውሀት",
+          "count": 144,
+          "base_token_count": 4,
+          "base_tokens": "▁|ህ|ው|ሀት"
+        },
+        {
+          "word": "ደነዝ",
+          "count": 209,
+          "base_token_count": 3,
+          "base_tokens": "▁|ደነ|ዝ"
+        },
+        {
+          "word": "ጁንታው",
+          "count": 209,
+          "base_token_count": 3,
+          "base_tokens": "▁|ጁን|ታው"
+        },
+        {
+          "word": "ነሽ",
+          "count": 402,
+          "base_token_count": 2,
+          "base_tokens": "▁|ነሽ"
+        },
+        {
+          "word": "ር",
+          "count": 401,
+          "base_token_count": 2,
+          "base_tokens": "▁|ር"
+        },
+        {
+          "word": "አብን",
+          "count": 398,
+          "base_token_count": 2,
+          "base_tokens": "▁አብ|ን"
+        },
+        {
+          "word": "ፋኖ",
+          "count": 389,
+          "base_token_count": 2,
+          "base_tokens": "▁|ፋኖ"
+        },
+        {
+          "word": "ሆዳም",
+          "count": 377,
+          "base_token_count": 2,
+          "base_tokens": "▁ሆ|ዳም"
+        },
+        {
+          "word": "ቱልቱላ",
+          "count": 91,
+          "base_token_count": 5,
+          "base_tokens": "▁|ቱ|ል|ቱ|ላ"
+        },
+        {
+          "word": "ደንቆሮ",
+          "count": 355,
+          "base_token_count": 2,
+          "base_tokens": "▁ደን|ቆሮ"
+        },
+        {
+          "word": "ጁንታ",
+          "count": 348,
+          "base_token_count": 2,
+          "base_tokens": "▁ጁ|ንታ"
+        }
+      ],
+      "mixed": [
+        {
+          "word": "birr",
+          "count": 65,
+          "base_token_count": 2,
+          "base_tokens": "▁bir|r"
+        },
+        {
+          "word": "telebirr",
+          "count": 15,
+          "base_token_count": 3,
+          "base_tokens": "▁tele|bir|r"
+        },
+        {
+          "word": "CBE",
+          "count": 12,
+          "base_token_count": 2,
+          "base_tokens": "▁C|BE"
+        },
+        {
+          "word": "cbe",
+          "count": 12,
+          "base_token_count": 2,
+          "base_tokens": "▁c|be"
+        },
+        {
+          "word": "አፕ",
+          "count": 11,
+          "base_token_count": 2,
+          "base_tokens": "▁አ|ፕ"
+        },
+        {
+          "word": "Telebirr",
+          "count": 5,
+          "base_token_count": 3,
+          "base_tokens": "▁Tele|bir|r"
+        },
+        {
+          "word": "transaction",
+          "count": 5,
+          "base_token_count": 3,
+          "base_tokens": "▁trans|a|ction"
+        },
+        {
+          "word": "annoying",
+          "count": 3,
+          "base_token_count": 4,
+          "base_tokens": "▁|anno|y|ing"
+        },
+        {
+          "word": "transactions",
+          "count": 3,
+          "base_token_count": 4,
+          "base_tokens": "▁trans|a|ction|s"
+        },
+        {
+          "word": "awash",
+          "count": 8,
+          "base_token_count": 2,
+          "base_tokens": "▁awa|sh"
+        },
+        {
+          "word": "login",
+          "count": 8,
+          "base_token_count": 2,
+          "base_tokens": "▁lo|gin"
+        },
+        {
+          "word": "በርቱ",
+          "count": 8,
+          "base_token_count": 2,
+          "base_tokens": "▁በ|ርቱ"
+        },
+        {
+          "word": "Transaction",
+          "count": 4,
+          "base_token_count": 3,
+          "base_tokens": "▁Trans|a|ction"
+        },
+        {
+          "word": "ussd",
+          "count": 4,
+          "base_token_count": 3,
+          "base_tokens": "▁us|s|d"
+        },
+        {
+          "word": "experiencing",
+          "count": 2,
+          "base_token_count": 5,
+          "base_tokens": "▁|exp|eri|en|cing"
+        },
+        {
+          "word": "password",
+          "count": 6,
+          "base_token_count": 2,
+          "base_tokens": "▁|password"
+        },
+        {
+          "word": "wifi",
+          "count": 6,
+          "base_token_count": 2,
+          "base_tokens": "▁wi|fi"
+        },
+        {
+          "word": "baredadha",
+          "count": 3,
+          "base_token_count": 3,
+          "base_tokens": "▁bare|da|dha"
+        },
+        {
+          "word": "bareedadha",
+          "count": 3,
+          "base_token_count": 3,
+          "base_tokens": "▁baree|da|dha"
+        },
+        {
+          "word": "merchant",
+          "count": 3,
+          "base_token_count": 3,
+          "base_tokens": "▁me|rch|ant"
+        }
+      ],
+      "om": [
+        {
+          "word": "nafxanyaa",
+          "count": 539,
+          "base_token_count": 4,
+          "base_tokens": "▁na|f|xan|yaa"
+        },
+        {
+          "word": "pheenxee",
+          "count": 419,
+          "base_token_count": 4,
+          "base_tokens": "▁|phee|n|xee"
+        },
+        {
+          "word": "broodkaastingi",
+          "count": 241,
+          "base_token_count": 6,
+          "base_tokens": "▁|bro|od|kaas|ting|i"
+        },
+        {
+          "word": "oromoon",
+          "count": 1049,
+          "base_token_count": 2,
+          "base_tokens": "▁oromoo|n"
+        },
+        {
+          "word": "yaa",
+          "count": 903,
+          "base_token_count": 2,
+          "base_tokens": "▁ya|a"
+        },
+        {
+          "word": "nafxanyaan",
+          "count": 237,
+          "base_token_count": 4,
+          "base_tokens": "▁na|f|xan|yaan"
+        },
+        {
+          "word": "neetwoork",
+          "count": 227,
+          "base_token_count": 4,
+          "base_tokens": "▁ne|et|woo|rk"
+        },
+        {
+          "word": "ustaaz",
+          "count": 290,
+          "base_token_count": 3,
+          "base_tokens": "▁u|staa|z"
+        },
+        {
+          "word": "wbo",
+          "count": 502,
+          "base_token_count": 2,
+          "base_tokens": "▁w|bo"
+        },
+        {
+          "word": "ta'e",
+          "count": 244,
+          "base_token_count": 3,
+          "base_tokens": "▁ta|'|e"
+        },
+        {
+          "word": "amaaraa",
+          "count": 448,
+          "base_token_count": 2,
+          "base_tokens": "▁ama|araa"
+        },
+        {
+          "word": "pheenxeen",
+          "count": 144,
+          "base_token_count": 4,
+          "base_tokens": "▁|phee|n|xeen"
+        },
+        {
+          "word": "amaarri",
+          "count": 427,
+          "base_token_count": 2,
+          "base_tokens": "▁ama|arri"
+        },
+        {
+          "word": "ta'uu",
+          "count": 209,
+          "base_token_count": 3,
+          "base_tokens": "▁ta|'|uu"
+        },
+        {
+          "word": "du'a",
+          "count": 173,
+          "base_token_count": 3,
+          "base_tokens": "▁du|'|a"
+        },
+        {
+          "word": "waaqayyo",
+          "count": 173,
+          "base_token_count": 3,
+          "base_tokens": "▁waa|qay|yo"
+        },
+        {
+          "word": "leenca",
+          "count": 340,
+          "base_token_count": 2,
+          "base_tokens": "▁leenc|a"
+        },
+        {
+          "word": "jiraadhu",
+          "count": 339,
+          "base_token_count": 2,
+          "base_tokens": "▁jira|adhu"
+        },
+        {
+          "word": "oromoliberationarmy",
+          "count": 66,
+          "base_token_count": 6,
+          "base_tokens": "▁oromo|li|be|ration|ar|my"
+        },
+        {
+          "word": "du'aa",
+          "count": 162,
+          "base_token_count": 3,
+          "base_tokens": "▁du|'|aa"
+        }
+      ]
+    }
+  }
+}

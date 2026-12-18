@@ -475,6 +475,121 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 - **TASK 009 (tokenizer)** — TASK 008 approved; custom BPE/WordPiece on Play +
   external `normalized_text`, with Amharic/Oromo split inspection.
 
+---
+
+## TASK 009 — AfriBERTa Tokenizer Audit & Vocabulary Extension (2026-12-19)
+
+**Status:** Completed — approved 2026-12-19
+**Stage:** Phase 1 → Stage 3 (tokenization; official AfriBERTa tokenizer extension route)
+**Depends on:** TASK 007 processed data (external/Play); TASK 008 labels not required
+
+### Route decision
+
+Replaced the earlier custom-BPE/WordPiece idea with the instructor-approved
+alternative: **use the official AfriBERTa tokenizer and extend its vocabulary**.
+No from-scratch tokenizer training was performed. No MLM adaptation, embedding
+resize, ABSA head training, or Gradio work was done in this task.
+
+### What was done
+
+- Pinned `castorini/afriberta_large` tokenizer at revision
+  `231d92411ab8a99add67eda412ee948c74a4b179` (MIT, `XLMRobertaTokenizer`,
+  base vocab 70,006). No model weights downloaded; no `torch` installed.
+- Built Stage 3 audit corpus from `normalized_text`: Play `am/mixed/om` +
+  external `am/om`; exact dedupe; 85,061 raw → 85,035 unique (26 duplicate rows
+  removed from external only).
+- Wrote `scripts/t009_extend_tokenizer.py` with subcommands `audit`, `select`,
+  `extend`, `validate`.
+- Baseline audit: token counts, tokens/word, tokens/char, fragmentation,
+  UNK behavior, per-language and per-source slices, top fragmented words,
+  word fragmentation TSV.
+- Selected 150 Play-domain lexemes (107 `am`, 13 `mixed`, 30 `om`) from 973
+  eligible candidates; added leading-space + plain variants (300 requested
+  entries) via `add_tokens` with old IDs preserved.
+- Saved extended tokenizer and metadata; validated reload, old-ID stability,
+  contiguous new IDs, single-token matching, content decode round-trip, and
+  before/after token counts.
+- Updated requirements/config/README/TASK and wrote
+  `docs/research/07_tokenizer.md`.
+
+### Results
+
+- Corpus: 85,035 unique rows; 7,455,406 chars; 1,372,610 words; baseline
+  **2,415,222 tokens**; 1.7596 tokens/word; 0.3240 tokens/char; 41.78%
+  multi-piece word rate; 8,398 UNK tokens (0.3477%).
+- Play baseline: 3,087 rows, 47,352 tokens, 1.8391 tokens/word, 1.2312% UNK.
+  External baseline: 81,948 rows, 2,367,870 tokens, 1.7581 tokens/word,
+  0.33% UNK.
+- Selected 150 lexemes; 300 token entries = **292 new IDs + 8 reused existing
+  base-token IDs**; extended length **70,298** (base 70,006); new IDs
+  70,006–70,297; old IDs unchanged.
+- Token reduction:
+  - Overall: 2,415,222 → 2,409,605 (**-5,617; -0.2326%**)
+  - Play target: 47,352 → 44,917 (**-2,435; -5.1423%**)
+  - Play `am`: 30,922 → 29,247 (-1,675; -5.4169%)
+  - Play `mixed`: 9,321 → 8,957 (-364; -3.9052%)
+  - Play `om`: 7,109 → 6,713 (-396; -5.5704%)
+  - External: 2,367,870 → 2,364,688 (-3,182; -0.1344%)
+  - Language overall: `am` -0.1524%, `mixed` -3.9052%, `om` -0.5038%.
+- Complex examples improved: `ተመችቶኛል` 4→1, `ወድጄዋለሁ` 3→1, `ቴሌብር` 2→1,
+  `በርቱ` 2→1, `አፕሊኬሽን` 3→1, `telebirr` 3→1, `birr` 2→1, `cbe` 2→1,
+  `baay'ee` 3→1, `bareedadha` 3→1; `መተግበሪያ`/`የሚያስተካክሉት`/`walqunnamtii` remain
+  unchanged.
+
+### Test results
+
+- `audit`, `select`, `extend`, `validate` ran end-to-end successfully.
+- Validation passed all required checks: base/extended lengths match metadata;
+  extended length formula holds (70,006 + 292 = 70,298); all old IDs unchanged;
+  new IDs contiguous; 300 requested entries resolved (292 new, 8 reused);
+  selected lexeme count 150 in 100–300 range; token-entry cap 300 respected.
+- Every selected lexeme encodes as one token at start; all leading-space
+  variants are used mid-sentence.
+- Decode sample (500 rows, seed 42): base content/exact 445/500 (89.0%);
+  extended content 445/500 (89.0%), exact 438/500 (87.6%). **0 content
+  regressions**; 7 whitespace-only exact regressions reported as limitation.
+- No model compatibility/quality test performed (no resize/MLM/training in
+  TASK 009).
+
+### Files created/modified
+
+- `configs/t009_tokenizer.toml`
+- `scripts/t009_extend_tokenizer.py`
+- `tokenizer/base_tokenizer_stats.json`
+- `tokenizer/word_fragmentation.tsv` (72,776 fragmented word types)
+- `tokenizer/extension_candidates.tsv` (973 eligible, 150 selected)
+- `tokenizer/extension_metadata.json`
+- `tokenizer/afriberta_extended/tokenizer.json`
+- `tokenizer/afriberta_extended/tokenizer_config.json`
+- `docs/research/07_tokenizer.md`
+- `TASK.md`, `README.md`, `PROGRESS.md`, `requirements.txt`,
+  `requirements.lock`
+
+### Known limitations
+
+- Overall gain is small (0.23%) because external social-media text is 96% of
+  rows; Play-domain gain is meaningful (5.14%). External Oromo gain 0.42%,
+  external Amharic 0.07%.
+- Exact decode has 7/500 whitespace-only regressions versus baseline; content
+  round-trip has no regressions. Baseline decode itself is not lossless for
+  rare Unicode/OOV (445/500 content-ok).
+- Base tokenizer quirk: OOV characters encode as `<unk>` ID 3 while
+  `unk_token_id` is configured as 4; both decode as `<unk>`. Unchanged and
+  documented for TASK 010.
+- 8 of 300 requested entries reused existing base vocabulary IDs; only 292 new
+  IDs need embedding rows in TASK 010.
+- 150 lexemes do not cover all agglutinative Amharic/Oromo forms; 72,776
+  fragmented word types remain; external rows are still unlabeled for ABSA.
+- Approved by user and committed with TASK 009.
+
+### Next recommended task
+
+- **TASK 010 (after TASK 009 review/commit):** resize AfriBERTa embeddings to
+  `len(tokenizer) = 70,298` and run small MLM adaptation on Play + external
+  `normalized_text`; install model dependencies only with approval (torch not
+  currently installed). Do not start ABSA head training until adaptation is
+  reviewed.
+
 
 
 
