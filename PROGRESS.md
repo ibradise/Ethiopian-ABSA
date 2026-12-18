@@ -590,6 +590,42 @@ resize, ABSA head training, or Gradio work was done in this task.
   currently installed). Do not start ABSA head training until adaptation is
   reviewed.
 
+---
+
+## Documentation Deliverable — Final Report & README Submission (2026-12-19)
+
+**Status:** Completed — prepared for repository submission
+
+### What was done
+
+- Wrote `docs/final_report.md` as the end-to-end submission document:
+  group members, problem/objectives, data sources and why, collected volumes
+  and why, processing steps, algorithms/tools and rationale, pretrained-vs-
+  scratch distinction, implemented results, limitations/ethics, reproduction,
+  and the clearly labeled planned Stage 4–6 pipeline.
+- Updated `README.md` with the Group 8 member table, documentation links,
+  accurate implemented-vs-planned status, and repository map.
+- Kept `TASK.md` clean with no active task; no model/training work started.
+
+### Files created/modified
+
+- `docs/final_report.md`
+- `README.md`
+
+### Validation
+
+- Checked all Markdown relative links in `README.md` resolve.
+- Verified Group 8 names/IDs and key counts against project reports and stats.
+- `git diff --check` passes (no whitespace errors).
+
+### Limitations / next step
+
+- Report honestly separates implemented Stage 1–3/annotation/tokenizer work
+  from unimplemented model adaptation, evaluation, and deployment.
+- `docs/presentation/` remains untracked/stale and is not part of this
+  documentation submission.
+- Next implementation task remains TASK 010 after approval.
+
 
 
 
