@@ -1,0 +1,19 @@
+[paths]
+annotations = "data/annotation/absa_annotations.jsonl"
+pool = "data/annotation/annotation_pool.jsonl"
+manifest = "data/splits/absa_splits.jsonl"
+stats = "data/splits/split_stats.json"
+
+[split]
+version = "split_v1"
+names = ["train", "validation", "test"]
+ratios = [0.70, 0.15, 0.15]
+seed = 42
+frozen_splits = ["test"]
+
+[stratification]
+labels = ["language", "has_aspect", "aspect", "aspect_sentiment"]
+
+[validation]
+expected_total = 3087
+expected_counts = { train = 2161, validation = 463, test = 463 }
