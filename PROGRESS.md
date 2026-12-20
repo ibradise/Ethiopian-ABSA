@@ -626,6 +626,84 @@ resize, ABSA head training, or Gradio work was done in this task.
   documentation submission.
 - Next implementation task remains TASK 010 after approval.
 
+---
+
+## TASK 010A — ABSA Train/Validation/Test Split (2026-12-20)
+
+**Status:** Implemented — awaiting user review (not committed)
+
+### What was done
+
+- Created a deterministic split manifest for all 3,087 annotated Play reviews
+  at exact 70/15/15: **2,161 train / 463 validation / 463 test**, seed 42,
+  version `split_v1`.
+- Grouped reviews by exact `normalized_text` before assignment (currently 0
+  duplicate groups) and assigned at the `review_id` level so all aspects of a
+  review remain together.
+- Implemented seeded multi-label iterative greedy stratification over language,
+  aspect presence, aspect class, and aspect–sentiment labels, with largest-
+  remainder target allocation and exact split capacities.
+- Marked `test` frozen for final evaluation only; documented that later MLM
+  adaptation/tuning must not use test text.
+- Kept `data/raw/`, `data/processed/`, `data/annotation/`, and the TASK 009
+  tokenizer unchanged. Documented the TASK 009 pre-split tokenizer-selection
+  caveat.
+
+### Results
+
+- Language: `am` 1,542/330/330; `mixed` 255/55/55; `om` 364/78/78.
+- Aspect presence: with aspect 990/213/213; no aspect 1,171/250/250.
+- Aspect rows: 1,202/260/261 (total 1,723); all 10 aspect classes occur in
+  every split. Aspect counts are within about 1 row of proportional expectation.
+- Aspect rows per split: `product_quality` 5/1/2; `delivery_experience`
+  12/3/3; `customer_service` 39/9/9; `transaction_speed` 45/10/9.
+- Sentiment rows: negative 661/139/142; neutral 106/23/24; positive 435/98/95.
+- Rare/zero aspect–sentiment cells are explicitly reported in
+  `docs/research/08_split.md`; applications present: 37 train / 30 validation /
+  24 test out of 38.
+
+### Validation and test results
+
+- `python3 -m py_compile scripts/t010a_make_split.py` passed.
+- `python3 scripts/t010a_make_split.py make` wrote 3,087 manifest rows with
+  counts 2,161 / 463 / 463.
+- `python3 scripts/t010a_make_split.py validate` passed all 10 checks and
+  matched a deterministic rebuild byte-for-byte.
+- Re-ran `make` and verified SHA-256 values unchanged for both outputs.
+- No modifications under `data/raw/`, `data/processed/`, or `data/annotation/`.
+
+### Files created/modified
+
+- `configs/t010a_split.toml`
+- `scripts/t010a_make_split.py`
+- `data/splits/absa_splits.jsonl`
+- `data/splits/split_stats.json`
+- `docs/research/08_split.md`
+- `TASK.md`, `README.md`, `PROGRESS.md`, `docs/final_report.md`
+
+### Artifact hashes
+
+- Manifest: `6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b`
+- Stats: `7c23d5fbb1596e4c85d390d638b7eaaa2707c98e69d6785f3a9bd787e163d7cc`
+- Config: `ceb5e0752c45a9d43669eb0161ecaea3105a4212b18db03fdc308ce1d654b6aa`
+
+### Known limitations
+
+- Labels remain `assistant_draft`/`pending_review` (AI-assisted; exact model
+  not logged), with no native-speaker verification.
+- Split is random/stratified, not temporal or application-stratified; many
+  rare applications are absent from test and rare aspect classes have only
+  1–3 test rows.
+- Exact-text leakage guards do not detect paraphrased near-duplicates.
+- TASK 009 tokenizer extension was selected from all 3,087 Play target rows
+  before the split; kept unchanged as a documented mild transductive caveat.
+
+### Next recommended task
+
+- After user review/approval and commit of TASK 010A, proceed to **TASK 010**:
+  resize AfriBERTa embeddings to 70,298 and run bounded MLM adaptation using
+  train/validation (never test); install `torch` only with approval.
+
 
 
 

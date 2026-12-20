@@ -1,0 +1,450 @@
+{
+  "applications": {
+    "test": {
+      "abay": 0,
+      "allstore": 0,
+      "amhara_bank": 1,
+      "anbesa": 0,
+      "ashewa": 2,
+      "awash_online": 0,
+      "awashbirr": 13,
+      "beu_delivery": 3,
+      "boa_apollo": 14,
+      "boa_mobile": 14,
+      "cbe": 102,
+      "cbe_ethiodirect": 3,
+      "cbebirr_plus": 23,
+      "coop_alhuda": 0,
+      "coopapp": 3,
+      "dashen_mobile": 5,
+      "dashen_superapp": 11,
+      "deliver_addis": 0,
+      "ebirr": 10,
+      "enat": 0,
+      "foyat": 0,
+      "gari": 4,
+      "hibret": 0,
+      "hijra": 0,
+      "jiji": 13,
+      "milkii": 0,
+      "mpesa": 49,
+      "nibtera": 2,
+      "oromia_bank": 5,
+      "qetita": 0,
+      "siinqee": 1,
+      "telebirr": 177,
+      "telebirr_partner": 4,
+      "telebirr_remit": 1,
+      "tsedey": 1,
+      "wegagen": 2,
+      "zemen_gebeya": 0,
+      "zmall": 0
+    },
+    "train": {
+      "abay": 1,
+      "allstore": 1,
+      "amhara_bank": 1,
+      "anbesa": 2,
+      "ashewa": 4,
+      "awash_online": 5,
+      "awashbirr": 93,
+      "beu_delivery": 16,
+      "boa_apollo": 84,
+      "boa_mobile": 89,
+      "cbe": 385,
+      "cbe_ethiodirect": 18,
+      "cbebirr_plus": 96,
+      "coop_alhuda": 6,
+      "coopapp": 10,
+      "dashen_mobile": 22,
+      "dashen_superapp": 48,
+      "deliver_addis": 2,
+      "ebirr": 62,
+      "enat": 1,
+      "foyat": 0,
+      "gari": 8,
+      "hibret": 3,
+      "hijra": 8,
+      "jiji": 66,
+      "milkii": 6,
+      "mpesa": 209,
+      "nibtera": 5,
+      "oromia_bank": 6,
+      "qetita": 1,
+      "siinqee": 7,
+      "telebirr": 839,
+      "telebirr_partner": 41,
+      "telebirr_remit": 4,
+      "tsedey": 3,
+      "wegagen": 3,
+      "zemen_gebeya": 1,
+      "zmall": 5
+    },
+    "validation": {
+      "abay": 0,
+      "allstore": 1,
+      "amhara_bank": 0,
+      "anbesa": 1,
+      "ashewa": 1,
+      "awash_online": 2,
+      "awashbirr": 17,
+      "beu_delivery": 5,
+      "boa_apollo": 24,
+      "boa_mobile": 12,
+      "cbe": 93,
+      "cbe_ethiodirect": 1,
+      "cbebirr_plus": 20,
+      "coop_alhuda": 1,
+      "coopapp": 0,
+      "dashen_mobile": 2,
+      "dashen_superapp": 7,
+      "deliver_addis": 2,
+      "ebirr": 9,
+      "enat": 0,
+      "foyat": 1,
+      "gari": 1,
+      "hibret": 3,
+      "hijra": 1,
+      "jiji": 16,
+      "milkii": 3,
+      "mpesa": 34,
+      "nibtera": 0,
+      "oromia_bank": 3,
+      "qetita": 1,
+      "siinqee": 1,
+      "telebirr": 187,
+      "telebirr_partner": 9,
+      "telebirr_remit": 2,
+      "tsedey": 0,
+      "wegagen": 3,
+      "zemen_gebeya": 0,
+      "zmall": 0
+    }
+  },
+  "aspect_sentiments": {
+    "test": {
+      "app_performance": {
+        "negative": 48,
+        "neutral": 4,
+        "positive": 21
+      },
+      "customer_service": {
+        "negative": 7,
+        "neutral": 0,
+        "positive": 2
+      },
+      "delivery_experience": {
+        "negative": 3,
+        "neutral": 0,
+        "positive": 0
+      },
+      "other": {
+        "negative": 15,
+        "neutral": 11,
+        "positive": 4
+      },
+      "payment_experience": {
+        "negative": 15,
+        "neutral": 4,
+        "positive": 4
+      },
+      "product_quality": {
+        "negative": 1,
+        "neutral": 0,
+        "positive": 1
+      },
+      "reliability": {
+        "negative": 36,
+        "neutral": 1,
+        "positive": 6
+      },
+      "security": {
+        "negative": 8,
+        "neutral": 1,
+        "positive": 8
+      },
+      "transaction_speed": {
+        "negative": 3,
+        "neutral": 0,
+        "positive": 6
+      },
+      "ui": {
+        "negative": 6,
+        "neutral": 3,
+        "positive": 43
+      }
+    },
+    "train": {
+      "app_performance": {
+        "negative": 224,
+        "neutral": 18,
+        "positive": 96
+      },
+      "customer_service": {
+        "negative": 30,
+        "neutral": 0,
+        "positive": 9
+      },
+      "delivery_experience": {
+        "negative": 10,
+        "neutral": 0,
+        "positive": 2
+      },
+      "other": {
+        "negative": 69,
+        "neutral": 50,
+        "positive": 20
+      },
+      "payment_experience": {
+        "negative": 68,
+        "neutral": 17,
+        "positive": 20
+      },
+      "product_quality": {
+        "negative": 3,
+        "neutral": 1,
+        "positive": 1
+      },
+      "reliability": {
+        "negative": 176,
+        "neutral": 1,
+        "positive": 24
+      },
+      "security": {
+        "negative": 39,
+        "neutral": 8,
+        "positive": 33
+      },
+      "transaction_speed": {
+        "negative": 13,
+        "neutral": 1,
+        "positive": 31
+      },
+      "ui": {
+        "negative": 29,
+        "neutral": 10,
+        "positive": 199
+      }
+    },
+    "validation": {
+      "app_performance": {
+        "negative": 48,
+        "neutral": 4,
+        "positive": 21
+      },
+      "customer_service": {
+        "negative": 6,
+        "neutral": 1,
+        "positive": 2
+      },
+      "delivery_experience": {
+        "negative": 2,
+        "neutral": 0,
+        "positive": 1
+      },
+      "other": {
+        "negative": 15,
+        "neutral": 10,
+        "positive": 5
+      },
+      "payment_experience": {
+        "negative": 15,
+        "neutral": 3,
+        "positive": 5
+      },
+      "product_quality": {
+        "negative": 0,
+        "neutral": 0,
+        "positive": 1
+      },
+      "reliability": {
+        "negative": 38,
+        "neutral": 0,
+        "positive": 5
+      },
+      "security": {
+        "negative": 7,
+        "neutral": 2,
+        "positive": 8
+      },
+      "transaction_speed": {
+        "negative": 2,
+        "neutral": 1,
+        "positive": 7
+      },
+      "ui": {
+        "negative": 6,
+        "neutral": 2,
+        "positive": 43
+      }
+    }
+  },
+  "aspects": {
+    "test": {
+      "app_performance": 73,
+      "customer_service": 9,
+      "delivery_experience": 3,
+      "other": 30,
+      "payment_experience": 23,
+      "product_quality": 2,
+      "reliability": 43,
+      "security": 17,
+      "transaction_speed": 9,
+      "ui": 52
+    },
+    "train": {
+      "app_performance": 338,
+      "customer_service": 39,
+      "delivery_experience": 12,
+      "other": 139,
+      "payment_experience": 105,
+      "product_quality": 5,
+      "reliability": 201,
+      "security": 80,
+      "transaction_speed": 45,
+      "ui": 238
+    },
+    "validation": {
+      "app_performance": 73,
+      "customer_service": 9,
+      "delivery_experience": 3,
+      "other": 30,
+      "payment_experience": 23,
+      "product_quality": 1,
+      "reliability": 43,
+      "security": 17,
+      "transaction_speed": 10,
+      "ui": 51
+    }
+  },
+  "aspects_present_by_split": {
+    "test": 10,
+    "train": 10,
+    "validation": 10
+  },
+  "checks": {
+    "annotation_rows_match_expected_total": true,
+    "counts_match_config_expected": true,
+    "counts_match_targets": true,
+    "duplicate_text_groups_kept_together": true,
+    "every_annotation_covered_exactly_once": true,
+    "manifest_review_ids_unique": true,
+    "manifest_rows_match_expected_total": true,
+    "no_normalized_text_cross_split": true,
+    "no_review_id_cross_split": true,
+    "test_marked_frozen": true
+  },
+  "confidence": {
+    "test": {
+      "high": 98,
+      "low": 23,
+      "medium": 140
+    },
+    "train": {
+      "high": 407,
+      "low": 123,
+      "medium": 672
+    },
+    "validation": {
+      "high": 88,
+      "low": 28,
+      "medium": 144
+    }
+  },
+  "config": {
+    "path": "configs/t010a_split.toml",
+    "sha256": "ceb5e0752c45a9d43669eb0161ecaea3105a4212b18db03fdc308ce1d654b6aa"
+  },
+  "counts": {
+    "test": 463,
+    "train": 2161,
+    "validation": 463
+  },
+  "frozen_splits": [
+    "test"
+  ],
+  "has_aspect": {
+    "test": {
+      "no_aspect": 250,
+      "with_aspect": 213
+    },
+    "train": {
+      "no_aspect": 1171,
+      "with_aspect": 990
+    },
+    "validation": {
+      "no_aspect": 250,
+      "with_aspect": 213
+    }
+  },
+  "languages": {
+    "test": {
+      "am": 330,
+      "mixed": 55,
+      "om": 78
+    },
+    "train": {
+      "am": 1542,
+      "mixed": 255,
+      "om": 364
+    },
+    "validation": {
+      "am": 330,
+      "mixed": 55,
+      "om": 78
+    }
+  },
+  "manifest": {
+    "path": "data/splits/absa_splits.jsonl",
+    "rows": 3087,
+    "sha256": "6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b"
+  },
+  "normalized_text_duplicate_groups": 0,
+  "ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "seed": 42,
+  "sentiments": {
+    "test": {
+      "negative": 142,
+      "neutral": 24,
+      "positive": 95
+    },
+    "train": {
+      "negative": 661,
+      "neutral": 106,
+      "positive": 435
+    },
+    "validation": {
+      "negative": 139,
+      "neutral": 23,
+      "positive": 98
+    }
+  },
+  "source": {
+    "annotations": {
+      "path": "data/annotation/absa_annotations.jsonl",
+      "rows": 3087,
+      "sha256": "3f8d480ec0cfea424775f59b7db73e8a51677276d2f12bd5a4451728bcfe7de4"
+    },
+    "pool": {
+      "path": "data/annotation/annotation_pool.jsonl",
+      "rows": 3087,
+      "sha256": "8da8cd6e6cf972cfa9bf7fb1f766854843137a9b82107829246c195cee271949"
+    }
+  },
+  "split_names": [
+    "train",
+    "validation",
+    "test"
+  ],
+  "split_version": "split_v1",
+  "target_counts": {
+    "test": 463,
+    "train": 2161,
+    "validation": 463
+  },
+  "test_policy": "Test split is frozen for final evaluation only. Do not use it for tokenizer or vocabulary choices, MLM adaptation, hyperparameter tuning, or model selection."
+}

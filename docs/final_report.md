@@ -4,7 +4,7 @@
 
 **Course:** Natural Language Processing practical project, 2026  
 **Group:** Group 08  
-**Date:** 2026-12-19
+**Date:** 2026-12-20
 
 ## Group 8 Members
 
@@ -18,9 +18,9 @@
 ## Status of This Submission
 
 This repository currently contains the completed **data collection, cleaning,
-draft annotation, and tokenizer-extension** work. The pretrained-model
-adaptation, ABSA classification heads, evaluation, and deployed demo are
-**planned but not yet implemented**.
+draft annotation, tokenizer-extension, and deterministic split-manifest**
+work. The pretrained-model adaptation, ABSA classification heads, evaluation,
+and deployed demo are **planned but not yet implemented**.
 
 This distinction is important: this report describes the engineering that was
 actually executed, and clearly labels later stages as planned work. No model
@@ -33,12 +33,13 @@ is claimed for stages that have not been run.
 | Stage 2 — Normalization, cleaning, language ID | Implemented | 35,734 cleaned Play rows; 3,087 in-target Amharic/Oromo/mixed reviews |
 | ABSA draft annotation | Implemented as draft | 3,087 annotated reviews; 1,723 aspect rows with polarity and evidence |
 | Stage 3 — Tokenization | Implemented | Official AfriBERTa tokenizer audited and extended: 70,006 → 70,298 tokens |
+| Pre-modeling — ABSA split | Implemented | Deterministic 70/15/15 manifest (2,161 / 463 / 463), seed 42, test frozen |
 | Stage 4 — Adaptation / MLM | Not implemented | Planned: embedding resize and AfriBERTa MLM adaptation |
 | Stage 5 — Evaluation | Not implemented | Planned: F1/precision/recall, confusion matrices, error analysis |
 | Stage 6 — Deployment | Not implemented | Planned: Gradio interface; optional FastAPI |
 
 Detailed stage reports are in `docs/research/01_data_sources.md` through
-`docs/research/07_tokenizer.md`, and annotation documentation is in
+`docs/research/08_split.md`, and annotation documentation is in
 `docs/annotation/`.
 
 ---
@@ -381,6 +382,51 @@ The guidelines and validation scripts provide a structured, auditable draft
 that native reviewers can correct. It is explicitly not presented as final
 ground truth.
 
+### 3.7 Deterministic train/validation/test split (TASK 010A)
+
+Before model work, the 3,087 annotated in-target Play reviews were assigned to
+a versioned split manifest, `data/splits/absa_splits.jsonl` (`split_v1`, seed
+42), using only the Python standard library:
+
+| Partition | Reviews | Share |
+|---|---:|---:|
+| Train | 2,161 | 70.0% |
+| Validation | 463 | 15.0% |
+| Test | 463 | 15.0% |
+| **Total** | **3,087** | **100.0%** |
+
+- **Assignment unit and leakage guards:** one review is the unit, so all
+  aspects of a review stay together. Reviews with identical exact
+  `normalized_text` are grouped into one split (the pool currently has 0
+  duplicate normalized-text groups). No `review_id` or normalized text occurs
+  in more than one split.
+- **Stratification:** multi-label iterative greedy assignment balances language
+  (`am` 1,542/330/330; `mixed` 255/55/55; `om` 364/78/78), aspect presence
+  (with aspect 990/213/213; without 1,171/250/250), all 10 aspect classes, and
+  aspect–sentiment labels, with exact split capacities.
+- **Coverage:** train/validation/test contain 1,202/260/261 aspect rows. Every
+  aspect class appears in every split, but the smallest classes are tiny:
+  `product_quality` 5/1/2 rows and `delivery_experience` 12/3/3. Some
+  aspect–sentiment cells have zero support in at least one split (for example
+  `product_quality × negative` is 3/0/1 and `customer_service × neutral` is
+  0/1/0); the full table is in `docs/research/08_split.md` and
+  `data/splits/split_stats.json`.
+- **Application coverage:** 38 applications occur in the annotated pool; train
+  contains 37, validation 30, and test 24. Application was not a stratification
+  label, so per-application test metrics are unreliable for rare apps.
+- **Validation:** all 10 structural checks pass, raw/processed/annotation files
+  are unchanged, and repeated builds are byte-identical. The manifest SHA-256
+  is `6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b`.
+- **Frozen test:** `test` is reserved for one final evaluation after model and
+  hyperparameter choices are fixed. It must not be used for tokenizer or
+  vocabulary choices, MLM adaptation, tuning, or model selection.
+- **TASK 009 caveat:** the AfriBERTa tokenizer extension's 150 lexemes were
+  selected from all 3,087 Play target rows before this split. The tokenizer was
+  intentionally not redone; accordingly, the test split is held out for model
+  evaluation but is not fully independent of tokenizer selection.
+
+Further method details, tables, and limitations: `docs/research/08_split.md`.
+
 ---
 
 ## 4. Tokenization
@@ -488,6 +534,10 @@ vocabulary.
   292 new IDs need fully new embedding rows in the planned model-resize step.
 - 72,776 fragmented word types remain in the audit output; 150 lexemes cannot
   cover all Amharic/Oromo morphology.
+- The 150 extension lexemes were selected from all 3,087 Play target rows
+  before TASK 010A created the split. The extension was kept unchanged; future
+  test-set interpretation must record this mild tokenizer-selection
+  transductivity.
 - External political/social vocabulary remains outside the extension's domain
   scope by design.
 
@@ -524,6 +574,7 @@ and the model adapters/classification heads are future work.
 | 2. Cleaning | Exact normalized-text dedupe; length/letter noise filters | Python | Remove boilerplate and empty/noise records | Prevents repeated short reviews from dominating training | Implemented |
 | 2. LID | Script ratio + marker/suffix heuristic | `scripts/t004_build_processed.py` | Separate `am`/`om`/`en`/`mixed`/`unknown` | Transparent baseline, no model dependency | Implemented; future GlotLID/AfroLID validation planned |
 | Annotation | Guideline-based multi-aspect labeling with evidence/confidence | Python validation tools + LLM-assisted batch drafting | Create draft ABSA labels for all target Play rows | Scales annotation while keeping auditable fields; native review still required | Implemented as `assistant_draft`; not human gold |
+| Pre-modeling split | Seeded multi-label greedy stratification; normalized-text grouping; exact capacity targets | Python stdlib only (`random.Random(42)`, largest remainder) | Create leakage-safe frozen 70/15/15 train/validation/test manifest | Transparent, deterministic, no extra dependencies; test reserved for final evaluation | Implemented; 10 validation checks pass |
 | 3. Tokenization | Official tokenizer audit; frequency × split scoring; vocabulary insertion | Hugging Face `transformers` 5.27.1, `tokenizers` 0.23.3, `sentencepiece` 0.2.3 | Reduce fragmentation on Amharic/Oromo/domain terms | Preserves pretrained tokenizer behavior and old IDs; small, auditable extension | Implemented; validation passed |
 | 4. Adaptation | Embedding resize to 70,298; initialize new rows; bounded MLM adaptation | Planned: PyTorch + Hugging Face Transformers/Trainer; PEFT if needed | Adapt pretrained AfriBERTa to domain/languages | Use pretrained representation rather than training from scratch; resource-conscious adaptation | **Not implemented** |
 | 5. Modeling | Shared AfriBERTa encoder + custom aspect and per-aspect sentiment heads | Planned: PyTorch custom modules | Predict aspects and polarity per aspect | Directly satisfies ABSA objective and custom-head requirement | **Not implemented** |
@@ -540,9 +591,11 @@ These are proposed next steps, subject to task approval; they are not results.
    alignment, and initialize the 292 new rows with a sensible documented
    initialization (for example mean/statistics-based initialization).
 2. **MLM adaptation:** run a bounded masked-language-modeling adaptation on
-   normalized Play target + external text, with a held-out validation split and
-   logged loss curves. The environment does not currently include PyTorch;
-   installation is an approval-gated dependency change.
+   normalized Play text from the `train` split plus external text; use
+   `validation` for model/checkpoint choices and never use the frozen `test`
+   split for MLM adaptation or tuning. Log loss curves. The environment does
+   not currently include PyTorch; installation is an approval-gated dependency
+   change.
 3. **Custom heads:** use the AfriBERTa encoder as the shared backbone and add
    custom classification heads for aspect identification and per-aspect
    sentiment (`positive`/`negative`/`neutral`). The exact multi-label vs.
@@ -569,6 +622,7 @@ These are proposed next steps, subject to task approval; they are not results.
 | In-target Play reviews | 3,087 | `am` 2,202 / `mixed` 365 / `om` 520 |
 | External clean corpus | 81,974 | `am` 62,576 / `om` 19,398; auxiliary only |
 | ABSA draft annotations | 3,087 reviews, 1,723 aspect rows | Not human ground truth; native review required |
+| ABSA split manifest (`split_v1`) | 3,087 reviews | 2,161 train / 463 validation / 463 test; seed 42; test frozen |
 
 ### Tokenizer results
 
@@ -578,6 +632,20 @@ These are proposed next steps, subject to task approval; they are not results.
   whitespace-only strict-decode caveat.
 - Token reduction: **5.14%** on Play target; **0.23%** on the combined audit
   corpus.
+
+### Split results
+
+- Manifest: 3,087 reviews assigned exactly once; **2,161 train / 463
+  validation / 463 test** (70/15/15, seed 42, `split_v1`).
+- No review ID or exact normalized text crosses splits (0 exact normalized-text
+  duplicate groups in the pool); all 10 validation checks pass and repeated
+  builds are byte-identical.
+- All 10 aspect classes appear in every split, with aspect counts within about
+  1 row of proportional expectation and sentiment counts within about 5 rows.
+  Rare-class support is explicitly small: `product_quality` 5/1/2 and
+  `delivery_experience` 12/3/3 across train/validation/test.
+- The `test` split is frozen for final evaluation only. Tokenizer caveat: TASK
+  009 lexeme selection used all Play target rows before the split.
 
 ### What is not yet available
 
@@ -609,11 +677,19 @@ These are proposed next steps, subject to task approval; they are not results.
    used as an ABSA test set.
 6. **Tokenizer caveats:** strict whitespace-exact decoding changes on a small
    validation subset; 72,776 fragmented word types remain; the duplicate
-   `<unk>` ID quirk (IDs 3 and 4) must be checked during model resizing.
-7. **Compliance:** no Telegram scraping was performed because of platform
+   `<unk>` ID quirk (IDs 3 and 4) must be checked during model resizing. The
+   150 extension lexemes were also selected from all 3,087 Play target rows
+   before TASK 010A, so the held-out test split is valid for model evaluation
+   but is not fully independent of tokenizer selection.
+7. **Split limitations:** the split is seeded/stratified rather than temporal
+   or application-stratified. Only 24 of 38 applications have any test review,
+   rare aspect–sentiment cells (for example `product_quality × negative`,
+   `customer_service × neutral`) have zero support in one or more splits, and
+   exact-text deduplication does not detect paraphrased near-duplicates.
+8. **Compliance:** no Telegram scraping was performed because of platform
    terms; no Google Maps scraping; external raw text is not redistributed in
    the repository.
-8. **Current submission scope:** model adaptation, evaluation, and deployment
+9. **Current submission scope:** model adaptation, evaluation, and deployment
    have not been executed. Any future report must add actual metrics and
    results rather than treating this planned pipeline as completed work.
 
@@ -651,6 +727,10 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 .venv/bin/python scripts/t008_annotation_tools.py make-pool
 .venv/bin/python scripts/t008_annotation_tools.py validate
 
+# Pre-modeling split — deterministic 70/15/15 manifest and validation
+.venv/bin/python scripts/t010a_make_split.py make
+.venv/bin/python scripts/t010a_make_split.py validate
+
 # Stage 3 — tokenizer audit, selection, extension, validation
 .venv/bin/python scripts/t009_extend_tokenizer.py audit
 .venv/bin/python scripts/t009_extend_tokenizer.py select
@@ -663,21 +743,22 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 ```
 .
 ├── AGENTS.md                 project context and working rules
-├── TASK.md                   current task (currently no active task)
+├── TASK.md                   current task (TASK 010A implemented, awaiting review)
 ├── PROGRESS.md               completed-task log, decisions, and limitations
 ├── README.md                 project front page and quick start
-├── configs/                  tracked TOML configuration for Stages 2, external, tokenizer
+├── configs/                  tracked TOML configuration for Stages 2, external, split, tokenizer
 ├── data/
 │   ├── raw/                  immutable Play/probe raw data and checksums
 │   ├── external/             pinned external manifests/checksums
 │   ├── processed/            cleaned Play and external data summaries
-│   └── annotation/           ABSA draft pool, labels, and statistics
+│   ├── annotation/           ABSA draft pool, labels, and statistics
+│   └── splits/               frozen split manifest and validation statistics
 ├── docs/
 │   ├── final_report.md       this end-to-end documentation
-│   ├── research/             stage research reports 01–07
+│   ├── research/             stage research reports 01–08
 │   └── annotation/           annotation guidelines and audit report
 ├── tokenizer/                tokenizer audit, candidates, extension metadata/artifacts
-└── scripts/                  collection, cleaning, annotation, and tokenizer scripts
+└── scripts/                  collection, cleaning, annotation, split, and tokenizer scripts
 ```
 
 ### Supporting reports
@@ -689,6 +770,7 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 - `docs/research/05_external_data.md` — external Amharic/Oromo acquisition
 - `docs/research/06_play_expansion.md` — expansion from 5 to 41 apps
 - `docs/research/07_tokenizer.md` — tokenizer audit, extension, and limitations
+- `docs/research/08_split.md` — deterministic ABSA split, checks, and caveats
 - `docs/annotation/guidelines.md` — ABSA label definitions and rules
 - `docs/annotation/annotation_report.md` — draft label statistics and QA audit
 
@@ -717,11 +799,14 @@ Amharic/Afaan Oromoo ABSA:
 - **35,734** cleaned Play reviews, including **3,087** in-target reviews;
 - **81,974** cleaned auxiliary Amharic/Oromo texts;
 - **3,087** structured draft ABSA annotations with **1,723** aspect rows;
+- a deterministic, leakage-checked **2,161 / 463 / 463** split manifest
+  (`split_v1`, seed 42) with the test split frozen for final evaluation;
 - an audited and validated **AfriBERTa tokenizer extension** (70,006 → 70,298)
   with a **5.14%** Play-domain token reduction.
 
 The next approved stages must install and run the pretrained-model pipeline:
-resize AfriBERTa embeddings, perform bounded MLM adaptation, train custom
-aspect/sentiment heads, report quantitative and qualitative evaluation,
-validate draft labels with native speakers where possible, and provide an
-interactive Gradio demonstration.
+resize AfriBERTa embeddings, perform bounded MLM adaptation using train and
+validation only (never the frozen test split), train custom aspect/sentiment
+heads, report quantitative and qualitative evaluation, validate draft labels
+with native speakers where possible, and provide an interactive Gradio
+demonstration.

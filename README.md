@@ -24,7 +24,8 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
 ## Status
 
 Current repository scope: data collection, cleaning/language ID, external
-benchmarks, draft ABSA annotation, and AfriBERTa tokenizer extension.
+benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, and a
+deterministic frozen ABSA train/validation/test split manifest.
 Pretrained-model adaptation, classification heads, evaluation, and deployment
 are **planned but not yet implemented**.
 
@@ -39,6 +40,7 @@ are **planned but not yet implemented**.
 | TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed |
 | TASK 008 | ABSA draft annotation of 3,087 in-target Play reviews | Completed — approved |
 | TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
+| TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Implemented — awaiting review |
 | Next stages | AfriBERTa resize/MLM, custom heads, evaluation, Gradio | Planned — not implemented |
 
 ## Project Structure
@@ -54,7 +56,8 @@ are **planned but not yet implemented**.
 ├── configs/
 │   ├── t004_cleaning.toml # Stage 2 parameters, markers, seed
 │   ├── t005_external.toml # pinned external datasets, revisions, filters
-│   └── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
+│   ├── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
+│   └── t010a_split.toml   # ABSA split ratios/seed/version and checks
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -64,13 +67,14 @@ are **planned but not yet implemented**.
 │   ├── processed/
 │   │   ├── play/          # cleaned Play reviews + LID audit (tracked)
 │   │   └── external/      # auxiliary am/om corpus (gitignored)
-│   └── annotation/        # TASK 008 pool + assistant_draft ABSA labels
+│   ├── annotation/        # TASK 008 pool + assistant_draft ABSA labels
+│   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…07_)
+│   ├── research/          # reports numbered in task order (01_…08_)
 │   └── annotation/        # guidelines + annotation report
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t009_)
+└── scripts/               # scripts numbered in task order (t002_…t010a_)
 ```
 
 ## Setup
@@ -155,6 +159,21 @@ EthioHate on Hugging Face). Only `am`/`om` rows are kept; raw payloads and the
 derived corpus are gitignored. Output: ~82k normalized, deduplicated rows for
 Stage 3/4. See `docs/research/05_external_data.md` and
 `data/external/README.md`.
+
+### Pre-modeling split — frozen ABSA train/validation/test (writes `data/splits/`)
+
+```bash
+.venv/bin/python scripts/t010a_make_split.py make
+.venv/bin/python scripts/t010a_make_split.py validate
+```
+
+Splits the 3,087 annotated in-target Play reviews deterministically at
+70/15/15 (2,161 train / 463 validation / 463 test; seed 42, `split_v1`),
+stratified over language, aspect presence, aspects, and aspect–sentiment with
+review-level and exact-text leakage guards. The test split is frozen for final
+evaluation only. Details, tables, and limitations: `docs/research/08_split.md`
+and `data/splits/split_stats.json`. The TASK 009 tokenizer was selected before
+the split and is kept unchanged as a documented caveat.
 
 ### Stage 3 — AfriBERTa tokenizer audit & extension (writes `tokenizer/`)
 
