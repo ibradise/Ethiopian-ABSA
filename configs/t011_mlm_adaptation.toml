@@ -1,0 +1,96 @@
+[paths]
+model_dir = "models/afriberta_extended_resized"
+source_tokenizer_dir = "tokenizer/afriberta_extended"
+output_dir = "models/afriberta_mlm_adapted"
+runs_dir = "runs/t011_mlm"
+tensorboard_dir = "runs/t011_mlm/tensorboard"
+checkpoint_dir = "runs/t011_mlm/checkpoints"
+splits = "data/splits/absa_splits.jsonl"
+annotation_pool = "data/annotation/annotation_pool.jsonl"
+external_corpus = "data/processed/external/corpus.jsonl"
+
+[model]
+model_id = "castorini/afriberta_large"
+revision = "231d92411ab8a99add67eda412ee948c74a4b179"
+expected_vocab_size = 70298
+expected_model_sha256 = "b896f50143c746e2c6bab3e35f26989ec9a09c1a958f26ecddc1f5d877d011c1"
+expected_tokenizer_json_sha256 = "3bca2ae75fb1b3aec88119b25332ba0287f76c7363e7cf00277040748ca8f7e5"
+dtype = "float32"
+device = "cpu"
+
+[runtime]
+num_threads = 6
+tensorboard_log_dir = "runs/t011_mlm/tensorboard"
+
+[data]
+split_version = "split_v1"
+train_split = "train"
+validation_split = "validation"
+test_split = "test"
+expected_total = 3087
+expected_pool_rows = 3087
+text_field = "normalized_text"
+external_languages = ["am", "om"]
+external_seed = 42
+exclude_external_play_overlap = true
+exclude_external_validation_overlap = true
+exclude_external_test_overlap = true
+
+[data.expected_counts]
+train = 2161
+validation = 463
+test = 463
+
+[data.external_quotas]
+am = 2000
+om = 2000
+
+[tokenization]
+max_length = 128
+truncation = true
+padding = false
+add_special_tokens = true
+include_special_tokens_mask = true
+
+[evaluation]
+batch_size = 8
+masking_seeds = [42, 43, 44]
+mlm_probability = 0.15
+order = "token_length_then_review_id"
+mask_file_name = "fixed_validation_masks.pt"
+manifest_file_name = "fixed_validation_masks_manifest.json"
+
+[training]
+max_steps = 771
+per_device_train_batch_size = 4
+gradient_accumulation_steps = 2
+learning_rate = 0.00005
+warmup_ratio = 0.1
+lr_scheduler_type = "linear"
+weight_decay = 0.0
+max_grad_norm = 1.0
+optim = "adamw_torch"
+seed = 42
+data_seed = 42
+train_mask_seed = 42
+logging_steps = 1
+eval_steps = 257
+save_steps = 257
+save_total_limit = 3
+save_only_model = true
+load_best_model_at_end = true
+metric_for_best_model = "eval_loss"
+greater_is_better = false
+include_num_input_tokens_seen = "non_padding"
+report_to = ["tensorboard"]
+dataloader_num_workers = 0
+dataloader_pin_memory = false
+disable_tqdm = true
+
+[smoke_test]
+max_length = 64
+texts = [
+  "ቴሌብር አፑ ጥሩ ነው ግን ግብይት በጣም ይዘገያል",
+  "መተግበሪያው ፈጣን ነው።",
+  "telebirr baay'ee gaarii dha",
+]

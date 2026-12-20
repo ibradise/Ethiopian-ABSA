@@ -18,10 +18,10 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
 
 Current repository scope: data collection, cleaning/language ID, external
 benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, a
-deterministic frozen ABSA train/validation/test split manifest, and an
-embedding-resized AfriBERTa checkpoint for the extended tokenizer. MLM
-adaptation, classification heads, evaluation, and deployment are **planned but
-not yet implemented**.
+deterministic frozen ABSA train/validation/test split manifest, an
+embedding-resized AfriBERTa checkpoint, and a full-pool one-epoch MLM-adapted
+checkpoint. Custom ABSA classification heads, evaluation, and deployment are
+**planned but not yet implemented**.
 
 | Task | Description | Status |
 |---|---|---|
@@ -36,7 +36,8 @@ not yet implemented**.
 | TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
 | TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Completed — committed |
 | TASK 010 | AfriBERTa embedding resize to 70,298 tokens (Step 6) | Completed — committed |
-| Next stages | MLM adaptation, custom heads, evaluation, Gradio | Planned — not implemented |
+| TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — awaiting review |
+| Next stages | Custom ABSA heads, evaluation, Gradio | Planned — not implemented |
 
 ## Project Structure
 
@@ -53,7 +54,8 @@ not yet implemented**.
 │   ├── t005_external.toml # pinned external datasets, revisions, filters
 │   ├── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
 │   ├── t010_embedding_resize.toml # Resize model/tokenizer/output contract
-│   └── t010a_split.toml   # ABSA split ratios/seed/version and checks
+│   ├── t010a_split.toml   # ABSA split ratios/seed/version and checks
+│   └── t011_mlm_adaptation.toml # MLM data selection, masks, training budget
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -67,11 +69,12 @@ not yet implemented**.
 │   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…09_)
+│   ├── research/          # reports numbered in task order (01_…10_)
 │   └── annotation/        # guidelines + annotation report
-├── models/                # resized model checkpoint (local, gitignored)
+├── models/                # local gitignored resized and MLM-adapted checkpoints
+├── runs/                  # local gitignored TensorBoard events and run artifacts
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t010)
+└── scripts/               # scripts numbered in task order (t002_…t011)
 ```
 
 ## Setup
@@ -206,3 +209,27 @@ Validation passed with finite CPU logits of shape `[3, 11, 70,298]` and
 MLM adaptation and heads are not included. Details:
 `docs/research/09_embedding_resize.md` and
 `models/afriberta_extended_resized/resize_report.json`.
+
+### Step 7 — full-pool one-epoch AfriBERTa MLM adaptation (writes `models/afriberta_mlm_adapted/`)
+
+```bash
+.venv/bin/python scripts/t011_mlm_adapt.py run \
+  --config configs/t011_mlm_adaptation.toml
+.venv/bin/python scripts/t011_mlm_adapt.py validate \
+  --config configs/t011_mlm_adaptation.toml
+.venv/bin/tensorboard --logdir runs/t011_mlm/tensorboard
+```
+
+Runs a CPU masked-language-modeling epoch from the resized checkpoint using all
+2,161 Play `train` reviews plus a deterministic 4,000-text external sample
+(2,000 `am`, 2,000 `om`); evaluates on the 463 Play `validation` reviews with
+fixed masks (seeds 42/43/44); never uses the frozen test split. `run` refuses
+to overwrite existing outputs unless `--overwrite` is given. The 771-step run
+covered all 6,161 texts once in 2,978.18 s (49 min 38 s); validation mean loss
+improved from `5.321945` (perplexity `204.78`) to `4.496408` (perplexity
+`89.69`; `-15.512%`) on all three seeds. The selected step-771 checkpoint is
+local/gitignored; the earlier 50-step pilot is archived locally. TensorBoard
+events and run artifacts are under `runs/t011_mlm/` (local/gitignored).
+Details: `docs/research/10_mlm_adaptation.md` and
+`models/afriberta_mlm_adapted/mlm_report.json`. Custom ABSA heads and
+evaluation remain planned.

@@ -12,3 +12,5 @@ data/processed/external/
 
 # Local model checkpoints are large and are not committed.
 models/
+
+runs/

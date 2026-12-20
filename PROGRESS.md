@@ -701,7 +701,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 ### Next recommended task
 
 - After user review/approval and commit of TASK 010A, proceed to **TASK 010**:
-  resize AfriBERTa embeddings to 70,298 and run bounded MLM adaptation using
+  resize AfriBERTa embeddings to 70,298 and run MLM adaptation using
   train/validation (never test); install `torch` only with approval.
 
 ---
@@ -767,10 +767,114 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ### Next recommended task
 
-- **TASK 011 — Bounded MLM adaptation (optional)** using the saved resized
+- **TASK 011 — MLM adaptation (optional)** using the saved resized
   checkpoint, train + external text for training, validation for checkpoint
   selection, and never the frozen test split; log losses for comparison. Or
   proceed directly to ABSA head setup after review.
+
+---
+
+## TASK 011 — Full-Pool One-Epoch AfriBERTa MLM Adaptation (Step 7)
+
+**Status:** Completed — awaiting user review
+**Date:** 2026-12-23
+
+### What was done
+
+- Implemented `configs/t011_mlm_adaptation.toml` and
+  `scripts/t011_mlm_adapt.py` (`run` and `validate` commands) for a CPU MLM
+  adaptation experiment starting from `models/afriberta_extended_resized/`
+  (vocab 70,298).
+- Built the training pool from all **2,161 Play `train`** reviews plus a
+  deterministic seed-42 external sample of **4,000 texts** (2,000 `am`,
+  2,000 `om`) from the clean external corpus; selection excluded 26 exact
+  Play-text overlaps and passed all train/validation/test leakage guards.
+- Used exactly the **463 Play `validation`** reviews for baseline, periodic
+  evaluation, and checkpoint selection; frozen test rows loaded for training
+  or validation = **0**.
+- Built and saved fixed validation masks for seeds **42, 43, 44** (combined
+  SHA-256 `e999a5d60c8a6d3cf4f3c5be2f4fe259d46467fbb7095f95005b5b9dbf9c1927`);
+  verified identical masks before and after adaptation.
+- Trained with Hugging Face `Trainer` and
+  `DataCollatorForLanguageModeling` (`mlm_probability=0.15`): **771 optimizer
+  steps** covering the full **6,161-text pool once** (1.0 epoch, 100%; batch
+  4, gradient accumulation 2, 8 examples/step with a partial final batch),
+  max length 128, peak LR `5e-5`, 77 warmup steps, seed 42, CPU `float32`;
+  validation/save cadence every **257 steps** (3 checkpoints retained);
+  training runtime **2,978.18 s (49 min 38 s)**.
+- Ran and archived a 50-step, 400-example development pilot first under
+  `models/afriberta_mlm_adapted_pilot50/` and `runs/t011_mlm_pilot50/`
+  (local, gitignored); the full-epoch run supersedes it.
+- Added TensorBoard logging and inspected events: 771 `train/loss` and 3
+  `eval/loss` scalar events (steps 257, 514, 771) under
+  `runs/t011_mlm/tensorboard/`.
+- Added `tensorboard==2.22.0` and `accelerate==1.16.0` to
+  `requirements.txt`/`requirements.lock` and ignored `runs/` in `.gitignore`.
+- Recorded Transformers 5.27.1 compatibility handling, including the
+  `num_items_in_batch`/gradient-accumulation workaround in
+  `FixedMaskTrainer.training_step` so logged training loss and gradient
+  accumulation scale correctly.
+
+### Results
+
+- Baseline validation mean loss **5.321945**, mean perplexity **204.781895**.
+- Post-adaptation validation mean loss **4.496408**, mean perplexity
+  **89.694360**; delta loss **-0.825538** (**-15.512%**).
+- Improved on all three fixed-mask seeds:
+  - seed 42: `5.407022 → 4.558700` (perplexity `222.97 → 95.46`)
+  - seed 43: `5.200497 → 4.403842` (perplexity `181.36 → 81.76`)
+  - seed 44: `5.358317 → 4.526681` (perplexity `212.37 → 92.45`)
+- Validation eval history: baseline `5.321945`; step 257 `4.741997`;
+  step 514 `4.572184`; step 771 `4.496408`.
+- Best validation checkpoint at **step 771**; selected model saved at
+  `models/afriberta_mlm_adapted/` (local, gitignored; checkpoint files total
+  508,762,434 bytes; `model.safetensors` SHA-256
+  `91bb995f17b6ff79c35a883ce6ff8eba678b9445069185fc274b2127858ff771`;
+  report SHA-256
+  `710b1d00f2c234774c2ad5551b7ba1a12c7ce3b1e7b4c76a99280a7771a146df`).
+- Reload smoke test passed: finite logits shape `[3, 11, 70,298]`;
+  `max_abs_diff = 0.0`; no protected inputs changed.
+
+### Files created/modified
+
+- `configs/t011_mlm_adaptation.toml`
+- `scripts/t011_mlm_adapt.py`
+- `docs/research/10_mlm_adaptation.md`
+- `models/afriberta_mlm_adapted/` (local, gitignored)
+- `runs/t011_mlm/` (local, gitignored)
+- `requirements.txt`, `requirements.lock`, `.gitignore`
+- `TASK.md`, `README.md`, `PROGRESS.md`, `docs/final_report.md`
+
+### Validation and test results
+
+- `python3 -m py_compile scripts/t011_mlm_adapt.py` passed.
+- `.venv/bin/python scripts/t011_mlm_adapt.py validate --config configs/t011_mlm_adaptation.toml`
+  passed **81/81 checks** with no failures, including full-pool coverage checks.
+- Smoke test, TensorBoard event inspection, mask digest reuse, checkpoint file
+  hash checks, and protected-input unchanged checks passed.
+- Frozen test split was not used for training, validation, or selection.
+
+### Known limitations
+
+- Training is one full epoch over the 6,161-text pool (not multi-epoch or
+  hyperparameter tuning); the final optimizer step contains a partial batch.
+- Validation is limited to 463 Play reviews and three masking seeds.
+- External auxiliary text is social/benchmark data, not domain ABSA reviews;
+  domain mismatch is possible.
+- Validation loss improvement is MLM-only and does not establish ABSA
+  aspect/sentiment performance.
+- Sequences are truncated to 128 tokens (27 training and 4 validation texts).
+- Masked-token counts per batch are small, so step-level loss is noisy.
+- TASK 009 tokenizer transductive caveat remains.
+- No ABSA heads, test evaluation, confusion matrix, or Gradio work was done;
+  no commit has been created pending user review.
+
+### Next recommended task
+
+- **TASK 012 (proposed):** custom ABSA aspect and per-aspect sentiment heads on
+  top of the adapted checkpoint, trained on Play `train` and selected on Play
+  `validation`, with the frozen `test` split reserved for final evaluation and
+  native-speaker review of draft labels before evaluation.
 
 
 

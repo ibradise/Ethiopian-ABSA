@@ -4,109 +4,162 @@
 
 ---
 
-## TASK 010 — AfriBERTa Embedding Resize for the Extended Tokenizer (Step 6)
+## TASK 011 — Full-Pool One-Epoch AfriBERTa MLM Adaptation (Step 7)
 
-**Status:** Completed — committed
+**Status:** Completed — awaiting user review
 **Date:** 2026-12-22
-**Stage:** Phase 1 → model preparation (pipeline Step 6)
-**Depends on:** TASK 009 extended tokenizer (70,298 tokens); TASK 010A frozen split
+**Completed:** 2026-12-23
+**Stage:** Phase 1 / Stage 4 → model adaptation (pipeline Step 7)
+**Depends on:** TASK 010 resized checkpoint; TASK 010A frozen split (test reserved for final evaluation only)
 
 ### Objective
 
-Load the pinned AfriBERTa model, resize its token embeddings from **70,006** to
-**70,298** so they match the extended tokenizer, preserve every existing token
-row, initialize the 292 new rows deterministically, and save a reloadable
-checkpoint for the later MLM and ABSA tasks.
+Run a reproducible, CPU-runnable masked-language-modeling (MLM) adaptation
+experiment starting from the resized `XLMRobertaForMaskedLM` checkpoint, using
+all Play `train` text plus a deterministic auxiliary external Amharic/Oromo
+sample for one full epoch. Measure validation loss/perplexity before and after
+adaptation, save the best validation-selected checkpoint, and record training
+logs and a comparison report without touching the frozen test split.
 
-This task is **embedding resize and structural verification only**. It does not
-perform MLM adaptation, supervised ABSA training, evaluation, or deployment.
+This is an MLM adaptation experiment only. It does not train ABSA heads, run
+ABSA evaluation, touch the test split, or build the Gradio app.
 
 ### Scope
 
-- Install and pin the required model dependencies (`torch`, and any missing
-  `transformers`/model-loading packages) in the project environment. Use a
-  CPU-compatible installation; no GPU is required for this task.
-- Load:
-  - tokenizer: `tokenizer/afriberta_extended/` (length **70,298**);
-  - model: `castorini/afriberta_large` at revision
-    `231d92411ab8a99add67eda412ee948c74a4b179`.
-- Record the resolved model class, config, license, and dependency versions.
-- Resize the model embeddings to `len(tokenizer)`:
-  - input embedding shape: `70,006 × hidden_size` → `70,298 × hidden_size`;
-  - resize the output/LM-head embeddings as required by the model’s tying
-    configuration;
-  - keep old rows exactly aligned; no reordering or retraining.
-- Initialize the 292 new rows using a documented deterministic method
-  (mean of the existing embedding rows, unless the model API requires a
-  different documented approach). Record the method and resulting statistics.
-- Preserve and verify the base `<unk>` behavior: token IDs 3 and 4 both decode
-  as `<unk>`, and the model config remains valid.
-- Save a self-contained resized checkpoint under `models/` with model config,
-  weights, tokenizer files, and a machine-readable `resize_report.json`.
-- Add the local model directory to `.gitignore`; do **not** commit model weights.
-- Run a CPU smoke test on a small review batch and confirm finite logits with
-  vocabulary dimension **70,298**.
-- Reload the saved checkpoint and confirm the tokenizer length, embedding shape,
-  token IDs, and smoke-test outputs match the in-memory model within tolerance.
+- Load the **TASK 010 checkpoint** and its matching extended tokenizer from
+  `models/afriberta_extended_resized/` (limited to local files); verify vocab
+  size 70,298 before training.
+- Read data without modifying it:
+  - `data/splits/absa_splits.jsonl` — separate Play `train`, `validation`, and
+    frozen `test` review IDs.
+  - `data/annotation/annotation_pool.jsonl` — normalized review text for Play
+    rows.
+  - `data/processed/external/corpus.jsonl` — auxiliary `am`/`om` text only
+    (external labels are not used).
+- Build the MLM training pool:
+  - all **2,161 Play `train`** reviews;
+  - a deterministic external sample of **4,000 texts** (2,000 `am`, 2,000
+    `om`) using seed 42;
+  - record exact source counts, filtering, and sampled IDs/text hashes.
+- Build the MLM validation set from the **463 Play `validation`** reviews.
+  Never use the frozen **463 test** reviews for training, MLM validation,
+  checkpoint selection, or tuning.
+- Verify that train and validation review IDs are disjoint from test and from
+  each other, and that no test text is loaded into any MLM dataset.
+- Use the resized checkpoint as the starting model and unchanged tokenizer.
+  Tokenize with truncation and `max_length=128`.
+- Measure the **before-training validation baseline**:
+  - loss and perplexity on the fixed validation set;
+  - use fixed tokenization and deterministic masking seeds 42, 43, 44 so
+    baseline and post-adaptation evaluation use identical masks;
+  - save the baseline metrics before any optimizer step.
+- Configure a full-pool, one-epoch CPU training run using Hugging Face `Trainer`
+  and `DataCollatorForLanguageModeling` (`mlm=True`, `mlm_probability=0.15`):
+  - `max_steps=771` (`ceil(6,161 / 8)`), `per_device_train_batch_size=4`,
+    `gradient_accumulation_steps=2`, `max_length=128`, `learning_rate=5e-5`,
+    `warmup_ratio=0.1`, seed 42;
+  - expose all values in the TOML config; record actual values and runtime;
+  - perform periodic validation evaluation and save/select the checkpoint with
+    the best validation loss; do not select via test data.
+- Log training and validation loss curves with **TensorBoard** under
+  `runs/t011_mlm/` using Hugging Face `Trainer` (`report_to=["tensorboard"]`).
+  Install and pin `tensorboard` if missing; do not add W&B unless approved.
+- After adaptation, evaluate the selected checkpoint on the **same fixed
+  validation set and masking seeds** and compare baseline vs. adapted loss and
+  perplexity.
+- Save the selected adapted checkpoint locally at
+  `models/afriberta_mlm_adapted/` (gitignored) with the matching tokenizer and
+  a machine-readable `mlm_report.json`.
+- Save TensorBoard event files and run logs under `runs/t011_mlm/`
+  (gitignored).
+- Write a human-readable report at `docs/research/10_mlm_adaptation.md` with
+  data selection, config, versions, exact commands, baseline vs. post metrics,
+  curves summary, runtime, checkpoint/hash details, limitations, and whether
+  the adaptation improved validation loss.
+- Do not modify `data/raw/`, `data/processed/`, `data/annotation/`,
+  `data/splits/`, `tokenizer/`, or `models/afriberta_extended_resized/`.
 
 ### Planned Deliverables
 
-- `configs/t010_embedding_resize.toml` — pinned model revision, tokenizer path,
-  output path, initialization method, smoke-test settings, expected sizes.
-- `scripts/t010_resize_embeddings.py` — deterministic resize, save, reload, and
-  validation commands.
-- `models/afriberta_extended_resized/` — local checkpoint (gitignored):
-  model weights, config, tokenizer files, and `resize_report.json`.
-- `docs/research/09_embedding_resize.md` — method, checks, versions, hashes,
-  checkpoint size, limitations, and reproduction commands.
-- Updated `requirements.txt`, `requirements.lock`, `.gitignore`, `README.md`,
-  `PROGRESS.md`, and `TASK.md` when the task is implemented and reviewed.
+- `configs/t011_mlm_adaptation.toml` — model/tokenizer paths, data selection,
+  sampling seed and quotas, max length, masking seeds, training budget,
+  evaluation and logging settings.
+- `scripts/t011_mlm_adapt.py` — data loading, test-exclusion guards, baseline
+  evaluation, MLM training, TensorBoard logging, checkpoint selection,
+  post-evaluation, and report generation.
+- `docs/research/10_mlm_adaptation.md` — method, metrics, logs, limitations,
+  and reproduction commands.
+- `models/afriberta_mlm_adapted/` — selected local checkpoint (gitignored),
+  including `mlm_report.json`.
+- `runs/t011_mlm/` — TensorBoard events and local run artifacts (gitignored).
+- Updated `.gitignore` for `runs/`, pinned dependency files for TensorBoard,
+  and updated `README.md`, `PROGRESS.md`, `TASK.md`, and `docs/final_report.md`.
 
 ### Acceptance Criteria
 
-- [x] Extended tokenizer reloads with length exactly **70,298**; base length is
-      **70,006**; difference is exactly **292**.
-- [x] Model loads from the pinned revision and resolves to a documented
-      architecture/class.
-- [x] Embedding resize produces the expected input and output/LM-head shapes;
-      tied weights are handled correctly.
-- [x] All **70,006** old token rows are unchanged; old token IDs still map to the
-      same vectors.
-- [x] All **292** new rows are finite and initialized by the documented method;
-      no row is accidentally left uninitialized.
-- [x] Tokenizer IDs for the 150 selected lexemes resolve correctly, including
-      new IDs `70,006`–`70,297` and reused base IDs.
-- [x] CPU smoke test returns finite logits with vocabulary dimension **70,298**
-      for a small batch; no training is performed.
-- [x] Saved checkpoint reloads successfully and reproduces the in-memory smoke
-      outputs within tolerance.
-- [x] Checkpoint is self-contained and its tokenizer matches the extended
-      tokenizer.
-- [x] `<unk>` IDs 3/4 behavior and special-token IDs are documented and
-      unchanged.
-- [x] No files under `data/raw/`, `data/processed/`, `data/annotation/`,
-      `data/splits/`, or `tokenizer/` are modified.
-- [x] No MLM, supervised training, classification heads, model evaluation,
-      test-split access, or Gradio work is performed.
-- [x] No model quality metric is claimed; this task produces structural checks,
-      not ABSA accuracy/F1 results.
-- [x] Dependencies are pinned and the environment is reproducible; model weights
-      are not committed.
-- [x] `py_compile` passes; the resize/reload validation passes; the report
-      records exact commands, hashes, versions, and limitations.
-- [x] No commit until the user reviews the resize artifacts.
+- [x] The resized TASK 010 checkpoint and extended tokenizer load locally;
+      vocab size is exactly **70,298** and source tokenizer files are unchanged.
+- [x] Training uses all 2,161 Play `train` reviews plus a deterministic
+      4,000-text external sample (2,000 `am`, 2,000 `om`, seed 42); exact
+      counts and hashes are reported.
+- [x] The training run covers the full 6,161-text pool once (771 optimizer
+      steps, 1.0 epoch, 100% coverage).
+- [x] Validation uses exactly the 463 Play `validation` reviews; zero frozen
+      **test** rows are loaded for training or validation.
+- [x] Train/validation/test ID and text leakage checks pass and are recorded.
+- [x] Baseline validation loss and perplexity are saved **before** training.
+- [x] Baseline and post-adaptation evaluations use the same fixed validation
+      inputs and masking seeds; per-seed and mean values are reported.
+- [x] Training runs with the pinned resized checkpoint and
+      `DataCollatorForLanguageModeling`; actual steps, batch size, sequence
+      length, learning rate, runtime, and device are reported.
+- [x] TensorBoard event files exist under `runs/t011_mlm/` and contain
+      training/evaluation loss history.
+- [x] Checkpoint selection uses validation loss only; the selected checkpoint
+      is saved locally, reloads, and produces finite logits with vocab dimension
+      70,298 on a smoke batch.
+- [x] The report includes a clear baseline vs. adapted comparison and does not
+      claim improvement if validation loss is not lower.
+- [x] No ABSA heads, supervised ABSA training, test-set ABSA metrics,
+      confusion matrices, or Gradio work are performed.
+- [x] `py_compile` passes; validation/leakage checks and checkpoint smoke test
+      pass; no modifications occur in protected data/model/tokenizer inputs.
+- [x] No commit until the user reviews the MLM artifacts.
+
+### Completion Record (2026-12-23)
+
+- Validation mean loss: **5.321945 → 4.496408** (perplexity
+  **204.78 → 89.69**, **-15.512%**); all three seeds improved.
+- Full-pool one-epoch run: **771 steps**, **6,161 of 6,161 examples processed**
+  (100%, 1.0 epoch), CPU training runtime **2,978.18 s (49 min 38 s)**;
+  selected checkpoint at **step 771**.
+- Output checkpoint: `models/afriberta_mlm_adapted/` (local, gitignored);
+  `model.safetensors` SHA-256
+  `91bb995f17b6ff79c35a883ce6ff8eba678b9445069185fc274b2127858ff771`.
+- Run artifacts and TensorBoard events: `runs/t011_mlm/` (local, gitignored).
+- Report: `docs/research/10_mlm_adaptation.md`.
+- `validate`: **81/81 checks passed**; smoke logits finite with vocab dimension
+  70,298 and reload `max_abs_diff = 0.0`; frozen test split untouched.
+- The earlier 50-step/400-example development pilot is archived locally under
+  `models/afriberta_mlm_adapted_pilot50/` and `runs/t011_mlm_pilot50/`.
+- No commit has been created; awaiting user review.
 
 ### Known Risks and Decisions
 
-- Installing PyTorch is a large environment change; use a pinned CPU-compatible
-  wheel and record the exact version.
-- AfriBERTa may resolve to a specific XLM-R-style class; inspect the model config
-  rather than assuming the class.
-- Mean initialization is deterministic but may not be optimal for downstream
-  MLM; this is an explicit, documented choice that can be revisited later.
-- The tokenizer extension was selected before the split; this remains a mild
-  transductive caveat for later evaluation.
-- The base tokenizer’s duplicate `<unk>` IDs are preserved; do not “fix” them in
-  this task.
-- Model quality baselines and validation/test evaluation belong to the later
-  evaluation task. The frozen test split must not be used here.
+- CPU MLM training for this large model is slow; a 50-step pilot supported the
+  decision to run one full epoch (771 steps / 6,161 texts) rather than launch
+  an unbounded multi-epoch experiment. Actual runtime and coverage are recorded.
+- MLM adaptation may not improve validation loss on this small Play validation
+  set; report the result honestly and keep the baseline comparison.
+- External text is social-media/auxiliary domain data and is not ABSA-labeled;
+  its inclusion is for language/domain adaptation only and may introduce
+  domain mismatch.
+- Masking randomness can obscure small changes; fixed masking seeds and
+  identical validation inputs are required for fair comparison.
+- The TASK 009 tokenizer extension was selected before the TASK 010A split;
+  this mild transductive caveat remains documented for later evaluation.
+- Only train and validation data may influence optimization or checkpoint
+  selection. The frozen test split must remain untouched until final ABSA
+  evaluation in a later task.
+- Model checkpoints are large and remain local/gitignored; only configs,
+  scripts, reports, and pinned metadata are candidates for commit.
