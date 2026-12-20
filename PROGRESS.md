@@ -630,7 +630,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ## TASK 010A — ABSA Train/Validation/Test Split (2026-12-20)
 
-**Status:** Implemented — awaiting user review (not committed)
+**Status:** Completed — reviewed and committed
 
 ### What was done
 
@@ -703,6 +703,74 @@ resize, ABSA head training, or Gradio work was done in this task.
 - After user review/approval and commit of TASK 010A, proceed to **TASK 010**:
   resize AfriBERTa embeddings to 70,298 and run bounded MLM adaptation using
   train/validation (never test); install `torch` only with approval.
+
+---
+
+## TASK 010 — AfriBERTa Embedding Resize for Extended Tokenizer (2026-12-22)
+
+**Status:** Completed — committed
+
+### What was done
+
+- Installed CPU PyTorch and pinned `torch==2.16.0+cpu` in `requirements.txt` /
+  `requirements.lock`; `requirements.txt` uses the PyTorch CPU index.
+- Loaded `castorini/afriberta_large` at revision
+  `231d92411ab8a99add67eda412ee948c74a4b179` (MIT); resolved as
+  `XLMRobertaForMaskedLM` (`XLMRobertaConfig`, XLM-R, 10 layers, hidden size
+  768, `tie_word_embeddings=True`).
+- Loaded the TASK 009 extended tokenizer (70,298 tokens; 292 new IDs,
+  8 reused base IDs) and resized input/output embeddings from `70,006 × 768`
+  to `70,298 × 768`, plus LM-head bias to 70,298.
+- Preserved all old embedding rows and old output bias exactly; initialized the
+  292 new input rows with the mean of existing input rows and zeroed new
+  LM-head bias entries.
+- Verified `<unk>` IDs 3/4 behavior, all 300 added entry IDs, contiguous new
+  IDs, tie configuration, finite CPU smoke logits `[3, 11, 70,298]`, and
+  save/reload equivalence.
+- Saved local checkpoint at `models/afriberta_extended_resized/` (gitignored):
+  `config.json`, `model.safetensors`, tokenizer files, and
+  `resize_report.json`; total checkpoint files 508,762,398 bytes.
+- No raw, processed, annotation, split, or tokenizer files were modified.
+
+### Validation and test results
+
+- `py_compile` passed for `scripts/t010_resize_embeddings.py`.
+- `resize` passed all 22 required checks; `validate` passed all 17 checks.
+- Reload max absolute logit difference: **0.0**; weights matched exactly.
+- Embedding shape before/after: `[70006, 768]` → `[70298, 768]`.
+- New-row mean `-0.017119916`, std `0.014567678`, mean-row norm
+  `0.622957766`; all finite and identical to the mean vector.
+- Checkpoint `model.safetensors` SHA-256:
+  `b896f50143c746e2c6bab3e35f26989ec9a09c1a958f26ecddc1f5d877d011c1`.
+- Resize report SHA-256:
+  `50d941e811df0b631c0b43f2cad4028f7b8dbaf761c122d40eb8cc2bcfdc006f`.
+
+### Files created/modified
+
+- `configs/t010_embedding_resize.toml`
+- `scripts/t010_resize_embeddings.py`
+- `models/afriberta_extended_resized/` (local, gitignored checkpoint)
+- `docs/research/09_embedding_resize.md`
+- `requirements.txt`, `requirements.lock`, `.gitignore`
+- `README.md`, `PROGRESS.md`, `TASK.md`, `docs/final_report.md`
+
+### Known limitations
+
+- New embedding rows are deterministic mean-initialized values, not learned
+  representations; new output bias entries are zero.
+- No MLM adaptation, classification heads, evaluation, test-split access, or
+  Gradio application was implemented in this task.
+- The TASK 009 tokenizer extension was selected before the split; the mild
+  transductive caveat remains for later evaluation.
+- No GPU or visual rendering check was performed; validation used CPU smoke
+  tests and structural/file checks.
+
+### Next recommended task
+
+- **TASK 011 — Bounded MLM adaptation (optional)** using the saved resized
+  checkpoint, train + external text for training, validation for checkpoint
+  selection, and never the frozen test split; log losses for comparison. Or
+  proceed directly to ABSA head setup after review.
 
 
 

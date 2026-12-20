@@ -1,0 +1,30 @@
+[paths]
+tokenizer_dir = "tokenizer/afriberta_extended"
+tokenizer_metadata = "tokenizer/extension_metadata.json"
+output_dir = "models/afriberta_extended_resized"
+report = "models/afriberta_extended_resized/resize_report.json"
+
+[model]
+model_id = "castorini/afriberta_large"
+revision = "231d92411ab8a99add67eda412ee948c74a4b179"
+license = "MIT"
+
+[resize]
+method = "mean"
+new_bias_policy = "zero"
+expected_base_vocab = 70006
+expected_extended_vocab = 70298
+expected_new_rows = 292
+dtype = "float32"
+device = "cpu"
+seed = 42
+
+[smoke_test]
+max_length = 64
+atol = 0.00001
+rtol = 0.0001
+texts = [
+  "ቴሌብር አፑ ጥሩ ነው ግን ግብይት በጣም ይዘገያል",
+  "መተግበሪያው ፈጣን ነው።",
+  "telebirr baay'ee gaarii dha",
+]

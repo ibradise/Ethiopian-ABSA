@@ -17,10 +17,11 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
 ## Status
 
 Current repository scope: data collection, cleaning/language ID, external
-benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, and a
-deterministic frozen ABSA train/validation/test split manifest.
-Pretrained-model adaptation, classification heads, evaluation, and deployment
-are **planned but not yet implemented**.
+benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, a
+deterministic frozen ABSA train/validation/test split manifest, and an
+embedding-resized AfriBERTa checkpoint for the extended tokenizer. MLM
+adaptation, classification heads, evaluation, and deployment are **planned but
+not yet implemented**.
 
 | Task | Description | Status |
 |---|---|---|
@@ -33,8 +34,9 @@ are **planned but not yet implemented**.
 | TASK 007 | Naming/order cleanup (scripts, configs, outputs, docs) | Completed |
 | TASK 008 | ABSA draft annotation of 3,087 in-target Play reviews | Completed — approved |
 | TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
-| TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Implemented — awaiting review |
-| Next stages | AfriBERTa resize/MLM, custom heads, evaluation, Gradio | Planned — not implemented |
+| TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Completed — committed |
+| TASK 010 | AfriBERTa embedding resize to 70,298 tokens (Step 6) | Completed — committed |
+| Next stages | MLM adaptation, custom heads, evaluation, Gradio | Planned — not implemented |
 
 ## Project Structure
 
@@ -50,6 +52,7 @@ are **planned but not yet implemented**.
 │   ├── t004_cleaning.toml # Stage 2 parameters, markers, seed
 │   ├── t005_external.toml # pinned external datasets, revisions, filters
 │   ├── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
+│   ├── t010_embedding_resize.toml # Resize model/tokenizer/output contract
 │   └── t010a_split.toml   # ABSA split ratios/seed/version and checks
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
@@ -64,10 +67,11 @@ are **planned but not yet implemented**.
 │   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…08_)
+│   ├── research/          # reports numbered in task order (01_…09_)
 │   └── annotation/        # guidelines + annotation report
+├── models/                # resized model checkpoint (local, gitignored)
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t010a_)
+└── scripts/               # scripts numbered in task order (t002_…t010)
 ```
 
 ## Setup
@@ -184,5 +188,21 @@ Play-domain Amharic/Oromo/code-switched lexemes. The saved extended tokenizer is
 IDs, 8 reused base IDs). Validation passed with no content-decode regression
 versus baseline; overall token reduction is 0.23%, Play target reduction 5.14%.
 Details, limitations, and exact numbers: `docs/research/07_tokenizer.md` and
-`tokenizer/extension_metadata.json`. Model resizing/MLM is TASK 010 (not done
-here).
+`tokenizer/extension_metadata.json`.
+
+### Step 6 — AfriBERTa embedding resize (writes `models/afriberta_extended_resized/`)
+
+```bash
+.venv/bin/python scripts/t010_resize_embeddings.py resize
+.venv/bin/python scripts/t010_resize_embeddings.py validate
+```
+
+Loads `castorini/afriberta_large` (pinned revision) as
+`XLMRobertaForMaskedLM`, resizes input/output embeddings from `70,006 × 768`
+to `70,298 × 768`, preserves old token rows, initializes the 292 new rows with
+the mean of existing rows, and saves a reloadable safetensors checkpoint.
+Validation passed with finite CPU logits of shape `[3, 11, 70,298]` and
+`0.0` reload max-abs difference. The checkpoint is local/gitignored (~485 MiB);
+MLM adaptation and heads are not included. Details:
+`docs/research/09_embedding_resize.md` and
+`models/afriberta_extended_resized/resize_report.json`.

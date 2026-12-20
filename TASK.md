@@ -4,93 +4,109 @@
 
 ---
 
-## TASK 010A — ABSA Train/Validation/Test Split (Prerequisite for TASK 010)
+## TASK 010 — AfriBERTa Embedding Resize for the Extended Tokenizer (Step 6)
 
-**Status:** Implemented — awaiting user review (not committed)
-**Date:** 2026-12-20
-**Stage:** Phase 1 → pre-modeling data governance
-**Depends on:** TASK 008 draft annotations; TASK 009 tokenizer extension (kept as-is)
+**Status:** Completed — committed
+**Date:** 2026-12-22
+**Stage:** Phase 1 → model preparation (pipeline Step 6)
+**Depends on:** TASK 009 extended tokenizer (70,298 tokens); TASK 010A frozen split
 
 ### Objective
 
-Create a deterministic, leakage-safe train/validation/test split manifest for the
-**3,087 annotated Play Store reviews** so that model adaptation, classification,
-and evaluation use a frozen held-out test set.
+Load the pinned AfriBERTa model, resize its token embeddings from **70,006** to
+**70,298** so they match the extended tokenizer, preserve every existing token
+row, initialize the 292 new rows deterministically, and save a reloadable
+checkpoint for the later MLM and ABSA tasks.
 
-This task creates the **split only**. It does not train or resize a model, rerun
-tokenization, change annotations, or build the Gradio app.
+This task is **embedding resize and structural verification only**. It does not
+perform MLM adaptation, supervised ABSA training, evaluation, or deployment.
 
 ### Scope
 
-- Read (never modify) the completed draft annotations:
-  - `data/annotation/absa_annotations.jsonl`
-  - `data/annotation/annotation_pool.jsonl`
-- One unit = one `review_id`; keep all aspects of a review in the same split.
-- Split the 3,087 reviews into **70% train / 15% validation / 15% test**:
-  - target sizes: **2,161 / 463 / 463**
-  - fixed random seed: **42**
-- Stratify using:
-  - language (`am`, `om`, `mixed`);
-  - whether the review has at least one aspect;
-  - multi-label aspect and aspect-sentiment coverage (greedy/iterative
-    deterministic assignment so aspect/sentiment proportions stay close to the
-    full pool);
-  - report rare-class support per split.
-- Leakage guards:
-  - no `review_id` may appear in more than one split;
-  - if exact duplicate normalized text exists, keep all copies in the same
-    split (group by normalized text);
-  - do not use the test split for tokenizer/vocabulary choices, MLM adaptation,
-    hyperparameter tuning, or model selection in later tasks.
-- Do not modify `data/raw/`, `data/processed/`, or `data/annotation/` files.
-- Keep the existing extended tokenizer from TASK 009 unchanged. Document the
-  known caveat that its 150-lexeme extension was selected before this split.
-- Add no new dependencies; implement deterministic splitting with the Python
-  standard library (or existing installed packages). No torch/transformers
-  model work in this task.
-- Create no model artifacts, no embedding resize, and no training scripts.
+- Install and pin the required model dependencies (`torch`, and any missing
+  `transformers`/model-loading packages) in the project environment. Use a
+  CPU-compatible installation; no GPU is required for this task.
+- Load:
+  - tokenizer: `tokenizer/afriberta_extended/` (length **70,298**);
+  - model: `castorini/afriberta_large` at revision
+    `231d92411ab8a99add67eda412ee948c74a4b179`.
+- Record the resolved model class, config, license, and dependency versions.
+- Resize the model embeddings to `len(tokenizer)`:
+  - input embedding shape: `70,006 × hidden_size` → `70,298 × hidden_size`;
+  - resize the output/LM-head embeddings as required by the model’s tying
+    configuration;
+  - keep old rows exactly aligned; no reordering or retraining.
+- Initialize the 292 new rows using a documented deterministic method
+  (mean of the existing embedding rows, unless the model API requires a
+  different documented approach). Record the method and resulting statistics.
+- Preserve and verify the base `<unk>` behavior: token IDs 3 and 4 both decode
+  as `<unk>`, and the model config remains valid.
+- Save a self-contained resized checkpoint under `models/` with model config,
+  weights, tokenizer files, and a machine-readable `resize_report.json`.
+- Add the local model directory to `.gitignore`; do **not** commit model weights.
+- Run a CPU smoke test on a small review batch and confirm finite logits with
+  vocabulary dimension **70,298**.
+- Reload the saved checkpoint and confirm the tokenizer length, embedding shape,
+  token IDs, and smoke-test outputs match the in-memory model within tolerance.
 
-### Planned deliverables
+### Planned Deliverables
 
-- `configs/t010a_split.toml` — inputs, ratios, seed, output paths, version.
-- `scripts/t010a_make_split.py` — deterministic split creation and validation.
-- `data/splits/absa_splits.jsonl` — manifest: at minimum `review_id`, `split`,
-  `language`, `application`, `has_aspect`.
-- `data/splits/split_stats.json` — counts by split, language, aspect presence,
-  aspect class, sentiment, confidence, application; checks and seed/version.
-- `docs/research/08_split.md` — method, rationale, split tables, rare-class
-  support, leakage checks, limitations, and reproduction command.
-- Updated `README.md`, `PROGRESS.md`, `TASK.md`, and `docs/final_report.md`
-  where they describe the split as pending.
+- `configs/t010_embedding_resize.toml` — pinned model revision, tokenizer path,
+  output path, initialization method, smoke-test settings, expected sizes.
+- `scripts/t010_resize_embeddings.py` — deterministic resize, save, reload, and
+  validation commands.
+- `models/afriberta_extended_resized/` — local checkpoint (gitignored):
+  model weights, config, tokenizer files, and `resize_report.json`.
+- `docs/research/09_embedding_resize.md` — method, checks, versions, hashes,
+  checkpoint size, limitations, and reproduction commands.
+- Updated `requirements.txt`, `requirements.lock`, `.gitignore`, `README.md`,
+  `PROGRESS.md`, and `TASK.md` when the task is implemented and reviewed.
 
-### Acceptance criteria
+### Acceptance Criteria
 
-- [x] Manifest contains exactly **3,087 rows** and every annotated `review_id`
-      appears exactly once.
-- [x] Overall split counts are exactly **2,161 train / 463 validation /
-      463 test**.
-- [x] No `review_id` or exact normalized text appears in more than one split.
-- [x] Language (`am`/`om`/`mixed`), has-aspect, aspect, and sentiment coverage
-      are reported per split; any small/zero rare-class support is explicitly
-      documented rather than hidden.
-- [x] Split is deterministic: re-running with seed 42 on unchanged inputs
-      produces byte-identical manifest and stats.
-- [x] Validation script/checks pass; `py_compile` passes; raw and annotation
-      files remain unchanged.
-- [x] Test split is marked frozen for future final evaluation; later MLM/training
-      will use only train/validation as appropriate.
-- [x] TASK 009 caveat and data limitations are documented; no tokenizer redo,
-      embedding resize, MLM, training, evaluation, or Gradio work performed.
-- [x] No commit until user reviews the split artifacts.
+- [x] Extended tokenizer reloads with length exactly **70,298**; base length is
+      **70,006**; difference is exactly **292**.
+- [x] Model loads from the pinned revision and resolves to a documented
+      architecture/class.
+- [x] Embedding resize produces the expected input and output/LM-head shapes;
+      tied weights are handled correctly.
+- [x] All **70,006** old token rows are unchanged; old token IDs still map to the
+      same vectors.
+- [x] All **292** new rows are finite and initialized by the documented method;
+      no row is accidentally left uninitialized.
+- [x] Tokenizer IDs for the 150 selected lexemes resolve correctly, including
+      new IDs `70,006`–`70,297` and reused base IDs.
+- [x] CPU smoke test returns finite logits with vocabulary dimension **70,298**
+      for a small batch; no training is performed.
+- [x] Saved checkpoint reloads successfully and reproduces the in-memory smoke
+      outputs within tolerance.
+- [x] Checkpoint is self-contained and its tokenizer matches the extended
+      tokenizer.
+- [x] `<unk>` IDs 3/4 behavior and special-token IDs are documented and
+      unchanged.
+- [x] No files under `data/raw/`, `data/processed/`, `data/annotation/`,
+      `data/splits/`, or `tokenizer/` are modified.
+- [x] No MLM, supervised training, classification heads, model evaluation,
+      test-split access, or Gradio work is performed.
+- [x] No model quality metric is claimed; this task produces structural checks,
+      not ABSA accuracy/F1 results.
+- [x] Dependencies are pinned and the environment is reproducible; model weights
+      are not committed.
+- [x] `py_compile` passes; the resize/reload validation passes; the report
+      records exact commands, hashes, versions, and limitations.
+- [x] No commit until the user reviews the resize artifacts.
 
-### Known risks
+### Known Risks and Decisions
 
-- Rare aspects may have very small or zero test support:
-  `product_quality` 8 rows, `delivery_experience` 18 rows; report exact counts.
-- Oromo and mixed reviews are smaller strata; preserve their representation and
-  report per-language split sizes.
-- Exact 70/15/15 counts and multi-label stratification are discrete; document
-  any rounding or unavoidable imbalance.
-- Existing TASK 009 tokenizer extension was selected from all 3,087 Play target
-  rows before the split; keep it but record the mild transductive limitation.
-- Do not let future MLM adaptation touch the held-out test reviews.
+- Installing PyTorch is a large environment change; use a pinned CPU-compatible
+  wheel and record the exact version.
+- AfriBERTa may resolve to a specific XLM-R-style class; inspect the model config
+  rather than assuming the class.
+- Mean initialization is deterministic but may not be optimal for downstream
+  MLM; this is an explicit, documented choice that can be revisited later.
+- The tokenizer extension was selected before the split; this remains a mild
+  transductive caveat for later evaluation.
+- The base tokenizer’s duplicate `<unk>` IDs are preserved; do not “fix” them in
+  this task.
+- Model quality baselines and validation/test evaluation belong to the later
+  evaluation task. The frozen test split must not be used here.

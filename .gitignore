@@ -9,3 +9,6 @@ __pycache__/
 # External benchmark data: raw payloads and derived corpus are not redistributed.
 data/external/raw/
 data/processed/external/
+
+# Local model checkpoints are large and are not committed.
+models/

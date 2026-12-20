@@ -3,14 +3,14 @@
 **Project documentation and implementation report**
 
 **Author:** Ibrahim Muhaba<br>
-**Date:** 2026-12-20
+**Date:** 2026-12-22
 
 ## Status of This Submission
 
 This repository currently contains the completed **data collection, cleaning,
-draft annotation, tokenizer-extension, and deterministic split-manifest**
-work. The pretrained-model adaptation, ABSA classification heads, evaluation,
-and deployed demo are **planned but not yet implemented**.
+draft annotation, tokenizer-extension, deterministic split-manifest, and
+AfriBERTa embedding-resize** work. MLM adaptation, ABSA classification heads,
+evaluation, and deployed demo are **planned but not yet implemented**.
 
 This distinction is important: this report describes the engineering that was
 actually executed, and clearly labels later stages as planned work. No model
@@ -24,12 +24,13 @@ is claimed for stages that have not been run.
 | ABSA draft annotation | Implemented as draft | 3,087 annotated reviews; 1,723 aspect rows with polarity and evidence |
 | Stage 3 — Tokenization | Implemented | Official AfriBERTa tokenizer audited and extended: 70,006 → 70,298 tokens |
 | Pre-modeling — ABSA split | Implemented | Deterministic 70/15/15 manifest (2,161 / 463 / 463), seed 42, test frozen |
-| Stage 4 — Adaptation / MLM | Not implemented | Planned: embedding resize and AfriBERTa MLM adaptation |
+| Stage 4 — Embedding resize | Implemented | AfriBERTa embeddings resized 70,006×768 → 70,298×768; 292 new rows mean-initialized; reload verified |
+| Stage 4 — MLM adaptation | Not implemented | Planned: bounded AfriBERTa MLM adaptation on train + external text, validation-tracked |
 | Stage 5 — Evaluation | Not implemented | Planned: F1/precision/recall, confusion matrices, error analysis |
 | Stage 6 — Deployment | Not implemented | Planned: Gradio interface; optional FastAPI |
 
 Detailed stage reports are in `docs/research/01_data_sources.md` through
-`docs/research/08_split.md`, and annotation documentation is in
+`docs/research/09_embedding_resize.md`, and annotation documentation is in
 `docs/annotation/`.
 
 ---
@@ -83,7 +84,7 @@ deployment tools. The project maps to those requirements as follows:
 | Data collection | Play Store Scraper, BeautifulSoup, Scrapy, Telethon, EthioNLP, Hugging Face | Play Store via `google-play-scraper`; external corpora from pinned Hugging Face/GitHub releases including EthioNLP datasets; Telethon evaluated but rejected due to platform ToS. BeautifulSoup/Scrapy were not required for the Play API-based collection. |
 | Normalization | Amharic Fidel normalization, Qubee normalization, noise removal, code-switching handling | Deterministic rules in `scripts/textnorm.py` and `scripts/t004_build_processed.py`; code-switched text preserved |
 | Tokenization | Custom BPE/WordPiece or vocabulary extension using Hugging Face Tokenizers | Official AfriBERTa tokenizer extended with 150 domain lexemes using Hugging Face `transformers`/`tokenizers`; no from-scratch tokenizer |
-| Fine-tuning/adaptation | AfriBERTa, XLM-RoBERTa, MLM adaptation/PEFT, Hugging Face Trainer, PyTorch | AfriBERTa tokenizer already used; embedding resize + MLM adaptation/PEFT planned, not yet implemented; PyTorch not yet installed |
+| Fine-tuning/adaptation | AfriBERTa, XLM-RoBERTa, MLM adaptation/PEFT, Hugging Face Trainer, PyTorch | AfriBERTa tokenizer used; embedding resize implemented with PyTorch 2.16.0+cpu (`XLMRobertaForMaskedLM`); MLM adaptation/PEFT and Trainer planned, not yet implemented |
 | Evaluation | F1, precision, recall, confusion matrix, qualitative analysis | Planned, not yet implemented |
 | Deployment | Gradio/Streamlit, optionally FastAPI | Gradio planned, not yet implemented |
 
@@ -521,7 +522,7 @@ vocabulary.
   regression from baseline (445/500 content-ok for both). The baseline itself
   is not lossless for all Unicode/OOV cases.
 - 8 of the 300 requested entries reused existing base vocabulary IDs; only the
-  292 new IDs need fully new embedding rows in the planned model-resize step.
+  292 new IDs needed new embedding rows, which TASK 010 added.
 - 72,776 fragmented word types remain in the audit output; 150 lexemes cannot
   cover all Amharic/Oromo morphology.
 - The 150 extension lexemes were selected from all 3,087 Play target rows
@@ -530,6 +531,30 @@ vocabulary.
   transductivity.
 - External political/social vocabulary remains outside the extension's domain
   scope by design.
+
+### 4.6 Embedding resize results (TASK 010, Step 6)
+
+AfriBERTa was loaded as `XLMRobertaForMaskedLM` (XLM-R architecture, 10 layers,
+hidden size 768, tied word embeddings) at pinned revision
+`231d92411ab8a99add67eda412ee948c74a4b179`.
+
+- Input and output embeddings resized from **70,006 × 768** to
+  **70,298 × 768**; output LM-head bias resized from 70,006 to **70,298**.
+- All old embedding rows and bias entries preserved exactly.
+- The 292 new embedding rows were initialized with the **mean of the old input
+  rows** (deterministic); the new LM-head bias entries were set to zero.
+- `<unk>` IDs 3/4 behavior from TASK 009 preserved; 300 added entries resolved;
+  new IDs `70,006`–`70,297` contiguous.
+- CPU smoke test: logits shape **`[3, 11, 70,298]`**, finite; after saving and
+  reloading, max absolute logit difference was **0.0**.
+- Checkpoint saved at `models/afriberta_extended_resized/` (local, gitignored,
+  **508,762,398 bytes**); all 22 resize checks and 17 reload/validate checks
+  passed.
+- Full details: `docs/research/09_embedding_resize.md` and
+  `models/afriberta_extended_resized/resize_report.json`.
+
+This step adds a usable resized checkpoint but does **not** adapt or train the
+new rows.
 
 ---
 
@@ -544,13 +569,15 @@ vocabulary.
 | ABSA draft labels | Created by this project, model-assisted | Structured LLM-assisted drafting under guidelines; requires native-speaker verification |
 | AfriBERTa backbone | **Pretrained** | `castorini/afriberta_large`; not trained from scratch |
 | Tokenizer | **Pretrained tokenizer, extended** | Base AfriBERTa tokenizer; 292 new IDs added; no from-scratch BPE/WordPiece training |
-| Embedding resize / MLM adaptation | Planned, not implemented | Will start from pretrained AfriBERTa and adapt it; not yet run |
+| Embedding resize | **Pretrained model, resized** | AfriBERTa embeddings resized to 70,298 tokens; old rows preserved, 292 new rows mean-initialized |
+| MLM adaptation | Planned, not implemented | Will further adapt the resized pretrained AfriBERTa; not yet run |
 | Aspect and sentiment heads | Planned, not implemented | Custom heads on top of AfriBERTa planned for Stage 4/5; no head training yet |
 
 In short: the **data pipeline and tokenizer extension are our implementation**;
 the **language backbone is pretrained AfriBERTa**; the tokenizer is an
 extension of the pretrained tokenizer rather than a new tokenizer from scratch;
-and the model adapters/classification heads are future work.
+the saved resized checkpoint is structurally prepared but untrained; and the
+MLM adaptation/classification heads are future work.
 
 ---
 
@@ -566,26 +593,28 @@ and the model adapters/classification heads are future work.
 | Annotation | Guideline-based multi-aspect labeling with evidence/confidence | Python validation tools + LLM-assisted batch drafting | Create draft ABSA labels for all target Play rows | Scales annotation while keeping auditable fields; native review still required | Implemented as `assistant_draft`; not human gold |
 | Pre-modeling split | Seeded multi-label greedy stratification; normalized-text grouping; exact capacity targets | Python stdlib only (`random.Random(42)`, largest remainder) | Create leakage-safe frozen 70/15/15 train/validation/test manifest | Transparent, deterministic, no extra dependencies; test reserved for final evaluation | Implemented; 10 validation checks pass |
 | 3. Tokenization | Official tokenizer audit; frequency × split scoring; vocabulary insertion | Hugging Face `transformers` 5.27.1, `tokenizers` 0.23.3, `sentencepiece` 0.2.3 | Reduce fragmentation on Amharic/Oromo/domain terms | Preserves pretrained tokenizer behavior and old IDs; small, auditable extension | Implemented; validation passed |
-| 4. Adaptation | Embedding resize to 70,298; initialize new rows; bounded MLM adaptation | Planned: PyTorch + Hugging Face Transformers/Trainer; PEFT if needed | Adapt pretrained AfriBERTa to domain/languages | Use pretrained representation rather than training from scratch; resource-conscious adaptation | **Not implemented** |
+| 4a. Embedding resize | `resize_token_embeddings` to 70,298; mean-init 292 new rows; old rows preserved; save/reload smoke test | PyTorch 2.16.0+cpu, Transformers 5.27.1, Safetensors 0.8.0 | Make pretrained AfriBERTa compatible with extended tokenizer | Deterministic, auditable initialization; structural validation before any training | Implemented; 22 resize + 17 validate checks pass |
+| 4b. MLM adaptation | Bounded masked-language-modeling adaptation on train + external text | Planned: Hugging Face Transformers/Trainer; PEFT if needed | Adapt pretrained AfriBERTa to domain/languages | Use pretrained representation rather than training from scratch; resource-conscious adaptation | **Not implemented** |
 | 5. Modeling | Shared AfriBERTa encoder + custom aspect and per-aspect sentiment heads | Planned: PyTorch custom modules | Predict aspects and polarity per aspect | Directly satisfies ABSA objective and custom-head requirement | **Not implemented** |
 | 5. Evaluation | Precision/recall/F1, confusion matrices, per-language and qualitative error analysis | Planned: scikit-learn/metrics, reports/plots | Measure aspect and sentiment performance honestly | Matches instructor requirements and exposes language/bias gaps | **Not implemented** |
 | 6. Deployment | Interactive review input → normalization/tokenization → aspects + sentiment | Planned: Gradio (Streamlit alternative), optional FastAPI | Demonstrate the pipeline live | Installer-friendly interactive demo expected by instructor | **Not implemented** |
 | Experiment tracking | Loss curves and run logs | Planned: TensorBoard or W&B | Demonstrate training behavior | Required live artifact for training evidence | **Not implemented** |
 
-### 6.1 Planned model adaptation and classification design
+### 6.1 Model adaptation and classification design
 
-These are proposed next steps, subject to task approval; they are not results.
+The embedding resize is implemented; the remaining steps are proposed and
+subject to task approval.
 
-1. **Embedding resize (TASK 010):** load the extended tokenizer and AfriBERTa
-   model, resize embeddings to `len(tokenizer) = 70,298`, keep old row
-   alignment, and initialize the 292 new rows with a sensible documented
-   initialization (for example mean/statistics-based initialization).
+1. **Embedding resize (TASK 010 — implemented):** load the extended tokenizer
+   and AfriBERTa model, resize embeddings to `len(tokenizer) = 70,298`, keep
+   old row alignment, initialize the 292 new rows with the mean of existing
+   input rows, save a reloadable checkpoint, and verify it with a CPU smoke
+   test. Old rows and output bias preserved; new output bias set to zero.
 2. **MLM adaptation:** run a bounded masked-language-modeling adaptation on
    normalized Play text from the `train` split plus external text; use
    `validation` for model/checkpoint choices and never use the frozen `test`
-   split for MLM adaptation or tuning. Log loss curves. The environment does
-   not currently include PyTorch; installation is an approval-gated dependency
-   change.
+   split for MLM adaptation or tuning. Log loss curves. PyTorch 2.16.0+cpu is
+   now installed and pinned; adaptation has not yet been run.
 3. **Custom heads:** use the AfriBERTa encoder as the shared backbone and add
    custom classification heads for aspect identification and per-aspect
    sentiment (`positive`/`negative`/`neutral`). The exact multi-label vs.
@@ -637,10 +666,24 @@ These are proposed next steps, subject to task approval; they are not results.
 - The `test` split is frozen for final evaluation only. Tokenizer caveat: TASK
   009 lexeme selection used all Play target rows before the split.
 
+### Embedding resize results
+
+- Resolved model: `XLMRobertaForMaskedLM` (`XLMRobertaConfig`, 10 layers,
+  hidden size 768, tied embeddings), revision
+  `231d92411ab8a99add67eda412ee948c74a4b179` (MIT).
+- Tokenizer: 70,006 → **70,298**; 292 new IDs, 8 reused; old IDs unchanged.
+- Embeddings: `70006×768 → 70298×768`; output LM-head bias **70,298**;
+  old rows/bias preserved exactly; new rows mean-initialized; new bias zeros.
+- Smoke test: finite CPU logits **`[3, 11, 70,298]`**; reload max-abs diff
+  **0.0**.
+- All 22 resize checks and 17 reload/validate checks passed.
+- Checkpoint: `models/afriberta_extended_resized/` (local, gitignored,
+  **508,762,398 bytes**).
+
 ### What is not yet available
 
-- No resized AfriBERTa weights are saved.
-- No MLM training loss curves or adaptation metrics exist yet.
+- No MLM adaptation has been run; no MLM loss curves or adaptation metrics
+  exist yet.
 - No aspect or sentiment classification head has been trained.
 - No test F1, precision, recall, or confusion matrix exists yet.
 - No Gradio/Streamlit/FastAPI application exists yet.
@@ -676,12 +719,17 @@ These are proposed next steps, subject to task approval; they are not results.
    rare aspect–sentiment cells (for example `product_quality × negative`,
    `customer_service × neutral`) have zero support in one or more splits, and
    exact-text deduplication does not detect paraphrased near-duplicates.
-8. **Compliance:** no Telegram scraping was performed because of platform
+8. **Embedding initialization is untrained:** the 292 new embedding rows use
+   the mean of existing rows and the new LM-head bias entries are zero. These
+   values are deterministic placeholders for later adaptation, not learned
+   representations.
+9. **Compliance:** no Telegram scraping was performed because of platform
    terms; no Google Maps scraping; external raw text is not redistributed in
    the repository.
-9. **Current submission scope:** model adaptation, evaluation, and deployment
-   have not been executed. Any future report must add actual metrics and
-   results rather than treating this planned pipeline as completed work.
+10. **Current submission scope:** MLM adaptation, classification heads,
+    evaluation, and deployment have not been executed. Any future report must
+    add actual metrics and results rather than treating this planned pipeline
+    as completed work.
 
 ---
 
@@ -694,9 +742,10 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-`requirements.lock` records the full pinned environment. The tokenizer work
-uses `transformers`, `tokenizers`, `sentencepiece`, and `protobuf`; Play
-collection uses `google-play-scraper`; data utilities use `pandas`.
+`requirements.lock` records the full pinned environment. The tokenizer and
+embedding-resize work uses `torch==2.16.0+cpu` (CPU wheel index),
+`transformers`, `tokenizers`, `safetensors`, `sentencepiece`, and `protobuf`;
+Play collection uses `google-play-scraper`; data utilities use `pandas`.
 
 ### Key commands
 
@@ -726,6 +775,10 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 .venv/bin/python scripts/t009_extend_tokenizer.py select
 .venv/bin/python scripts/t009_extend_tokenizer.py extend
 .venv/bin/python scripts/t009_extend_tokenizer.py validate
+
+# Step 6 — resize AfriBERTa embeddings for the extended tokenizer
+.venv/bin/python scripts/t010_resize_embeddings.py resize
+.venv/bin/python scripts/t010_resize_embeddings.py validate
 ```
 
 ### Repository layout
@@ -733,10 +786,10 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 ```
 .
 ├── AGENTS.md                 project context and working rules
-├── TASK.md                   current task (TASK 010A implemented, awaiting review)
+├── TASK.md                   current task (TASK 010 completed, committed)
 ├── PROGRESS.md               completed-task log, decisions, and limitations
 ├── README.md                 project front page and quick start
-├── configs/                  tracked TOML configuration for Stages 2, external, split, tokenizer
+├── configs/                  tracked TOML configuration for Stages 2, external, split, tokenizer, resize
 ├── data/
 │   ├── raw/                  immutable Play/probe raw data and checksums
 │   ├── external/             pinned external manifests/checksums
@@ -745,10 +798,11 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 │   └── splits/               frozen split manifest and validation statistics
 ├── docs/
 │   ├── final_report.md       this end-to-end documentation
-│   ├── research/             stage research reports 01–08
+│   ├── research/             stage research reports 01–09
 │   └── annotation/           annotation guidelines and audit report
+├── models/                   local gitignored resized checkpoint
 ├── tokenizer/                tokenizer audit, candidates, extension metadata/artifacts
-└── scripts/                  collection, cleaning, annotation, split, and tokenizer scripts
+└── scripts/                  collection, cleaning, annotation, split, tokenizer, resize scripts
 ```
 
 ### Supporting reports
@@ -761,6 +815,7 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 - `docs/research/06_play_expansion.md` — expansion from 5 to 41 apps
 - `docs/research/07_tokenizer.md` — tokenizer audit, extension, and limitations
 - `docs/research/08_split.md` — deterministic ABSA split, checks, and caveats
+- `docs/research/09_embedding_resize.md` — AfriBERTa embedding resize, checks, and checkpoint
 - `docs/annotation/guidelines.md` — ABSA label definitions and rules
 - `docs/annotation/annotation_report.md` — draft label statistics and QA audit
 
@@ -772,11 +827,14 @@ collection uses `google-play-scraper`; data utilities use `pandas`.
 - **EthioEmo:** MIT; cite Belay et al. (2025).
 - **EthioSenti / EthioHate:** MIT (EthioNLP).
 - **AfriBERTa tokenizer/model:** `castorini/afriberta_large`, MIT, revision
-  pinned in `configs/t009_tokenizer.toml`.
+  pinned in `configs/t009_tokenizer.toml` and
+  `configs/t010_embedding_resize.toml`.
 
 Raw external payloads and the derived external corpus are gitignored and can
-be regenerated with the pinned fetch script. Play raw data remains in the
-repository as immutable source-of-truth evidence, with checksums.
+be regenerated with the pinned fetch script. The resized model checkpoint is
+also gitignored because it is large; it is regenerated with the pinned resize
+script. Play raw data remains in the repository as immutable source-of-truth
+evidence, with checksums.
 
 ---
 
@@ -792,11 +850,13 @@ Amharic/Afaan Oromoo ABSA:
 - a deterministic, leakage-checked **2,161 / 463 / 463** split manifest
   (`split_v1`, seed 42) with the test split frozen for final evaluation;
 - an audited and validated **AfriBERTa tokenizer extension** (70,006 → 70,298)
-  with a **5.14%** Play-domain token reduction.
+  with a **5.14%** Play-domain token reduction;
+- a validated **resized AfriBERTa checkpoint** (70,298 × 768 embeddings,
+  22 resize checks + 17 reload/validate checks, finite `[3, 11, 70,298]` CPU
+  smoke logits).
 
-The next approved stages must install and run the pretrained-model pipeline:
-resize AfriBERTa embeddings, perform bounded MLM adaptation using train and
-validation only (never the frozen test split), train custom aspect/sentiment
-heads, report quantitative and qualitative evaluation, validate draft labels
-with native speakers where possible, and provide an interactive Gradio
-demonstration.
+The next approved stages must use the saved resized checkpoint to perform
+bounded MLM adaptation using train and validation only (never the frozen test
+split), train custom aspect/sentiment heads, report quantitative and
+qualitative evaluation, validate draft labels with native speakers where
+possible, and provide an interactive Gradio demonstration.

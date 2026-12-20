@@ -1,5 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 google-play-scraper==1.2.7
 pandas==3.1.1
+torch==2.16.0+cpu
 transformers==5.27.1
 tokenizers==0.23.3
 sentencepiece==0.2.3
