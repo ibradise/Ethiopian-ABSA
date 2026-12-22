@@ -1,0 +1,112 @@
+[paths]
+model_dir = "models/afriberta_mlm_adapted"
+output_dir = "models/t012_absa_heads"
+runs_dir = "runs/t012_absa"
+tensorboard_dir = "runs/t012_absa/tensorboard"
+splits = "data/splits/absa_splits.jsonl"
+annotation_pool = "data/annotation/annotation_pool.jsonl"
+annotations = "data/annotation/absa_annotations.jsonl"
+
+[model]
+model_id = "castorini/afriberta_large"
+source_task = "TASK 011"
+expected_vocab_size = 70298
+expected_model_sha256 = "91bb995f17b6ff79c35a883ce6ff8eba678b9445069185fc274b2127858ff771"
+expected_tokenizer_json_sha256 = "d6e52d176e1ad679f8b4f8190371e51140ec2b308d46ed29f7345b3f33c2db1f"
+expected_model_report_sha256 = "710b1d00f2c234774c2ad5551b7ba1a12c7ce3b1e7b4c76a99280a7771a146df"
+dtype = "float32"
+device = "cpu"
+pooling = "attention_mask_mean"
+dropout = 0.1
+hidden_size = 768
+training_mode = "full_finetune"
+
+[labels]
+aspects = [
+  "ui",
+  "transaction_speed",
+  "reliability",
+  "customer_service",
+  "security",
+  "payment_experience",
+  "app_performance",
+  "delivery_experience",
+  "product_quality",
+  "other",
+]
+sentiments = ["positive", "negative", "neutral"]
+
+[runtime]
+num_threads = 6
+
+[data]
+split_version = "split_v1"
+train_split = "train"
+validation_split = "validation"
+test_split = "test"
+expected_total = 3087
+text_field = "normalized_text"
+allowed_languages = ["am", "om", "mixed"]
+expected_annotator = "assistant_draft"
+expected_annotation_version = "absa_v1"
+expected_review_status = "pending_review"
+
+[data.expected]
+split_counts = { train = 2161, validation = 463, test = 463 }
+aspect_rows = { train = 1202, validation = 260 }
+with_aspect = { train = 990, validation = 213 }
+
+[data.expected.languages.train]
+am = 1542
+om = 364
+mixed = 255
+
+[data.expected.languages.validation]
+am = 330
+om = 78
+mixed = 55
+
+[tokenization]
+max_length = 128
+truncation = true
+padding = false
+add_special_tokens = true
+
+[training]
+max_epochs = 5
+per_device_train_batch_size = 4
+gradient_accumulation_steps = 2
+encoder_learning_rate = 0.00002
+head_learning_rate = 0.001
+weight_decay = 0.01
+warmup_ratio = 0.1
+lr_scheduler_type = "linear"
+max_grad_norm = 1.0
+seed = 42
+dataloader_num_workers = 0
+log_every_steps = 10
+early_stopping_patience = 2
+early_stopping_min_delta = 0.0001
+aspect_pos_weight_cap = 20.0
+sentiment_class_weight_cap = 3.0
+aspect_loss_weight = 1.0
+sentiment_loss_weight = 1.0
+selection_threshold = 0.5
+gradient_checkpointing = false
+
+[evaluation]
+eval_batch_size = 16
+default_threshold = 0.5
+threshold_grid_min = 0.05
+threshold_grid_max = 0.95
+threshold_grid_step = 0.05
+selection_metric = "mean(aspect_macro_f1, gold_conditioned_sentiment_macro_f1)"
+max_examples_per_error_category = 8
+
+[smoke_test]
+max_length = 64
+texts = [
+  "ቴሌብር አፑ ጥሩ ነው ግን ግብይት በጣም ይዘገያል",
+  "መተግበሪያው ፈጣን ነው።",
+  "telebirr baay'ee gaarii dha",
+]

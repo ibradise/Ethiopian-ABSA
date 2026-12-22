@@ -876,6 +876,117 @@ resize, ABSA head training, or Gradio work was done in this task.
   `validation`, with the frozen `test` split reserved for final evaluation and
   native-speaker review of draft labels before evaluation.
 
+---
+
+## TASK 012 — Custom ABSA Aspect and Per-Aspect Sentiment Heads (Step 8)
+
+**Status:** Completed — awaiting user review
+**Date:** 2026-12-25
+**Stage:** Phase 1 → Stage 4–5 (custom ABSA modeling and validation evaluation)
+**Depends on:** TASK 011 adapted checkpoint; TASK 010A frozen split; TASK 008 draft labels
+
+### What was done
+
+- Created `configs/t012_absa_heads.toml` and
+  `scripts/t012_absa_heads.py` (`run`/`validate`) with deterministic seeding,
+  data/leakage guards, and custom `AbsaModel`:
+  - local TASK 011 `XLMRobertaModel` encoder (vocab **70,298**, hidden 768,
+    10 layers);
+  - attention-mask mean pooling + dropout 0.1;
+  - custom aspect head `Linear(768 → 10)` sigmoid with train-only capped
+    `pos_weight` (cap 20);
+  - custom sentiment head `Linear(768 → 30)` reshaped `[10, 3]` with cross-entropy
+    masked to gold-present aspects and train-only capped class weights (cap 3);
+  - total parameters **125,295,400** (encoder 125,264,640 + heads 30,760).
+- Used only the Play `train` split (2,161 reviews; 1,202 aspect rows) for
+  training and Play `validation` (463 reviews; 260 aspect rows) for selection,
+  threshold tuning, and reporting. Frozen `test` rows loaded/used = **0**;
+  train/validation ID and exact-text overlaps = 0.
+- Full fine-tuned on CPU for a bounded run: max 5 epochs, batch 4, grad
+  accumulation 2, max length 128, eval batch 16, encoder LR `2e-5`, head LR
+  `1e-3`, weight decay 0.01, warmup 0.1, seed 42, early-stopping patience 2.
+  Selected by validation mean(aspect macro F1, gold-conditioned sentiment macro
+  F1) at threshold 0.5.
+- Saved the selected local checkpoint, label map, thresholds, tokenizer, and
+  machine-readable report; added smoke/reload checks and TensorBoard logging.
+- Did not modify protected data/model/tokenizer inputs and added no new
+  dependencies.
+
+### Results
+
+- Actual run: **4 epochs** completed, early stopped after patience 2; best
+  **epoch 2 / global step 542**; training **2,462.38 s (41 min 2 s)** / total
+  **2,494.86 s (41 min 35 s)**.
+- Epoch validation trajectory (aspect macro F1 / gold-sentiment macro F1 /
+  selection): epoch 1 `0.2029 / 0.6448 / 0.4238`; epoch 2
+  `0.3331 / 0.7395 / 0.5363` (selected); epoch 3
+  `0.3112 / 0.7453 / 0.5283`; epoch 4 `0.3307 / 0.7400 / 0.5353`.
+- Best-epoch validation metrics (**draft labels only**):
+  - Default threshold 0.5: aspect micro P/R/F1 `0.3085 / 0.6846 / 0.4253`,
+    macro F1 `0.3331`; gold-aspect-conditioned sentiment accuracy/micro F1
+    `0.8346`, macro F1 `0.7395`; end-to-end pair micro F1 `0.3680`, macro F1
+    `0.2020`; exact pair-set match `0.4924`.
+  - Tuned thresholds (optimistic; tuned on the same validation set): aspect
+    micro F1 `0.4812`, macro F1 `0.4014`; end-to-end pair micro F1 `0.4266`,
+    macro F1 `0.2292`; exact pair-set match `0.5875`.
+- Gold-aspect sentiment confusion matrix (rows gold, columns predicted;
+  positive/negative/neutral): `[[84, 13, 1], [9, 123, 7], [2, 11, 10]]`.
+  Per-class F1: positive 0.8705, negative 0.8601, neutral 0.4878.
+- Baselines: all-no-aspect F1 = 0; majority sentiment (negative, oracle gold
+  aspects) pair micro F1 0.5346 / macro F1 0.2275. Aspect detection is the main
+  end-to-end bottleneck despite stronger gold-conditioned sentiment.
+- Per-language validation (default threshold): `am` aspect macro F1 0.3447 /
+  gold-sentiment macro 0.7610 / end-to-end macro 0.2265; `mixed` 0.4505 /
+  0.6797 / 0.2462; `om` 0.3537 / 0.5648 / 0.2850. Oromo/mixed support is small
+  (30 and 49 aspect rows).
+- Chosen checkpoint: `models/t012_absa_heads/`:
+  `model.safetensors` SHA-256
+  `a3448dcd60700a47a76cb7808b521a02fa7603f003e08edef06ee2cc49ee058e`;
+  `absa_report.json` SHA-256
+  `702288398db3c0a2bd1bff0559e06f8cd42025e1ecabf6662a6dcdedff6fbc56`.
+
+### Files created/modified
+
+- `configs/t012_absa_heads.toml`
+- `scripts/t012_absa_heads.py`
+- `models/t012_absa_heads/` (local, gitignored checkpoint/artifacts)
+- `runs/t012_absa/` (local, gitignored logs/TensorBoard/predictions/errors)
+- `docs/research/11_absa_heads.md`
+- `TASK.md`, `PROGRESS.md`, `README.md`, `docs/final_report.md`
+
+### Validation and test results
+
+- `py_compile` passed for `scripts/t012_absa_heads.py`.
+- `validate --config configs/t012_absa_heads.toml` passed **174/174 checks**
+  (exit 0), including data/leakage guards, metrics/confusion consistency,
+  thresholds, TensorBoard tags, artifact hashes, smoke/reload checks, and
+  unchanged protected inputs.
+- Smoke/reload: finite aspect `[3, 10]` and sentiment `[3, 10, 3]` outputs,
+  `max_abs_diff = 0.0`.
+- Frozen test split untouched; no test rows loaded/used.
+- No commit created yet; awaiting user review.
+
+### Known limitations
+
+- All labels are draft (`assistant_draft` / `pending_review`), not
+  native-speaker gold; validation-only single split/seed.
+- Tuned thresholds are optimistic because they used the same validation set.
+- Sparse/zero-support cells: validation `product_quality` has 1 row,
+  `delivery_experience` 3 rows; several aspect–sentiment cells have zero
+  support; neutral F1 is weak (0.4878).
+- Aspect head default threshold has low precision; tuning trades recall for
+  precision and lowers end-to-end recall.
+- Full fine-tuning only (no frozen-encoder baseline); 12 train and 4 validation
+  reviews truncated at 128 tokens; CPU-only runtime.
+- Final test evaluation, native-speaker label review, and Gradio/Streamlit
+  deployment remain outside TASK 012.
+
+### Next recommended task
+
+- After user review and approval: native-speaker review/cleanup of draft labels
+  and a separate frozen-test evaluation task, then the interactive Gradio demo.
+  Do not start these without approval.
+
 
 
 

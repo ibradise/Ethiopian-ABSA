@@ -4,162 +4,178 @@
 
 ---
 
-## TASK 011 — Full-Pool One-Epoch AfriBERTa MLM Adaptation (Step 7)
+## TASK 012 — Custom ABSA Aspect and Per-Aspect Sentiment Heads (Step 8)
 
 **Status:** Completed — awaiting user review
-**Date:** 2026-12-22
-**Completed:** 2026-12-23
-**Stage:** Phase 1 / Stage 4 → model adaptation (pipeline Step 7)
-**Depends on:** TASK 010 resized checkpoint; TASK 010A frozen split (test reserved for final evaluation only)
+**Date:** 2026-12-23
+**Completed:** 2026-12-25
+**Stage:** Phase 1 / Stage 4–5 → custom ABSA modeling and validation evaluation
+**Depends on:** TASK 011 MLM-adapted checkpoint; TASK 010A frozen split; TASK 008 draft ABSA labels
 
 ### Objective
 
-Run a reproducible, CPU-runnable masked-language-modeling (MLM) adaptation
-experiment starting from the resized `XLMRobertaForMaskedLM` checkpoint, using
-all Play `train` text plus a deterministic auxiliary external Amharic/Oromo
-sample for one full epoch. Measure validation loss/perplexity before and after
-adaptation, save the best validation-selected checkpoint, and record training
-logs and a comparison report without touching the frozen test split.
+Implement and train custom ABSA classification heads on top of the saved
+MLM-adapted AfriBERTa checkpoint (`models/afriberta_mlm_adapted/`), using the
+Play `train` split for training and the Play `validation` split for selection
+and reporting. The model must predict:
 
-This is an MLM adaptation experiment only. It does not train ABSA heads, run
-ABSA evaluation, touch the test split, or build the Gradio app.
+1. which aspects are present in a review (multi-label, 10 aspects); and
+2. for each present aspect, its sentiment (`positive`, `negative`, `neutral`).
 
-### Scope
+This task produces a validation-evaluated draft-label prototype. It does **not**
+evaluate the frozen `test` split, claim final ABSA accuracy, or build the
+Gradio/Streamlit application.
 
-- Load the **TASK 010 checkpoint** and its matching extended tokenizer from
-  `models/afriberta_extended_resized/` (limited to local files); verify vocab
-  size 70,298 before training.
-- Read data without modifying it:
-  - `data/splits/absa_splits.jsonl` — separate Play `train`, `validation`, and
-    frozen `test` review IDs.
-  - `data/annotation/annotation_pool.jsonl` — normalized review text for Play
-    rows.
-  - `data/processed/external/corpus.jsonl` — auxiliary `am`/`om` text only
-    (external labels are not used).
-- Build the MLM training pool:
-  - all **2,161 Play `train`** reviews;
-  - a deterministic external sample of **4,000 texts** (2,000 `am`, 2,000
-    `om`) using seed 42;
-  - record exact source counts, filtering, and sampled IDs/text hashes.
-- Build the MLM validation set from the **463 Play `validation`** reviews.
-  Never use the frozen **463 test** reviews for training, MLM validation,
-  checkpoint selection, or tuning.
-- Verify that train and validation review IDs are disjoint from test and from
-  each other, and that no test text is loaded into any MLM dataset.
-- Use the resized checkpoint as the starting model and unchanged tokenizer.
-  Tokenize with truncation and `max_length=128`.
-- Measure the **before-training validation baseline**:
-  - loss and perplexity on the fixed validation set;
-  - use fixed tokenization and deterministic masking seeds 42, 43, 44 so
-    baseline and post-adaptation evaluation use identical masks;
-  - save the baseline metrics before any optimizer step.
-- Configure a full-pool, one-epoch CPU training run using Hugging Face `Trainer`
-  and `DataCollatorForLanguageModeling` (`mlm=True`, `mlm_probability=0.15`):
-  - `max_steps=771` (`ceil(6,161 / 8)`), `per_device_train_batch_size=4`,
-    `gradient_accumulation_steps=2`, `max_length=128`, `learning_rate=5e-5`,
-    `warmup_ratio=0.1`, seed 42;
-  - expose all values in the TOML config; record actual values and runtime;
-  - perform periodic validation evaluation and save/select the checkpoint with
-    the best validation loss; do not select via test data.
-- Log training and validation loss curves with **TensorBoard** under
-  `runs/t011_mlm/` using Hugging Face `Trainer` (`report_to=["tensorboard"]`).
-  Install and pin `tensorboard` if missing; do not add W&B unless approved.
-- After adaptation, evaluate the selected checkpoint on the **same fixed
-  validation set and masking seeds** and compare baseline vs. adapted loss and
-  perplexity.
-- Save the selected adapted checkpoint locally at
-  `models/afriberta_mlm_adapted/` (gitignored) with the matching tokenizer and
-  a machine-readable `mlm_report.json`.
-- Save TensorBoard event files and run logs under `runs/t011_mlm/`
-  (gitignored).
-- Write a human-readable report at `docs/research/10_mlm_adaptation.md` with
-  data selection, config, versions, exact commands, baseline vs. post metrics,
-  curves summary, runtime, checkpoint/hash details, limitations, and whether
-  the adaptation improved validation loss.
-- Do not modify `data/raw/`, `data/processed/`, `data/annotation/`,
-  `data/splits/`, `tokenizer/`, or `models/afriberta_extended_resized/`.
+### Data and Label Contract
+
+- Input text: normalized Play review text joined by `review_id` from
+  `data/annotation/annotation_pool.jsonl`.
+- Labels: `data/annotation/absa_annotations.jsonl` (all 3,087 rows;
+  `assistant_draft`, `pending_review`; do not modify these files).
+- Split manifest: `data/splits/absa_splits.jsonl` (`split_v1`).
+  - `train`: 2,161 reviews (990 with aspects, 1,171 without; 1,202 aspect rows)
+  - `validation`: 463 reviews (213 with aspects, 250 without; 260 aspect rows)
+  - `test`: 463 reviews — **do not load test labels/text for training,
+    threshold tuning, checkpoint selection, or evaluation in this task**
+- Fixed aspect list (10): `ui`, `transaction_speed`, `reliability`,
+  `customer_service`, `security`, `payment_experience`, `app_performance`,
+  `delivery_experience`, `product_quality`, `other`.
+- Fixed sentiment list (3): `positive`, `negative`, `neutral`.
+- Aspect target: 10-element binary multi-label vector; a review with
+  `aspects: []` has an all-zero target.
+- Sentiment target: one label for each present aspect; absent aspects are
+  masked out of the sentiment loss/readout. Aspect rows are unique per review.
+- Validate every annotation row joins to a split and text row, and that the
+  train/validation counts and label vocabularies match exactly.
+- Preserve language metadata (`am`, `om`, `mixed`) for per-language reporting.
+- Known sparse/zero-support draft-label cells to report honestly, not silently
+  drop: `product_quality` (5 train / 1 validation aspect rows);
+  `delivery_experience` (12 train / 3 validation); `customer_service:neutral`
+  and `delivery_experience:neutral` absent in train; zero-support cells also
+  occur in validation. Use train-only class weighting and report support.
+
+### Model Design
+
+- Load the TASK 011 adapted encoder from
+  `models/afriberta_mlm_adapted/` strictly with local files; verify vocab size
+  **70,298** and record checkpoint hashes.
+- Build a custom PyTorch ABSA module (not a stock sequence-classification
+  wrapper):
+  - shared AfriBERTa encoder initialized from the adapted checkpoint;
+  - attention-mask mean pooling over non-padding token states with dropout;
+  - custom **aspect head**: 10 independent sigmoid outputs trained with
+    `BCEWithLogitsLoss` (train-only `pos_weight`, configurable/capped);
+  - custom **sentiment head**: 10 × 3 outputs trained with cross-entropy
+    masked to aspects present in the gold review.
+- Start with a CPU-friendly configuration and record actual runtime. Proposed
+  initial values (expose all in TOML; adjust only with recorded rationale):
+  `max_length=128`, batch size 8, AdamW, head LR `1e-3`, encoder LR `2e-5`,
+  weight decay `0.01`, warmup 10%, seed 42, up to 5 epochs with validation
+  selection/early stopping. Compare a frozen-encoder baseline with an
+  unfrozen/top-layer-finetuned run if feasible; select only by validation.
+- Store aspect/sentiment label orders, threshold choices, and model config in
+  the saved checkpoint/report; verify finite logits and reload consistency.
+
+### Evaluation and Reporting (Validation Only)
+
+- Compute validation metrics on the 463 validation reviews only; tune aspect
+  probability thresholds on validation and report both default `0.5` and tuned
+  validation behavior, clearly noting any optimism from tuning.
+- Required metrics:
+  - Aspect presence: micro and macro precision/recall/F1, per-aspect support
+    and per-aspect scores; fraction of no-aspect reviews.
+  - Sentiment: gold-aspect-conditioned and end-to-end (predicted aspect)
+    micro/macro F1; per-aspect sentiment scores; 3-class confusion matrix for
+    sentiment (and aspect confusion/support summary).
+  - Per-language (`am`, `om`, `mixed`) breakdown on validation.
+  - Simple baselines for context: all-no-aspect and majority-sentiment.
+  - Qualitative error analysis: representative false-positive/negative aspects,
+    polarity errors, and Amharic/Oromo/mixed failure cases.
+- Clearly label all results as **draft-label validation results**, not native
+  speaker-verified gold ABSA performance.
+- Do not evaluate or select on the frozen `test` split. Final test evaluation
+  requires a later approved task after label review.
 
 ### Planned Deliverables
 
-- `configs/t011_mlm_adaptation.toml` — model/tokenizer paths, data selection,
-  sampling seed and quotas, max length, masking seeds, training budget,
-  evaluation and logging settings.
-- `scripts/t011_mlm_adapt.py` — data loading, test-exclusion guards, baseline
-  evaluation, MLM training, TensorBoard logging, checkpoint selection,
-  post-evaluation, and report generation.
-- `docs/research/10_mlm_adaptation.md` — method, metrics, logs, limitations,
-  and reproduction commands.
-- `models/afriberta_mlm_adapted/` — selected local checkpoint (gitignored),
-  including `mlm_report.json`.
-- `runs/t011_mlm/` — TensorBoard events and local run artifacts (gitignored).
-- Updated `.gitignore` for `runs/`, pinned dependency files for TensorBoard,
-  and updated `README.md`, `PROGRESS.md`, `TASK.md`, and `docs/final_report.md`.
+- `configs/t012_absa_heads.toml` — model/tokenizer paths, label mappings, data
+  contract, training hyperparameters, thresholds, and output paths.
+- `scripts/t012_absa_heads.py` — data/leakage checks, custom heads, training,
+  validation selection, metrics/confusion matrices, qualitative examples,
+  checkpoint save/reload smoke test, and report generation (`run` and
+  `validate` commands).
+- `models/t012_absa_heads/` — selected local checkpoint/head state, tokenizer,
+  label mapping, thresholds, and `absa_report.json` (local, gitignored).
+- `runs/t012_absa/` — logs, TensorBoard events, validation predictions, and
+  selection details (local, gitignored).
+- `docs/research/11_absa_heads.md` — design, actual config, validation metrics,
+  confusion matrices, language breakdown, error analysis, and limitations.
+- Updated `README.md`, `PROGRESS.md`, `TASK.md`, and `docs/final_report.md`
+  after implementation/review. Pin any new dependencies only if necessary.
 
 ### Acceptance Criteria
 
-- [x] The resized TASK 010 checkpoint and extended tokenizer load locally;
-      vocab size is exactly **70,298** and source tokenizer files are unchanged.
-- [x] Training uses all 2,161 Play `train` reviews plus a deterministic
-      4,000-text external sample (2,000 `am`, 2,000 `om`, seed 42); exact
-      counts and hashes are reported.
-- [x] The training run covers the full 6,161-text pool once (771 optimizer
-      steps, 1.0 epoch, 100% coverage).
-- [x] Validation uses exactly the 463 Play `validation` reviews; zero frozen
-      **test** rows are loaded for training or validation.
-- [x] Train/validation/test ID and text leakage checks pass and are recorded.
-- [x] Baseline validation loss and perplexity are saved **before** training.
-- [x] Baseline and post-adaptation evaluations use the same fixed validation
-      inputs and masking seeds; per-seed and mean values are reported.
-- [x] Training runs with the pinned resized checkpoint and
-      `DataCollatorForLanguageModeling`; actual steps, batch size, sequence
-      length, learning rate, runtime, and device are reported.
-- [x] TensorBoard event files exist under `runs/t011_mlm/` and contain
-      training/evaluation loss history.
-- [x] Checkpoint selection uses validation loss only; the selected checkpoint
-      is saved locally, reloads, and produces finite logits with vocab dimension
-      70,298 on a smoke batch.
-- [x] The report includes a clear baseline vs. adapted comparison and does not
-      claim improvement if validation loss is not lower.
-- [x] No ABSA heads, supervised ABSA training, test-set ABSA metrics,
-      confusion matrices, or Gradio work are performed.
-- [x] `py_compile` passes; validation/leakage checks and checkpoint smoke test
-      pass; no modifications occur in protected data/model/tokenizer inputs.
-- [x] No commit until the user reviews the MLM artifacts.
+- [x] Train/validation/test split usage is verified: only 2,161 train and 463
+      validation reviews are loaded for modeling; zero test rows are used.
+- [x] Annotation joins, label vocabularies, aspect targets, sentiment masks,
+      and deterministic seed/data checks pass and are recorded.
+- [x] Custom aspect and per-aspect sentiment heads are implemented in PyTorch
+      on top of the local TASK 011 adapted checkpoint; no stock classification
+      wrapper replaces the required custom heads.
+- [x] Training uses only Play `train`; checkpoint/threshold selection uses only
+      Play `validation`; TensorBoard/log history is saved.
+- [x] Validation report includes aspect precision/recall/F1, sentiment
+      micro/macro F1, support, confusion matrices, per-language breakdown,
+      baselines, and qualitative error examples.
+- [x] Rare/zero-support draft-label cells and draft-label status are explicitly
+      documented; no results are presented as native-speaker gold.
+- [x] Selected checkpoint reloads locally and produces finite outputs with the
+      expected aspect/sentiment shapes; `validate` checks pass.
+- [x] Frozen test split is untouched; no final test evaluation or deployment
+      work is included.
+- [x] `py_compile`, new validation checks, and report/documentation updates
+      complete; ask for user review before committing.
 
-### Completion Record (2026-12-23)
+### Completion Record (2026-12-25)
 
-- Validation mean loss: **5.321945 → 4.496408** (perplexity
-  **204.78 → 89.69**, **-15.512%**); all three seeds improved.
-- Full-pool one-epoch run: **771 steps**, **6,161 of 6,161 examples processed**
-  (100%, 1.0 epoch), CPU training runtime **2,978.18 s (49 min 38 s)**;
-  selected checkpoint at **step 771**.
-- Output checkpoint: `models/afriberta_mlm_adapted/` (local, gitignored);
-  `model.safetensors` SHA-256
-  `91bb995f17b6ff79c35a883ce6ff8eba678b9445069185fc274b2127858ff771`.
-- Run artifacts and TensorBoard events: `runs/t011_mlm/` (local, gitignored).
-- Report: `docs/research/10_mlm_adaptation.md`.
-- `validate`: **81/81 checks passed**; smoke logits finite with vocab dimension
-  70,298 and reload `max_abs_diff = 0.0`; frozen test split untouched.
-- The earlier 50-step/400-example development pilot is archived locally under
-  `models/afriberta_mlm_adapted_pilot50/` and `runs/t011_mlm_pilot50/`.
+- Implemented `configs/t012_absa_heads.toml` and
+  `scripts/t012_absa_heads.py` (`run` and `validate`), with custom PyTorch
+  `AbsaModel` heads on the local TASK 011 adapted encoder (vocab 70,298).
+- Training: full fine-tune, 4 epochs completed (early stopping patience 2),
+  best epoch **2** at step **542**, **2,462.38 s** training / **2,494.86 s**
+  total. Validation-only selection used
+  mean(aspect macro F1, gold-conditioned sentiment macro F1).
+- Best-epoch validation metrics (draft labels only; default threshold 0.5):
+  aspect macro F1 **0.3331**, micro F1 **0.4253**; gold-aspect-conditioned
+  sentiment macro F1 **0.7395**, accuracy/micro F1 **0.8346**; end-to-end pair
+  macro F1 **0.2020**, micro F1 **0.3680**.
+- Tuned-on-validation thresholds: aspect macro F1 **0.4014**, micro F1
+  **0.4812**; end-to-end pair macro F1 **0.2292**, micro F1 **0.4266**
+  (optimistic; same validation set used for tuning).
+- Saved checkpoint: `models/t012_absa_heads/` (`model.safetensors` SHA-256
+  `a3448dcd60700a47a76cb7808b521a02fa7603f003e08edef06ee2cc49ee058e`);
+  report `absa_report.json` SHA-256
+  `702288398db3c0a2bd1bff0559e06f8cd42025e1ecabf6662a6dcdedff6fbc56`.
+- Run artifacts and TensorBoard: `runs/t012_absa/` (local, gitignored).
+- Report: `docs/research/11_absa_heads.md`.
+- `py_compile` passed; `validate` passed **174/174 checks**; smoke/reload
+  produced finite aspect `[3, 10]` and sentiment `[3, 10, 3]` logits with
+  `max_abs_diff = 0.0`; zero frozen test rows used; protected inputs unchanged.
 - No commit has been created; awaiting user review.
 
 ### Known Risks and Decisions
 
-- CPU MLM training for this large model is slow; a 50-step pilot supported the
-  decision to run one full epoch (771 steps / 6,161 texts) rather than launch
-  an unbounded multi-epoch experiment. Actual runtime and coverage are recorded.
-- MLM adaptation may not improve validation loss on this small Play validation
-  set; report the result honestly and keep the baseline comparison.
-- External text is social-media/auxiliary domain data and is not ABSA-labeled;
-  its inclusion is for language/domain adaptation only and may introduce
-  domain mismatch.
-- Masking randomness can obscure small changes; fixed masking seeds and
-  identical validation inputs are required for fair comparison.
-- The TASK 009 tokenizer extension was selected before the TASK 010A split;
-  this mild transductive caveat remains documented for later evaluation.
-- Only train and validation data may influence optimization or checkpoint
-  selection. The frozen test split must remain untouched until final ABSA
-  evaluation in a later task.
-- Model checkpoints are large and remain local/gitignored; only configs,
-  scripts, reports, and pinned metadata are candidates for commit.
+- All labels are `assistant_draft`/`pending_review`; native-speaker review is
+  still required before claiming final ABSA quality.
+- Severe class imbalance and rare/zero-support aspect-sentiment pairs mean
+  macro metrics on validation may be unstable; report support and caveats.
+- Play language distribution is imbalanced (train: 1,542 `am`, 364 `om`,
+  255 `mixed`; validation: 330 `am`, 78 `om`, 55 `mixed`); Oromo/mixed results
+  need separate reporting.
+- CPU fine-tuning of a 125M-parameter model is nontrivial; use a bounded,
+  reproducible configuration and record actual runtime; do not run unbounded
+  hyperparameter searches.
+- Freezing/unfreezing strategies must be compared on validation only; the
+  frozen test split remains reserved for final approved evaluation.
+- Large checkpoints and run artifacts remain local/gitignored; do not commit
+  them or modify protected data/model/tokenizer inputs.

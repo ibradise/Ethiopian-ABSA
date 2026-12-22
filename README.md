@@ -19,9 +19,10 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
 Current repository scope: data collection, cleaning/language ID, external
 benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, a
 deterministic frozen ABSA train/validation/test split manifest, an
-embedding-resized AfriBERTa checkpoint, and a full-pool one-epoch MLM-adapted
-checkpoint. Custom ABSA classification heads, evaluation, and deployment are
-**planned but not yet implemented**.
+embedding-resized AfriBERTa checkpoint, a full-pool one-epoch MLM-adapted
+checkpoint, and custom ABSA aspect/sentiment heads evaluated on draft labels
+using the validation split. Frozen-test evaluation, native-speaker label
+review, and deployment remain **planned but not yet implemented**.
 
 | Task | Description | Status |
 |---|---|---|
@@ -37,7 +38,8 @@ checkpoint. Custom ABSA classification heads, evaluation, and deployment are
 | TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Completed — committed |
 | TASK 010 | AfriBERTa embedding resize to 70,298 tokens (Step 6) | Completed — committed |
 | TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — awaiting review |
-| Next stages | Custom ABSA heads, evaluation, Gradio | Planned — not implemented |
+| TASK 012 | Custom ABSA aspect/per-aspect sentiment heads (Step 8) | Completed — awaiting review |
+| Next stages | Frozen-test evaluation, native-speaker review, Gradio | Planned — not implemented |
 
 ## Project Structure
 
@@ -55,7 +57,8 @@ checkpoint. Custom ABSA classification heads, evaluation, and deployment are
 │   ├── t009_tokenizer.toml # AfriBERTa tokenizer audit/extension settings
 │   ├── t010_embedding_resize.toml # Resize model/tokenizer/output contract
 │   ├── t010a_split.toml   # ABSA split ratios/seed/version and checks
-│   └── t011_mlm_adaptation.toml # MLM data selection, masks, training budget
+│   ├── t011_mlm_adaptation.toml # MLM data selection, masks, training budget
+│   └── t012_absa_heads.toml # ABSA custom heads, data contract, training/reporting
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -69,12 +72,12 @@ checkpoint. Custom ABSA classification heads, evaluation, and deployment are
 │   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…10_)
+│   ├── research/          # reports numbered in task order (01_…11_)
 │   └── annotation/        # guidelines + annotation report
-├── models/                # local gitignored resized and MLM-adapted checkpoints
+├── models/                # local gitignored checkpoints (resized, MLM, ABSA heads)
 ├── runs/                  # local gitignored TensorBoard events and run artifacts
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t011)
+└── scripts/               # scripts numbered in task order (t002_…t012)
 ```
 
 ## Setup
@@ -231,5 +234,29 @@ improved from `5.321945` (perplexity `204.78`) to `4.496408` (perplexity
 local/gitignored; the earlier 50-step pilot is archived locally. TensorBoard
 events and run artifacts are under `runs/t011_mlm/` (local/gitignored).
 Details: `docs/research/10_mlm_adaptation.md` and
-`models/afriberta_mlm_adapted/mlm_report.json`. Custom ABSA heads and
-evaluation remain planned.
+`models/afriberta_mlm_adapted/mlm_report.json`.
+
+### Step 8 — custom ABSA aspect/sentiment heads (writes `models/t012_absa_heads/`)
+
+```bash
+.venv/bin/python scripts/t012_absa_heads.py run \
+  --config configs/t012_absa_heads.toml
+.venv/bin/python scripts/t012_absa_heads.py validate \
+  --config configs/t012_absa_heads.toml
+.venv/bin/tensorboard --logdir runs/t012_absa/tensorboard
+```
+
+Trains custom PyTorch attention-mask-mean-pooled aspect (10 sigmoid) and
+per-aspect sentiment (`10 × 3`) heads on the TASK 011 adapted checkpoint,
+using only the 2,161 Play `train` reviews for training and the 463 Play
+`validation` reviews for selection/reporting; the frozen test split is never
+loaded. Full fine-tuning ran 4 epochs before early stopping (best epoch 2,
+2,462.38 s training; 2,494.86 s total). Best validation results with draft
+labels at default threshold 0.5: aspect macro F1 `0.3331` / micro F1 `0.4253`;
+gold-aspect-conditioned sentiment macro F1 `0.7395` / accuracy `0.8346`;
+end-to-end pair macro F1 `0.2020`. Tuned thresholds raise aspect macro F1 to
+`0.4014` and pair macro F1 to `0.2292`, but are optimistic because they were
+tuned on the same validation split. `validate` passed all 174 checks; checkpoint
+and TensorBoard artifacts are local/gitignored under `models/t012_absa_heads/`
+and `runs/t012_absa/`. Details: `docs/research/11_absa_heads.md`. Frozen-test
+evaluation, native-speaker review, and Gradio deployment remain planned.
