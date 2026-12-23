@@ -3,39 +3,42 @@
 **Project documentation and implementation report**
 
 **Author:** Ibrahim Muhaba<br>
-**Date:** 2026-12-25
+**Date:** 2026-12-26
 
 ## Status of This Submission
 
 This repository currently contains the completed **data collection, cleaning,
 draft annotation, tokenizer-extension, deterministic split-manifest,
-AfriBERTa embedding-resize, full-pool one-epoch MLM-adaptation, and custom ABSA
-aspect/sentiment head training with validation evaluation** work. Frozen-test
-evaluation, native-speaker label review, and a deployed demo are **planned but
-not yet implemented**.
+AfriBERTa embedding-resize, full-pool one-epoch MLM-adaptation, custom ABSA
+aspect/sentiment head training with validation evaluation, and a single-student
+audit of 60 test labels** work. Frozen-test evaluation, native-speaker gold
+label review, and a deployed demo are **planned but not yet implemented**.
 
 This distinction is important: this report describes the engineering that was
 actually executed, and clearly labels remaining stages as planned work. The
-ABSA numbers reported here are **draft-label validation results only**; no
+ABSA metrics reported here are **draft-label validation results only**; no
 native-speaker-verified or frozen-test ABSA accuracy is claimed, and no live
-Gradio demonstration exists yet.
+Gradio demonstration exists yet. TASK 013 adds a separate 60-review
+single-student audit (not native-speaker gold), which has not yet been used for
+model evaluation.
 
 | Pipeline stage | Current status | Main result |
 |---|---|---|
 | Stage 1 — Data collection | Implemented | 58,659 raw Play Store reviews from 41 Ethiopian apps; 81,974 cleaned external Amharic/Oromo rows |
 | Stage 2 — Normalization, cleaning, language ID | Implemented | 35,734 cleaned Play rows; 3,087 in-target Amharic/Oromo/mixed reviews |
 | ABSA draft annotation | Implemented as draft | 3,087 annotated reviews; 1,723 aspect rows with polarity and evidence |
+| Label audit — TASK 013 | Implemented (single student) | 60 test reviews (`student_01`): 29 approved / 25 corrected / 6 unsure; 54 verified; not native-speaker gold; 403 test labels remain draft |
 | Stage 3 — Tokenization | Implemented | Official AfriBERTa tokenizer audited and extended: 70,006 → 70,298 tokens |
 | Pre-modeling — ABSA split | Implemented | Deterministic 70/15/15 manifest (2,161 / 463 / 463), seed 42, test frozen |
 | Stage 4 — Embedding resize | Implemented | AfriBERTa embeddings resized 70,006×768 → 70,298×768; 292 new rows mean-initialized; reload verified |
 | Stage 4 — MLM adaptation | Implemented (one full epoch) | 771 CPU steps, all 6,161 examples once; fixed-mask validation loss 5.321945 → 4.496408 (-15.512%) on all 3 seeds; TensorBoard logged |
 | Stage 4–5 — Custom ABSA heads | Implemented validation prototype (draft labels) | Full fine-tune, 4 epochs / best epoch 2; validation aspect macro F1 0.3331 (default) / 0.4014 (tuned), gold-conditioned sentiment macro F1 0.7395, end-to-end pair macro F1 0.2020 / 0.2292; frozen test unused |
-| Stage 5 — Final evaluation | Not implemented | Planned: native-speaker label review and frozen-test F1/precision/recall, confusion matrices, error analysis |
+| Stage 5 — Final evaluation | Not implemented | Planned: evaluation on the 54 verified audited test rows and full-test draft labels with caveats; F1/precision/recall, confusion matrices, error analysis; native-speaker gold review remains future work |
 | Stage 6 — Deployment | Not implemented | Planned: Gradio interface; optional FastAPI |
 
 Detailed stage reports are in `docs/research/01_data_sources.md` through
-`docs/research/11_absa_heads.md`, and annotation documentation is in
-`docs/annotation/`.
+`docs/research/12_test_audit.md`, and annotation documentation is in
+`docs/annotation/` (including `test_audit_protocol.md`).
 
 ---
 
@@ -377,6 +380,46 @@ The guidelines and validation scripts provide a structured, auditable draft
 that native reviewers can correct. It is explicitly not presented as final
 ground truth.
 
+#### 3.6.1 Single-student test label audit (TASK 013)
+
+TASK 013 replaced the infeasible full native-speaker gold-label plan with one
+lightweight student audit of 60 reviews drawn deterministically from the 463
+frozen `test` reviews (`student_01`; self-reported `am`/`om`/`mixed`; one
+reviewer, no second review or adjudication). The sample contains all 42 unique
+mandatory hard cases (23 low-confidence reviews + 20 rare-aspect reviews with
+one overlap) plus 18 core no-aspect reviews (10 `am`, 5 `om`, 3 `mixed`).
+Original labels were not modified; the audit produces a separate
+`student_*` subset.
+
+The student returned decisions for all 60 rows: **29 approved, 25 corrected,
+6 unsure**, leaving **54 verified for metrics** (`unsure` excluded).
+
+| Language | Sample | Approved | Corrected | Unsure | Verified | Draft → final aspect rows | Changed rows |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `am` | 45 | 23 | 17 | 5 | 40 | 45 → 57 | 17 |
+| `om` | 8 | 2 | 6 | 0 | 8 | 4 → 9 | 6 |
+| `mixed` | 7 | 4 | 2 | 1 | 6 | 7 → 9 | 2 |
+| **Total** | **60** | **29** | **25** | **6** | **54** | **56 → 75** | **25** |
+
+Draft aspect presence (42 with / 18 without) became 55 with / 5 without in the
+final audit records (verified: 53 with / 1 without). Aspect rows increased
+from 56 to 75 (73 verified). Row-level change categories were `no_change` 35,
+`aspect_added` 19, `aspect_remapped` 2, `confidence_changed` 7,
+`evidence_changed` 2, `sentiment_changed` 2 (categories may co-occur). New
+aspect identities were `product_quality` 13, `ui` 3, `payment_experience` 2,
+`other` 2, `reliability` 1; removals were `app_performance` 1 and `other` 1.
+
+Important caveat: `product_quality` rose from 2 to 15, including 9 additions on
+the core no-aspect rows; several additions attach it to generic app/service
+reviews despite the guideline definition (quality/authenticity/condition of a
+purchased product). The decisions are preserved as recorded and not altered,
+but this pattern flags residual taxonomy/guideline ambiguity. The audit is a
+single-student effort with a hard-case-enriched sample; it is not a
+native-speaker gold set or a prevalence estimate for all 463 test reviews. The
+remaining 403 test reviews are un-audited `assistant_draft` / `pending_review`
+labels. Artifacts live in `data/annotation/audit/`; details and limitations are
+in `docs/research/12_test_audit.md`.
+
 ### 3.7 Deterministic train/validation/test split (TASK 010A)
 
 Before model work, the 3,087 annotated in-target Play reviews were assigned to
@@ -649,6 +692,7 @@ one-epoch MLM training on that checkpoint is reported in section 4.7.
 | Cleaning/normalization pipeline | Built by this project | Deterministic Python rules; no learned model |
 | Language-ID baseline | Built by this project | Rule-based heuristic; not a pretrained LID model |
 | ABSA draft labels | Created by this project, model-assisted | Structured LLM-assisted drafting under guidelines; requires native-speaker verification |
+| Student test audit | Created by this project, single student reviewer | `student_01` reviewed 60 test reviews under the TASK 013 protocol (29 approved / 25 corrected / 6 unsure); separate 54-verified subset; not native-speaker gold |
 | AfriBERTa backbone | **Pretrained** | `castorini/afriberta_large`; not trained from scratch |
 | Tokenizer | **Pretrained tokenizer, extended** | Base AfriBERTa tokenizer; 292 new IDs added; no from-scratch BPE/WordPiece training |
 | Embedding resize | **Pretrained model, resized** | AfriBERTa embeddings resized to 70,298 tokens; old rows preserved, 292 new rows mean-initialized |
@@ -660,8 +704,9 @@ our implementation**; the **language backbone is pretrained AfriBERTa**; the
 tokenizer is an extension of the pretrained tokenizer rather than a new
 tokenizer from scratch; the resized checkpoint was further adapted for one full
 epoch over the MLM training pool; and the custom ABSA heads were full-fine-tuned
-for validation evaluation on draft labels. Frozen-test evaluation,
-native-speaker label review, and deployment remain future work.
+for validation evaluation on draft labels. TASK 013 adds a single-student audit
+of 60 test labels, not a native-speaker gold set. Frozen-test evaluation,
+remaining label cleanup, and deployment remain future work.
 
 ---
 
@@ -675,20 +720,22 @@ native-speaker label review, and deployment remain future work.
 | 2. Cleaning | Exact normalized-text dedupe; length/letter noise filters | Python | Remove boilerplate and empty/noise records | Prevents repeated short reviews from dominating training | Implemented |
 | 2. LID | Script ratio + marker/suffix heuristic | `scripts/t004_build_processed.py` | Separate `am`/`om`/`en`/`mixed`/`unknown` | Transparent baseline, no model dependency | Implemented; future GlotLID/AfroLID validation planned |
 | Annotation | Guideline-based multi-aspect labeling with evidence/confidence | Python validation tools + LLM-assisted batch drafting | Create draft ABSA labels for all target Play rows | Scales annotation while keeping auditable fields; native review still required | Implemented as `assistant_draft`; not human gold |
+| Label audit | Deterministic hard-case-enriched sampling + offline HTML solo review | `scripts/t013_test_audit.py` (stdlib), offline HTML worksheet | Check a practical sample of test labels and document corrections | Feasible solo QA; preserves original labels and validates evidence/label contract | Implemented for 60 test rows (`student_01`): 29 approved / 25 corrected / 6 unsure; 54 verified; not native gold |
 | Pre-modeling split | Seeded multi-label greedy stratification; normalized-text grouping; exact capacity targets | Python stdlib only (`random.Random(42)`, largest remainder) | Create leakage-safe frozen 70/15/15 train/validation/test manifest | Transparent, deterministic, no extra dependencies; test reserved for final evaluation | Implemented; 10 validation checks pass |
 | 3. Tokenization | Official tokenizer audit; frequency × split scoring; vocabulary insertion | Hugging Face `transformers` 5.27.1, `tokenizers` 0.23.3, `sentencepiece` 0.2.3 | Reduce fragmentation on Amharic/Oromo/domain terms | Preserves pretrained tokenizer behavior and old IDs; small, auditable extension | Implemented; validation passed |
 | 4a. Embedding resize | `resize_token_embeddings` to 70,298; mean-init 292 new rows; old rows preserved; save/reload smoke test | PyTorch 2.16.0+cpu, Transformers 5.27.1, Safetensors 0.8.0 | Make pretrained AfriBERTa compatible with extended tokenizer | Deterministic, auditable initialization; structural validation before any training | Implemented; 22 resize + 17 validate checks pass |
 | 4b. MLM adaptation | One-epoch MLM on Play train + deterministic external sample; fixed-mask validation evaluation on seeds 42/43/44 | Hugging Face `Trainer`, `DataCollatorForLanguageModeling`, TensorBoard, CPU PyTorch | Adapt the resized checkpoint to Amharic/Oromo/domain text | Full-pool single-epoch CPU experiment with validation selection and no test leakage | Implemented: all 6,161 examples once over 771 steps; val loss 5.321945 → 4.496408 |
 | 5. Modeling | Shared AfriBERTa encoder + custom mean-pooled aspect and per-aspect sentiment heads; full fine-tuning | PyTorch custom `AbsaModel`, Transformers encoder, HF-style training loop, TensorBoard | Predict aspects and polarity per aspect | Directly satisfies ABSA objective and custom-head requirement | Implemented as validation prototype (TASK 012); draft labels, frozen test reserved |
-| 5. Evaluation | Aspect/sentiment precision/recall/F1, confusion matrices, support, per-language breakdown, baselines, qualitative errors | PyTorch metrics/report JSON, validation predictions/errors JSONL | Measure aspect and sentiment performance honestly | Matches instructor requirements and exposes language/bias gaps | Implemented for **validation draft labels only**; final test evaluation planned |
+| 5. Evaluation | Aspect/sentiment precision/recall/F1, confusion matrices, support, per-language breakdown, baselines, qualitative errors | PyTorch metrics/report JSON, validation predictions/errors JSONL | Measure aspect and sentiment performance honestly | Matches instructor requirements and exposes language/bias gaps | Implemented for **validation draft labels only**; TASK 013 audited subset complete; final audited/frozen-test evaluation planned |
 | 6. Deployment | Interactive review input → normalization/tokenization → aspects + sentiment | Planned: Gradio (Streamlit alternative), optional FastAPI | Demonstrate the pipeline live | Installer-friendly interactive demo expected by instructor | **Not implemented** |
 | Experiment tracking | Training/validation loss curves and run logs | TensorBoard via TensorBoard callback/logger | Demonstrate training behavior | Required live artifact for training evidence | Implemented for TASK 011 (`runs/t011_mlm/tensorboard/`) and TASK 012 (`runs/t012_absa/tensorboard/`); W&B not configured |
 
 ### 6.1 Model adaptation and classification design
 
-Embedding resize, full-pool one-epoch MLM adaptation, and the custom ABSA
-validation prototype are implemented; native-speaker review, frozen-test
-evaluation, and deployment remain proposed and subject to task approval.
+Embedding resize, full-pool one-epoch MLM adaptation, TASK 012 custom ABSA
+validation prototype, and TASK 013 single-student label audit are implemented;
+remaining label cleanup, final audited/frozen-test evaluation, and deployment
+remain proposed and subject to task approval.
 
 1. **Embedding resize (TASK 010 — implemented):** load the extended tokenizer
    and AfriBERTa model, resize embeddings to `len(tokenizer) = 70,298`, keep
@@ -717,9 +764,11 @@ evaluation, and deployment remain proposed and subject to task approval.
    end-to-end sentiment micro/macro F1, confusion matrices, per-language
    (`am`/`om`/`mixed`) breakdowns, baselines, and qualitative error analysis
    are implemented on the 463 validation reviews with draft labels. Thresholds
-   tuned on the same validation set make tuned metrics optimistic. Native
-   speaker review and frozen-test evaluation remain planned for a later
-   approved task.
+   tuned on the same validation set make tuned metrics optimistic. TASK 013
+   additionally produced a 60-review single-student audited test subset (54
+   verified, 6 unsure, not native-speaker gold). Evaluation on that subset and
+   on frozen-test draft labels with caveats, plus remaining label cleanup,
+   remain planned for a later approved task.
 5. **Deployment (planned):** a Gradio demo showing raw vs. normalized text,
    tokenizer splits for complex words, and predicted aspects/sentiment;
    Streamlit is an acceptable alternative and FastAPI is optional.
@@ -737,6 +786,7 @@ evaluation, and deployment remain proposed and subject to task approval.
 | In-target Play reviews | 3,087 | `am` 2,202 / `mixed` 365 / `om` 520 |
 | External clean corpus | 81,974 | `am` 62,576 / `om` 19,398; auxiliary only |
 | ABSA draft annotations | 3,087 reviews, 1,723 aspect rows | Not human ground truth; native review required |
+| Student-audited test subset (`TASK 013`) | 60 test reviews; 54 verified, 6 unsure | Single student, hard-case enriched; not native gold; 403 test rows still draft |
 | ABSA split manifest (`split_v1`) | 3,087 reviews | 2,161 train / 463 validation / 463 test; seed 42; test frozen |
 
 ### Tokenizer results
@@ -833,10 +883,37 @@ optimistic because they were tuned on the same validation set.
   174/174 checks; checkpoint and TensorBoard artifacts are local/gitignored.
   Full details: `docs/research/11_absa_heads.md`.
 
+### Single-student test audit results (TASK 013)
+
+- Sample: deterministic 60 test reviews — 45 `am`, 8 `om`, 7 `mixed`; 42
+  mandatory low-confidence/rare-aspect hard cases + 18 core no-aspect reviews.
+  Reviewer `student_01` (self-reported `am`/`om`/`mixed`); single reviewer, no
+  second review or adjudication.
+- Decisions: **29 approved / 25 corrected / 6 unsure**; **54 verified**.
+  By language: `am` 40 verified (17 changed rows), `om` 8 (6), `mixed` 6 (2).
+- Aspect coverage: draft 42 with / 18 without → final 55 with / 5 without;
+  aspect rows 56 → 75 (73 verified final). Final aspect sentiment rows: 31
+  negative / 9 neutral / 35 positive.
+- Changes: 25 rows changed; `aspect_added` 19, `aspect_remapped` 2,
+  `confidence_changed` 7, `sentiment_changed` 2, `evidence_changed` 2, plus 35
+  `no_change` rows and 1 reviewer note. New aspect identities:
+  `product_quality` 13, `ui` 3, `payment_experience` 2, `other` 2,
+  `reliability` 1.
+- Caveat: `product_quality` increased 2 → 15, with 9 additions on core
+  no-aspect rows and several generic app/service reviews; decisions were not
+  altered but signal guideline/taxonomy ambiguity. This is not native-speaker
+  gold, not a prevalence estimate, and 403 test labels remain un-audited draft
+  labels.
+- Validation: `validate-response` passed 60/60; `build` wrote the subset,
+  changelog, stats, and manifest; `check` reports `student_review_built` with
+  protected inputs unchanged. Details: `docs/research/12_test_audit.md`.
+
 ### What is not yet available
 
 - No native-speaker-verified gold ABSA labels and no frozen-test ABSA F1,
   precision, recall, or confusion matrix yet.
+- No evaluation of TASK 012 on the 54 verified student-audited rows or on the
+  frozen test split yet.
 - No final test-split evaluation of the custom heads and no Gradio/Streamlit/
   FastAPI application yet.
 
@@ -851,10 +928,12 @@ optimistic because they were tuned on the same validation set.
    labels were AI-produced, and the rules were tuned on the audit sample.
    Short English fragments, transliterated Amharic, Latin Oromo, and Somali
    are known confusion sources.
-3. **Draft annotation is not ground truth:** all ABSA records remain
-   `assistant_draft`/`pending_review`; native-speaker validation, especially
-   for Oromo/mixed and low-confidence rows, is required before final ABSA
-   evaluation claims.
+3. **Draft annotation is not ground truth:** all 3,087 original ABSA records
+   remain `assistant_draft`/`pending_review`. TASK 013 provides only a
+   single-student audit of 60 test reviews (54 verified, 6 unsure); the other
+   403 test labels are un-audited draft labels, and native-speaker validation
+   (especially for Oromo/mixed and low-confidence rows) remains required before
+   final ABSA evaluation claims.
 4. **Aspect coverage is long-tailed:** delivery experience (18) and product
    quality (8) are extremely sparse; `other` is frequent (199) and contains
    unlisted aspects such as loans/rewards. In validation, `product_quality`
@@ -890,9 +969,11 @@ optimistic because they were tuned on the same validation set.
     texts).
 11. **Current submission scope:** TASK 012 implements custom ABSA aspect and
     per-aspect sentiment heads and reports validation evaluation on draft
-    labels. Final frozen-test evaluation, native-speaker label verification,
-    and Gradio/Streamlit/FastAPI deployment have not been executed; test-split
-    ABSA metrics must not be claimed from the validation prototype.
+    labels; TASK 013 adds a single-student audit of 60 test reviews, not
+    native-speaker gold. Evaluation on the audited subset, final frozen-test
+    evaluation, native-speaker verifications, and Gradio/Streamlit/FastAPI
+    deployment have not been executed; test-split ABSA metrics must not be
+    claimed from the validation prototype.
 12. **Aspect detection is the main bottleneck:** at default threshold 0.5 the
     aspect head has low precision (0.3085) and high recall (0.6846); tuned
     thresholds raise precision to 0.4325 but lower recall to 0.5423.
@@ -908,6 +989,15 @@ optimistic because they were tuned on the same validation set.
 15. **Deployment:** no interactive Gradio/Streamlit/FastAPI application exists
     yet; TASK 012 reports and artifacts are local/gitignored except tracked
     config/script/report/documentation files.
+16. **Student audit limits (TASK 013):** one student reviewer, no second
+    review/adjudication/agreement measure, and self-reported language coverage;
+    the 60-review sample is hard-case enriched (42/60 with aspects), so rates
+    are not a prevalence estimate for the 463 test reviews. Six rows are
+    `unsure` and excluded from verified metrics. The audit preserved a large
+    `product_quality` increase (2 → 15; 9 additions on core no-aspect rows),
+    including generic app/service reviews inconsistent with the guideline
+    definition; this flags taxonomy ambiguity and should be reviewed before
+    treating those labels as authoritative. Original labels were not modified.
 
 ---
 
@@ -946,6 +1036,12 @@ dependencies.
 .venv/bin/python scripts/t008_annotation_tools.py make-pool
 .venv/bin/python scripts/t008_annotation_tools.py validate
 
+# TASK 013 — single-student test label audit
+.venv/bin/python scripts/t013_test_audit.py prepare
+.venv/bin/python scripts/t013_test_audit.py validate-response
+.venv/bin/python scripts/t013_test_audit.py build
+.venv/bin/python scripts/t013_test_audit.py check
+
 # Pre-modeling split — deterministic 70/15/15 manifest and validation
 .venv/bin/python scripts/t010a_make_split.py make
 .venv/bin/python scripts/t010a_make_split.py validate
@@ -980,24 +1076,24 @@ dependencies.
 ```
 .
 ├── AGENTS.md                 project context and working rules
-├── TASK.md                   current task (TASK 012 completed, awaiting review)
+├── TASK.md                   current task (TASK 013 completed, awaiting review)
 ├── PROGRESS.md               completed-task log, decisions, and limitations
 ├── README.md                 project front page and quick start
-├── configs/                  tracked TOML config (external, split, tokenizer, resize, MLM, ABSA heads)
+├── configs/                  tracked TOML configs (external, split, tokenizer, resize, MLM, ABSA heads, test audit)
 ├── data/
 │   ├── raw/                  immutable Play/probe raw data and checksums
 │   ├── external/             pinned external manifests/checksums
 │   ├── processed/            cleaned Play and external data summaries
-│   ├── annotation/           ABSA draft pool, labels, and statistics
+│   ├── annotation/           ABSA draft pool/labels plus TASK 013 audit sample/results
 │   └── splits/               frozen split manifest and validation statistics
 ├── docs/
 │   ├── final_report.md       this end-to-end documentation
-│   ├── research/             stage research reports 01–11
-│   └── annotation/           annotation guidelines and audit report
+│   ├── research/             stage research reports 01–12
+│   └── annotation/           annotation guidelines, audit, test-audit protocol
 ├── models/                   local gitignored checkpoints (resized, MLM-adapted, ABSA heads)
 ├── runs/                     local gitignored TensorBoard events, masks, manifests, predictions, and reports
 ├── tokenizer/                tokenizer audit, candidates, extension metadata/artifacts
-└── scripts/                  collection, cleaning, annotation, split, tokenizer, resize, MLM, and ABSA-head scripts
+└── scripts/                  collection, cleaning, annotation, audit, split, tokenizer, resize, MLM, and ABSA-head scripts
 ```
 
 ### Supporting reports
@@ -1013,8 +1109,10 @@ dependencies.
 - `docs/research/09_embedding_resize.md` — AfriBERTa embedding resize, checks, and checkpoint
 - `docs/research/10_mlm_adaptation.md` — full-pool one-epoch MLM adaptation, fixed masks, metrics, logs, and limitations
 - `docs/research/11_absa_heads.md` — custom ABSA heads, training, validation metrics, confusion matrices, error analysis, and limitations
+- `docs/research/12_test_audit.md` — TASK 013 single-student test audit sample, decisions, changes, and limitations
 - `docs/annotation/guidelines.md` — ABSA label definitions and rules
 - `docs/annotation/annotation_report.md` — draft label statistics and QA audit
+- `docs/annotation/test_audit_protocol.md` — TASK 013 solo-review workflow and edge-case rules
 
 ### Dataset attribution and licenses
 
@@ -1046,6 +1144,9 @@ Amharic/Afaan Oromoo ABSA:
 - **35,734** cleaned Play reviews, including **3,087** in-target reviews;
 - **81,974** cleaned auxiliary Amharic/Oromo texts;
 - **3,087** structured draft ABSA annotations with **1,723** aspect rows;
+- a **single-student audit** of **60 test reviews** (`TASK 013`): 29 approved /
+  25 corrected / 6 unsure, 54 verified for metrics, and 403 test labels still
+  un-audited draft labels (not native-speaker gold);
 - a deterministic, leakage-checked **2,161 / 463 / 463** split manifest
   (`split_v1`, seed 42) with the test split frozen for final evaluation;
 - an audited and validated **AfriBERTa tokenizer extension** (70,006 → 70,298)
@@ -1066,7 +1167,8 @@ Amharic/Afaan Oromoo ABSA:
   end-to-end pair macro F1 **0.2020** / **0.2292**; **174/174** validation
   checks passed, with TensorBoard and error artifacts under `runs/t012_absa/`.
 
-The next approved stages must validate/clean the draft labels with native
-speakers where possible, evaluate the saved custom ABSA heads on the frozen
-test split only at the final evaluation stage, and provide an interactive
-Gradio demonstration.
+The next approved stages must use the 54 verified student-audited rows and
+disclose that the remaining test labels are draft, evaluate the saved custom
+ABSA heads on the frozen test split with those caveats at the final evaluation
+stage, continue label cleanup with native speakers where possible, and provide
+an interactive Gradio demonstration.

@@ -1,0 +1,97 @@
+{
+  "task": "TASK 013",
+  "audit_version": "t013_test_audit_v1",
+  "sample_version": "t013_test_audit_v1",
+  "reviewer_id": "student_01",
+  "reviewer_role": "single_student_reviewer",
+  "reviewer_languages": [
+    "am",
+    "om",
+    "mixed"
+  ],
+  "status": "student_review_built",
+  "inputs": {
+    "annotations": {
+      "path": "data/annotation/absa_annotations.jsonl",
+      "bytes": 879479,
+      "sha256": "3f8d480ec0cfea424775f59b7db73e8a51677276d2f12bd5a4451728bcfe7de4"
+    },
+    "pool": {
+      "path": "data/annotation/annotation_pool.jsonl",
+      "bytes": 986197,
+      "sha256": "8da8cd6e6cf972cfa9bf7fb1f766854843137a9b82107829246c195cee271949"
+    },
+    "splits": {
+      "path": "data/splits/absa_splits.jsonl",
+      "bytes": 515062,
+      "sha256": "6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b"
+    },
+    "guidelines": {
+      "path": "docs/annotation/guidelines.md",
+      "bytes": 6053,
+      "sha256": "2f94f770817557dc871a37a5897b1a734beef0b50012f5e50ff4c1059a65cabd"
+    },
+    "config": {
+      "path": "configs/t013_test_audit.toml",
+      "bytes": 2429,
+      "sha256": "6a3e27d93154aba65c7bc7c9dc12cc5b5077ee3fa4fcfb0092bc0165ea7160f6"
+    },
+    "script": {
+      "path": "scripts/t013_test_audit.py",
+      "bytes": 56486,
+      "sha256": "0213c869e79350110c8a38e98f5f0fa055bc9faf99ffa3e64b81b8f68de22bec"
+    },
+    "template": {
+      "path": "scripts/t013_test_audit_template.html",
+      "bytes": 29511,
+      "sha256": "61662bdc39edc0e1832855da87abcf24717f4b79d744bbc531ddab4b451d25df"
+    }
+  },
+  "artifacts": {
+    "sample": {
+      "path": "data/annotation/audit/test_audit_sample.jsonl",
+      "bytes": 14884,
+      "sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5"
+    },
+    "sample_manifest": {
+      "path": "data/annotation/audit/test_audit_sample_manifest.json",
+      "bytes": 3128,
+      "sha256": "721c23f87bc21ef9fc1989a924bdd28de0123b34f4650a0b176f326e0b16946a"
+    },
+    "worksheet": {
+      "path": "data/annotation/audit/worksheets/test_audit_student_01.html",
+      "bytes": 60338,
+      "sha256": "2b7407b266349365c2d71ad39522e58a6720b1aa0cff18cefc86f0452b6502ca"
+    },
+    "response": {
+      "path": "data/annotation/audit/responses/test_audit_student_01.json",
+      "bytes": 25552,
+      "sha256": "40f2e51418614276716096d199b653b8d14eb7939bcc6bdc939a00c112161036"
+    },
+    "reviewed_subset": {
+      "path": "data/annotation/audit/test_audit_reviewed_subset.jsonl",
+      "bytes": 38273,
+      "sha256": "b134b06e5166e0ef252b5c35979e88ac8b3f808c313faf0875f5381f01981c2b"
+    },
+    "changelog": {
+      "path": "data/annotation/audit/test_audit_changelog.jsonl",
+      "bytes": 36410,
+      "sha256": "c06ea04a31e611ce3001d47c5e1bd05c887eafa40d98da0ee7f881ec82426011"
+    },
+    "stats": {
+      "path": "data/annotation/audit/test_audit_stats.json",
+      "bytes": 4402,
+      "sha256": "e92274243c4cdc947a4157a2074d90fd1c847989fefbca502fa51f1cc8a552d4"
+    }
+  },
+  "response": {
+    "exported_at": "2026-12-26T09:44:36.424Z",
+    "decision_counts": {
+      "approved": 29,
+      "corrected": 25,
+      "unsure": 6
+    },
+    "verified_for_metrics": 54
+  },
+  "sample_sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5"
+}

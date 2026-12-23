@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASK 013 — Test Label Audit</title>
+<style>
+:root {
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #18212f;
+  --muted: #5d6b7c;
+  --line: #dce3eb;
+  --accent: #1565c0;
+  --approve: #1b7f4b;
+  --correct: #0b6b8a;
+  --unsure: #9a6400;
+  --danger: #a12828;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); padding: 14px 20px; box-shadow: 0 2px 8px rgba(15, 30, 50, 0.05); }
+header h1 { margin: 0 0 4px; font-size: 1.25rem; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.notice { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--accent); background: #eef5ff; font-size: 0.9rem; }
+.progress-wrap { margin-top: 10px; height: 10px; border-radius: 99px; background: #e6ebf1; overflow: hidden; }
+.progress-bar { height: 100%; width: 0; background: var(--accent); transition: width 120ms ease; }
+.progress-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 8px; font-size: 0.9rem; }
+.actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.approve { background: var(--approve); border-color: var(--approve); color: #fff; }
+button.correct { background: var(--correct); border-color: var(--correct); color: #fff; }
+button.unsure { background: var(--unsure); border-color: var(--unsure); color: #fff; }
+button.danger { color: var(--danger); }
+main { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; padding: 16px 20px 40px; align-items: start; }
+aside, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+aside { position: sticky; top: 205px; max-height: calc(100vh - 235px); overflow: auto; }
+aside h2 { margin: 0 0 8px; font-size: 1rem; }
+.nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.nav-btn { padding: 7px 0; font-size: 0.82rem; border-radius: 6px; }
+.nav-btn.pending { background: #f1f4f7; }
+.nav-btn.approved { background: #e1f4e9; border-color: var(--approve); color: #0d4c2d; }
+.nav-btn.corrected { background: #e0f2f7; border-color: var(--correct); color: #064354; }
+.nav-btn.unsure { background: #fff1d6; border-color: var(--unsure); color: #664100; }
+.nav-btn.current { outline: 3px solid var(--accent); outline-offset: 1px; font-weight: 700; }
+.card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-title { font-size: 1.1rem; font-weight: 700; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.8rem; background: #eef2f6; color: var(--muted); margin-left: 6px; }
+.badge.approved { background: #e1f4e9; color: #0d4c2d; }
+.badge.corrected { background: #e0f2f7; color: #064354; }
+.badge.unsure { background: #fff1d6; color: #664100; }
+.text-block { margin: 10px 0; }
+.text-block h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.review-text { padding: 10px 12px; border-radius: 8px; background: #f7f9fb; border: 1px solid var(--line); font-size: 1.05rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.draft-summary { font-size: 0.9rem; color: var(--muted); margin: 8px 0 10px; }
+.aspect-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0; background: #fbfcfd; }
+.aspect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+.field.wide { grid-column: 1 / -1; }
+.field input, .field select, textarea { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
+.field input, .field select { font-size: 0.92rem; }
+.no-aspects { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); margin: 8px 0; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.error-box { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #fff0f0; border: 1px solid #efb6b6; color: #7d1b1b; white-space: pre-wrap; }
+.hint { color: var(--muted); font-size: 0.86rem; margin: 6px 0; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.row-actions .spacer { flex: 1 1 auto; }
+.note-field { margin-top: 10px; }
+.small { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+  aside { position: static; max-height: none; order: 2; }
+  .field-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>TASK 013 — Test Label Audit</h1>
+  <div class="meta" id="meta"></div>
+  <div class="notice"><strong>Model predictions are not shown.</strong> Judge each review from the text and <code>docs/annotation/guidelines.md</code>. Evidence must be an exact substring of the original or normalized text. Use <strong>Unsure</strong> rather than guessing, especially for unclear Afaan Oromoo or mixed text. Progress is saved only in this browser; export when all rows are decided.</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="progress-row">
+    <span id="progress-text">Loading…</span>
+    <div class="actions">
+      <button type="button" id="export-btn" class="primary" disabled>Export response JSON</button>
+      <button type="button" id="reset-all-btn" class="danger">Reset local progress</button>
+    </div>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Reviews</h2>
+    <div class="small">Click a number to jump. Grey = pending, green = approved, blue = corrected, amber = unsure.</div>
+    <div class="nav-grid" id="nav-grid" style="margin-top: 10px;"></div>
+  </aside>
+  <section class="panel">
+    <div id="card" hidden>
+      <div class="card-head">
+        <div>
+          <span class="card-title" id="row-title"></span>
+          <span class="badge" id="lang-badge"></span>
+          <span class="badge" id="app-badge"></span>
+        </div>
+        <span class="badge" id="decision-badge"></span>
+      </div>
+      <div class="text-block">
+        <h3>Original review text</h3>
+        <div class="review-text" id="review-text" dir="auto"></div>
+      </div>
+      <div class="text-block" id="normalized-wrap">
+        <h3>Normalized text</h3>
+        <div class="review-text" id="normalized-text" dir="auto"></div>
+      </div>
+      <div class="draft-summary" id="draft-summary"></div>
+      <div id="aspect-list"></div>
+      <div class="no-aspects" id="no-aspects" hidden>No aspects in this form. Keep empty only if the review evaluates no feature/aspect.</div>
+      <div class="inline-actions">
+        <button type="button" id="add-aspect-btn">+ Add aspect</button>
+        <button type="button" id="reset-row-btn">Reset form to draft</button>
+      </div>
+      <div class="hint">Evidence must be copied exactly from the review text. A review can have 0–10 unique aspects; each aspect gets one sentiment.</div>
+      <div class="error-box" id="error-box" role="alert" hidden></div>
+      <label class="field note-field">Reviewer note (optional, max 1000 characters)
+        <textarea id="reviewer-note" rows="2" maxlength="1000"></textarea>
+      </label>
+      <div class="row-actions">
+        <button type="button" id="prev-btn">← Previous</button>
+        <button type="button" id="approve-btn" class="approve">Approve as-is</button>
+        <button type="button" id="save-btn" class="correct">Save correction</button>
+        <button type="button" id="unsure-btn" class="unsure">Unsure</button>
+        <button type="button" id="next-btn">Next →</button>
+      </div>
+      <div class="hint" id="decision-help"></div>
+    </div>
+    <div id="load-error" class="error-box" hidden></div>
+  </section>
+</main>
+<script id="audit-data" type="application/json">__AUDIT_DATA_JSON__</script>
+<script>
+(function () {
+  "use strict";
+  var DATA;
+  try {
+    DATA = JSON.parse(document.getElementById("audit-data").textContent);
+  } catch (err) {
+    var loadError = document.getElementById("load-error");
+    loadError.hidden = false;
+    loadError.textContent = "Could not read embedded audit data: " + err.message;
+    return;
+  }
+  var STORAGE_KEY = "t013_test_audit::" + DATA.sample_version + "::" + DATA.reviewer_id + "::" + DATA.sample_sha256.slice(0, 16);
+  var ALLOWED_DECISIONS = ["approved", "corrected", "unsure"];
+  var rowById = new Map(DATA.rows.map(function (row) { return [row.review_id, row]; }));
+  var state = { forms: {}, decisions: {}, notes: {}, currentIndex: 0 };
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function isAspectArray(value) { return Array.isArray(value); }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function resetToDefaults() {
+    state.forms = {};
+    state.decisions = {};
+    state.notes = {};
+    state.currentIndex = 0;
+    DATA.rows.forEach(function (row) {
+      state.forms[row.review_id] = clone(row.draft_aspects);
+      state.notes[row.review_id] = "";
+    });
+  }
+
+  function loadState() {
+    resetToDefaults();
+    var saved = null;
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (err) { saved = null; }
+    if (!saved || saved.sample_sha256 !== DATA.sample_sha256 || saved.reviewer_id !== DATA.reviewer_id) return;
+    if (saved.forms && typeof saved.forms === "object") {
+      Object.keys(saved.forms).forEach(function (rid) {
+        if (rowById.has(rid) && isAspectArray(saved.forms[rid])) state.forms[rid] = clone(saved.forms[rid]);
+      });
+    }
+    if (saved.notes && typeof saved.notes === "object") {
+      Object.keys(saved.notes).forEach(function (rid) {
+        if (rowById.has(rid) && typeof saved.notes[rid] === "string") state.notes[rid] = saved.notes[rid];
+      });
+    }
+    if (saved.decisions && typeof saved.decisions === "object") {
+      Object.keys(saved.decisions).forEach(function (rid) {
+        if (!rowById.has(rid)) return;
+        var d = saved.decisions[rid];
+        if (!d || ALLOWED_DECISIONS.indexOf(d.decision) === -1 || !isAspectArray(d.aspects)) return;
+        state.decisions[rid] = {
+          decision: d.decision,
+          aspects: clone(d.aspects),
+          reviewer_note: typeof d.reviewer_note === "string" ? d.reviewer_note : ""
+        };
+      });
+    }
+    if (typeof saved.currentIndex === "number" && saved.currentIndex >= 0 && saved.currentIndex < DATA.rows.length) {
+      state.currentIndex = Math.floor(saved.currentIndex);
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sample_sha256: DATA.sample_sha256,
+        reviewer_id: DATA.reviewer_id,
+        forms: state.forms,
+        decisions: state.decisions,
+        notes: state.notes,
+        currentIndex: state.currentIndex
+      }));
+    } catch (err) {}
+  }
+
+  var errorBox = document.getElementById("error-box");
+  var card = document.getElementById("card");
+  var aspectList = document.getElementById("aspect-list");
+  var noAspects = document.getElementById("no-aspects");
+  var reviewText = document.getElementById("review-text");
+  var normalizedWrap = document.getElementById("normalized-wrap");
+  var normalizedText = document.getElementById("normalized-text");
+  var rowTitle = document.getElementById("row-title");
+  var langBadge = document.getElementById("lang-badge");
+  var appBadge = document.getElementById("app-badge");
+  var decisionBadge = document.getElementById("decision-badge");
+  var draftSummary = document.getElementById("draft-summary");
+  var noteField = document.getElementById("reviewer-note");
+  var decisionHelp = document.getElementById("decision-help");
+  var progressBar = document.getElementById("progress-bar");
+  var progressText = document.getElementById("progress-text");
+  var exportBtn = document.getElementById("export-btn");
+  var navGrid = document.getElementById("nav-grid");
+  var prevBtn = document.getElementById("prev-btn");
+  var nextBtn = document.getElementById("next-btn");
+
+  function setError(message) {
+    if (!message) {
+      errorBox.hidden = true;
+      errorBox.textContent = "";
+      return;
+    }
+    errorBox.hidden = false;
+    errorBox.textContent = message;
+  }
+
+  function canonicalAspect(a) {
+    return {
+      aspect: a.aspect || "",
+      sentiment: a.sentiment || "",
+      evidence: a.evidence || "",
+      confidence: a.confidence || "",
+      note: (a.note || "").trim()
+    };
+  }
+
+  function aspectMap(list) {
+    var map = {};
+    (list || []).forEach(function (a) {
+      var c = canonicalAspect(a);
+      map[c.aspect] = c;
+    });
+    return map;
+  }
+
+  function sameAspects(left, right) {
+    var a = aspectMap(left);
+    var b = aspectMap(right);
+    var ka = Object.keys(a).sort();
+    var kb = Object.keys(b).sort();
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) {
+      if (ka[i] !== kb[i]) return false;
+      var x = a[ka[i]];
+      var y = b[ka[i]];
+      if (x.sentiment !== y.sentiment || x.evidence !== y.evidence || x.confidence !== y.confidence || x.note !== y.note) return false;
+    }
+    return true;
+  }
+
+  function validateAspects(aspects, row) {
+    if (!Array.isArray(aspects)) return "Aspects must be a list.";
+    var seen = {};
+    for (var i = 0; i < aspects.length; i++) {
+      var a = aspects[i] || {};
+      var prefix = "Aspect " + (i + 1) + ": ";
+      if (DATA.aspects.indexOf(a.aspect) === -1) return prefix + "choose a valid aspect.";
+      if (DATA.sentiments.indexOf(a.sentiment) === -1) return prefix + "choose a valid sentiment.";
+      if (DATA.confidences.indexOf(a.confidence) === -1) return prefix + "choose a valid confidence.";
+      if (seen[a.aspect]) return prefix + "duplicate aspect '" + a.aspect + "'.";
+      seen[a.aspect] = true;
+      var evidence = a.evidence || "";
+      if (evidence.trim() === "") return prefix + "evidence is required.";
+      if (row.review_text.indexOf(evidence) === -1 && row.normalized_text.indexOf(evidence) === -1) {
+        return prefix + "evidence must be an exact substring of the original or normalized review text.";
+      }
+      var note = (a.note || "").trim();
+      if (a.aspect === "other" && note === "") return prefix + "note is required when aspect is 'other'.";
+    }
+    return null;
+  }
+
+  function decisionLabel(decision) {
+    if (decision === "approved") return "Approved";
+    if (decision === "corrected") return "Corrected";
+    if (decision === "unsure") return "Unsure";
+    return "Pending";
+  }
+
+  function updateDecisionBadge(rid) {
+    var d = state.decisions[rid];
+    decisionBadge.textContent = decisionLabel(d ? d.decision : null);
+    decisionBadge.className = "badge" + (d ? " " + d.decision : "");
+    if (!d) decisionHelp.textContent = "Choose Approve as-is, edit and Save correction, or Unsure.";
+    else if (d.decision === "approved") decisionHelp.textContent = "Saved: draft labels approved unchanged.";
+    else if (d.decision === "corrected") decisionHelp.textContent = "Saved: corrected labels will be used in the reviewed subset.";
+    else decisionHelp.textContent = "Saved: unsure; this row stays recorded but is excluded from verified_for_metrics.";
+  }
+
+  function readAspectsFromDom() {
+    var cards = aspectList.querySelectorAll(".aspect-card");
+    var aspects = [];
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      aspects.push({
+        aspect: c.querySelector(".aspect-select").value,
+        sentiment: c.querySelector(".sentiment-select").value,
+        evidence: c.querySelector(".evidence-input").value,
+        confidence: c.querySelector(".confidence-select").value,
+        note: c.querySelector(".note-input").value.trim()
+      });
+    }
+    return aspects;
+  }
+
+  function invalidateDecisionIfChanged(rid) {
+    var d = state.decisions[rid];
+    if (!d) return;
+    if (!sameAspects(d.aspects, state.forms[rid])) {
+      delete state.decisions[rid];
+    }
+  }
+
+  function makeSelect(options, value) {
+    var select = document.createElement("select");
+    options.forEach(function (option) {
+      var el = document.createElement("option");
+      el.value = option;
+      el.textContent = option;
+      select.appendChild(el);
+    });
+    select.value = options.indexOf(value) !== -1 ? value : options[0];
+    return select;
+  }
+
+  function makeField(labelText, inputEl, wide) {
+    var label = document.createElement("label");
+    label.className = "field" + (wide ? " wide" : "");
+    var span = document.createElement("span");
+    span.textContent = labelText;
+    label.appendChild(span);
+    label.appendChild(inputEl);
+    return label;
+  }
+
+  function onFormChanged() {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    state.forms[rid] = readAspectsFromDom();
+    invalidateDecisionIfChanged(rid);
+    setError("");
+    saveState();
+    renderNav();
+    updateProgress();
+    updateDecisionBadge(rid);
+  }
+
+  function addAspectCard(aspect, aspectIndex, rid) {
+    var cardEl = document.createElement("div");
+    cardEl.className = "aspect-card";
+    var head = document.createElement("div");
+    head.className = "aspect-head";
+    var title = document.createElement("strong");
+    title.textContent = "Aspect " + (aspectIndex + 1);
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-btn danger";
+    remove.textContent = "Remove";
+    head.appendChild(title);
+    head.appendChild(remove);
+    cardEl.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "field-grid";
+
+    var aspectSelect = makeSelect(DATA.aspects, aspect.aspect);
+    aspectSelect.className = "aspect-select";
+    var sentimentSelect = makeSelect(DATA.sentiments, aspect.sentiment);
+    sentimentSelect.className = "sentiment-select";
+    var confidenceSelect = makeSelect(DATA.confidences, aspect.confidence);
+    confidenceSelect.className = "confidence-select";
+
+    var evidenceInput = document.createElement("input");
+    evidenceInput.type = "text";
+    evidenceInput.className = "evidence-input";
+    evidenceInput.value = aspect.evidence || "";
+    evidenceInput.placeholder = "Exact quote from original or normalized text";
+    evidenceInput.dir = "auto";
+
+    var noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "note-input";
+    noteInput.value = aspect.note || "";
+    noteInput.placeholder = "Required for aspect 'other'";
+    noteInput.maxLength = 200;
+    noteInput.dir = "auto";
+
+    grid.appendChild(makeField("Aspect", aspectSelect, false));
+    grid.appendChild(makeField("Sentiment", sentimentSelect, false));
+    grid.appendChild(makeField("Confidence", confidenceSelect, false));
+    grid.appendChild(makeField("Evidence (exact substring)", evidenceInput, true));
+    grid.appendChild(makeField("Note (required for 'other')", noteInput, true));
+    cardEl.appendChild(grid);
+
+    [aspectSelect, sentimentSelect, confidenceSelect, evidenceInput, noteInput].forEach(function (el) {
+      el.addEventListener("input", onFormChanged);
+      el.addEventListener("change", onFormChanged);
+    });
+
+    remove.addEventListener("click", function () {
+      var current = readAspectsFromDom();
+      var next = current.filter(function (_, index) { return index !== aspectIndex; });
+      state.forms[rid] = next;
+      invalidateDecisionIfChanged(rid);
+      setError("");
+      saveState();
+      renderCurrent();
+      renderNav();
+      updateProgress();
+    });
+    return cardEl;
+  }
+
+  function renderCurrent() {
+    var row = DATA.rows[state.currentIndex];
+    if (!row) return;
+    var rid = row.review_id;
+    if (!state.forms[rid]) state.forms[rid] = clone(row.draft_aspects);
+    var aspects = state.forms[rid];
+
+    card.hidden = false;
+    rowTitle.textContent = "Review " + row.sheet_index + " of " + DATA.rows.length;
+    langBadge.textContent = row.language;
+    appBadge.textContent = row.application;
+    reviewText.textContent = row.review_text;
+    if (row.normalized_text !== row.review_text) {
+      normalizedWrap.hidden = false;
+      normalizedText.textContent = row.normalized_text;
+    } else {
+      normalizedWrap.hidden = true;
+      normalizedText.textContent = "";
+    }
+    draftSummary.textContent = "Draft: " + row.draft_aspects.length + " aspect" + (row.draft_aspects.length === 1 ? "" : "s") + " — use independent judgment, not model output.";
+    noteField.value = state.notes[rid] || "";
+    aspectList.innerHTML = "";
+    noAspects.hidden = aspects.length !== 0;
+    aspects.forEach(function (aspect, index) {
+      aspectList.appendChild(addAspectCard(aspect, index, rid));
+    });
+    updateDecisionBadge(rid);
+    prevBtn.disabled = state.currentIndex === 0;
+    nextBtn.disabled = state.currentIndex === DATA.rows.length - 1;
+    setError("");
+  }
+
+  function renderNav() {
+    navGrid.innerHTML = "";
+    DATA.rows.forEach(function (row, index) {
+      var d = state.decisions[row.review_id];
+      var status = d ? d.decision : "pending";
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "nav-btn " + status + (index === state.currentIndex ? " current" : "");
+      button.textContent = row.sheet_index;
+      button.title = "Row " + row.sheet_index + " — " + row.language + " — " + decisionLabel(status);
+      button.addEventListener("click", function () {
+        state.currentIndex = index;
+        saveState();
+        renderAll();
+      });
+      navGrid.appendChild(button);
+    });
+  }
+
+  function getCounts() {
+    var counts = { pending: 0, approved: 0, corrected: 0, unsure: 0 };
+    DATA.rows.forEach(function (row) {
+      var d = state.decisions[row.review_id];
+      if (d) counts[d.decision] += 1;
+      else counts.pending += 1;
+    });
+    return counts;
+  }
+
+  function updateProgress() {
+    var counts = getCounts();
+    var done = DATA.rows.length - counts.pending;
+    progressBar.style.width = String(Math.round((done / DATA.rows.length) * 100)) + "%";
+    progressText.textContent = "Reviewed " + done + "/" + DATA.rows.length +
+      " · Approved " + counts.approved + " · Corrected " + counts.corrected +
+      " · Unsure " + counts.unsure + " · Pending " + counts.pending;
+    exportBtn.disabled = counts.pending !== 0;
+  }
+
+  function renderAll() {
+    renderNav();
+    renderCurrent();
+    updateProgress();
+  }
+
+  function storeNoteFromDom() {
+    var row = DATA.rows[state.currentIndex];
+    state.notes[row.review_id] = noteField.value;
+    if (state.decisions[row.review_id]) {
+      state.decisions[row.review_id].reviewer_note = noteField.value.trim();
+    }
+    saveState();
+  }
+
+  noteField.addEventListener("input", function () {
+    storeNoteFromDom();
+    renderNav();
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (state.currentIndex > 0) {
+      state.currentIndex -= 1;
+      saveState();
+      renderAll();
+    }
+  });
+
+  nextBtn.addEventListener("click", function () {
+    if (state.currentIndex < DATA.rows.length - 1) {
+      state.currentIndex += 1;
+      saveState();
+      renderAll();
+    }
+  });
+
+  document.getElementById("add-aspect-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var current = readAspectsFromDom();
+    if (current.length >= DATA.aspects.length) {
+      setError("All 10 aspects are already present; remove one before adding another.");
+      return;
+    }
+    var used = new Set(current.map(function (a) { return a.aspect; }));
+    var nextAspect = DATA.aspects.find(function (a) { return !used.has(a); });
+    current.push({ aspect: nextAspect, sentiment: "positive", evidence: "", confidence: "medium", note: "" });
+    state.forms[rid] = current;
+    invalidateDecisionIfChanged(rid);
+    setError("");
+    saveState();
+    renderCurrent();
+    renderNav();
+    updateProgress();
+  });
+
+  document.getElementById("reset-row-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    state.forms[row.review_id] = clone(row.draft_aspects);
+    invalidateDecisionIfChanged(row.review_id);
+    setError("");
+    saveState();
+    renderCurrent();
+    renderNav();
+    updateProgress();
+  });
+
+  document.getElementById("approve-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var current = readAspectsFromDom();
+    var err = validateAspects(current, row);
+    if (err) { setError(err); return; }
+    if (!sameAspects(current, row.draft_aspects)) {
+      setError("The form has edits. Use Save correction to keep edits, or Reset form to draft before approving the original draft.");
+      return;
+    }
+    var draft = clone(row.draft_aspects);
+    state.forms[rid] = clone(draft);
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "approved", aspects: clone(draft), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("save-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var aspects = readAspectsFromDom();
+    state.forms[rid] = clone(aspects);
+    saveState();
+    var err = validateAspects(aspects, row);
+    if (err) { setError(err); return; }
+    if (sameAspects(aspects, row.draft_aspects)) {
+      setError("This form still matches the draft. Use Approve as-is if it is correct.");
+      return;
+    }
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "corrected", aspects: clone(aspects), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("unsure-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var aspects = readAspectsFromDom();
+    state.forms[rid] = clone(aspects);
+    saveState();
+    var err = validateAspects(aspects, row);
+    if (err) { setError(err); return; }
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "unsure", aspects: clone(aspects), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("reset-all-btn").addEventListener("click", function () {
+    if (!window.confirm("Clear all decisions, edits, and notes from this browser? This cannot be undone.")) return;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+    resetToDefaults();
+    saveState();
+    renderAll();
+  });
+
+  exportBtn.addEventListener("click", function () {
+    var counts = getCounts();
+    if (counts.pending !== 0) {
+      setError("Complete all " + DATA.rows.length + " rows before exporting (" + counts.pending + " pending).");
+      return;
+    }
+    var decisions = DATA.rows.map(function (row) {
+      var d = state.decisions[row.review_id];
+      return {
+        review_id: row.review_id,
+        decision: d.decision,
+        aspects: d.aspects.map(function (a) {
+          return { aspect: a.aspect, sentiment: a.sentiment, evidence: a.evidence, confidence: a.confidence, note: (a.note || "").trim() };
+        }),
+        reviewer_note: (state.notes[row.review_id] || "").trim()
+      };
+    });
+    var payload = {
+      schema_version: "t013_test_audit_response_v1",
+      task: DATA.task,
+      sample_version: DATA.sample_version,
+      sample_sha256: DATA.sample_sha256,
+      reviewer_id: DATA.reviewer_id,
+      reviewer_languages: DATA.reviewer_languages.slice(),
+      reviewer_role: DATA.reviewer_role,
+      exported_at: new Date().toISOString(),
+      decisions: decisions
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "test_audit_student_01.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setError("");
+    window.alert("Response exported as test_audit_student_01.json. Save it at data/annotation/audit/responses/test_audit_student_01.json and tell the assistant it is ready.");
+  });
+
+  document.getElementById("meta").textContent = DATA.task + " · " + DATA.sample_version + " · Reviewer: " + DATA.reviewer_id + " · " + DATA.rows.length + " test reviews · languages: " + DATA.reviewer_languages.join(", ");
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "task": "TASK 013",
+  "audit_version": "t013_test_audit_v1",
+  "sample_version": "t013_test_audit_v1",
+  "reviewer_id": "student_01",
+  "reviewer_role": "single_student_reviewer",
+  "reviewer_languages": [
+    "am",
+    "om",
+    "mixed"
+  ],
+  "sample_sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5",
+  "response_sha256": "40f2e51418614276716096d199b653b8d14eb7939bcc6bdc939a00c112161036",
+  "response_exported_at": "2026-12-26T09:44:36.424Z",
+  "decisions": {
+    "sample": 60,
+    "approved": 29,
+    "corrected": 25,
+    "unsure": 6,
+    "verified_for_metrics": 54
+  },
+  "by_language": {
+    "am": {
+      "sample": 45,
+      "approved": 23,
+      "corrected": 17,
+      "unsure": 5,
+      "verified_for_metrics": 40,
+      "draft_aspect_rows": 45,
+      "final_aspect_rows": 57,
+      "verified_final_aspect_rows": 55,
+      "changed_rows": 17
+    },
+    "om": {
+      "sample": 8,
+      "approved": 2,
+      "corrected": 6,
+      "unsure": 0,
+      "verified_for_metrics": 8,
+      "draft_aspect_rows": 4,
+      "final_aspect_rows": 9,
+      "verified_final_aspect_rows": 9,
+      "changed_rows": 6
+    },
+    "mixed": {
+      "sample": 7,
+      "approved": 4,
+      "corrected": 2,
+      "unsure": 1,
+      "verified_for_metrics": 6,
+      "draft_aspect_rows": 7,
+      "final_aspect_rows": 9,
+      "verified_final_aspect_rows": 9,
+      "changed_rows": 2
+    }
+  },
+  "by_selection_group": {
+    "mandatory_low_confidence_and_rare_aspect": {
+      "sample": 1,
+      "approved": 0,
+      "corrected": 1,
+      "unsure": 0,
+      "verified_for_metrics": 1
+    },
+    "mandatory_low_confidence": {
+      "sample": 22,
+      "approved": 12,
+      "corrected": 8,
+      "unsure": 2,
+      "verified_for_metrics": 20
+    },
+    "mandatory_rare_aspect": {
+      "sample": 19,
+      "approved": 16,
+      "corrected": 3,
+      "unsure": 0,
+      "verified_for_metrics": 19
+    },
+    "core_no_aspect": {
+      "sample": 18,
+      "approved": 1,
+      "corrected": 13,
+      "unsure": 4,
+      "verified_for_metrics": 14
+    }
+  },
+  "aspect_presence": {
+    "draft_with_aspect": 42,
+    "draft_no_aspect": 18,
+    "final_with_aspect": 55,
+    "final_no_aspect": 5,
+    "verified_with_aspect": 53,
+    "verified_no_aspect": 1
+  },
+  "aspect_rows": {
+    "draft_total": 56,
+    "final_total": 75,
+    "verified_final_total": 73,
+    "draft_by_aspect": {
+      "app_performance": 9,
+      "customer_service": 9,
+      "delivery_experience": 3,
+      "other": 8,
+      "payment_experience": 3,
+      "product_quality": 2,
+      "reliability": 3,
+      "security": 4,
+      "transaction_speed": 9,
+      "ui": 6
+    },
+    "final_by_aspect": {
+      "app_performance": 8,
+      "customer_service": 9,
+      "delivery_experience": 3,
+      "other": 9,
+      "payment_experience": 5,
+      "product_quality": 15,
+      "reliability": 4,
+      "security": 4,
+      "transaction_speed": 9,
+      "ui": 9
+    },
+    "verified_final_by_aspect": {
+      "app_performance": 8,
+      "customer_service": 9,
+      "delivery_experience": 3,
+      "other": 9,
+      "payment_experience": 4,
+      "product_quality": 15,
+      "reliability": 3,
+      "security": 4,
+      "transaction_speed": 9,
+      "ui": 9
+    },
+    "draft_by_sentiment": {
+      "negative": 24,
+      "neutral": 11,
+      "positive": 21
+    },
+    "final_by_sentiment": {
+      "negative": 31,
+      "neutral": 9,
+      "positive": 35
+    }
+  },
+  "change_category_counts": {
+    "aspect_added": 19,
+    "aspect_remapped": 2,
+    "confidence_changed": 7,
+    "evidence_changed": 2,
+    "no_change": 35,
+    "sentiment_changed": 2
+  },
+  "reviewer_notes_present": 1,
+  "limitations": [
+    "Single student reviewer; no independent second review, adjudication, or inter-annotator agreement.",
+    "Sample is enriched for low-confidence and rare-aspect cases; not a prevalence-representative error estimate for all 463 test reviews.",
+    "Unsure rows remain unverified and are excluded from verified_for_metrics statistics.",
+    "Optional reviewer_note fields are for audit context only and are not model labels."
+  ],
+  "sample_manifest_sha256": "721c23f87bc21ef9fc1989a924bdd28de0123b34f4650a0b176f326e0b16946a",
+  "schema_notes": {
+    "verified_definition": "decision in {approved, corrected}; unsure is excluded",
+    "audit_scope": "single student audit of 60 test reviews; not native-speaker gold_v1"
+  }
+}

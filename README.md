@@ -20,9 +20,10 @@ Current repository scope: data collection, cleaning/language ID, external
 benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, a
 deterministic frozen ABSA train/validation/test split manifest, an
 embedding-resized AfriBERTa checkpoint, a full-pool one-epoch MLM-adapted
-checkpoint, and custom ABSA aspect/sentiment heads evaluated on draft labels
-using the validation split. Frozen-test evaluation, native-speaker label
-review, and deployment remain **planned but not yet implemented**.
+checkpoint, custom ABSA aspect/sentiment heads evaluated on draft labels using
+the validation split, and a **single-student audit of 60 test reviews** (not a
+native-speaker gold set). Frozen-test evaluation, remaining label cleanup, and
+deployment remain **planned but not yet implemented**.
 
 | Task | Description | Status |
 |---|---|---|
@@ -39,7 +40,8 @@ review, and deployment remain **planned but not yet implemented**.
 | TASK 010 | AfriBERTa embedding resize to 70,298 tokens (Step 6) | Completed — committed |
 | TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — awaiting review |
 | TASK 012 | Custom ABSA aspect/per-aspect sentiment heads (Step 8) | Completed — awaiting review |
-| Next stages | Frozen-test evaluation, native-speaker review, Gradio | Planned — not implemented |
+| TASK 013 | Single-student audit of 60 test labels (`student_01`) | Completed — awaiting review |
+| Next stages | Evaluation on audited/frozen test, remaining label cleanup, Gradio | Planned — not implemented |
 
 ## Project Structure
 
@@ -58,7 +60,8 @@ review, and deployment remain **planned but not yet implemented**.
 │   ├── t010_embedding_resize.toml # Resize model/tokenizer/output contract
 │   ├── t010a_split.toml   # ABSA split ratios/seed/version and checks
 │   ├── t011_mlm_adaptation.toml # MLM data selection, masks, training budget
-│   └── t012_absa_heads.toml # ABSA custom heads, data contract, training/reporting
+│   ├── t012_absa_heads.toml # ABSA custom heads, data contract, training/reporting
+│   └── t013_test_audit.toml # Test-audit sample contract, hashes, outputs
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -68,16 +71,16 @@ review, and deployment remain **planned but not yet implemented**.
 │   ├── processed/
 │   │   ├── play/          # cleaned Play reviews + LID audit (tracked)
 │   │   └── external/      # auxiliary am/om corpus (gitignored)
-│   ├── annotation/        # TASK 008 pool + assistant_draft ABSA labels
+│   ├── annotation/        # TASK 008 pool/labels + TASK 013 test audit
 │   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…11_)
-│   └── annotation/        # guidelines + annotation report
+│   ├── research/          # reports numbered in task order (01_…12_)
+│   └── annotation/        # guidelines, annotation report, test-audit protocol
 ├── models/                # local gitignored checkpoints (resized, MLM, ABSA heads)
 ├── runs/                  # local gitignored TensorBoard events and run artifacts
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t012)
+└── scripts/               # scripts numbered in task order (t002_…t013)
 ```
 
 ## Setup
@@ -149,6 +152,30 @@ Labels are `assistant_draft` / `pending_review`, **not ground truth**; review
 before model training. Guidelines and audit: `docs/annotation/guidelines.md`,
 `docs/annotation/annotation_report.md`. External benchmark rows are not
 annotated for ABSA.
+
+### Test label audit — TASK 013 (writes `data/annotation/audit/`)
+
+A single student (`student_01`) reviewed a deterministic 60-review sample of
+the frozen `test` split: 42 mandatory low-confidence/rare-aspect cases plus 18
+no-aspect reviews (45 `am` / 8 `om` / 7 `mixed`). This is a **single-student
+audit**, not native-speaker gold; the sample is hard-case enriched, 6 rows are
+`unsure`, and 403 test reviews remain un-audited draft labels.
+
+```bash
+.venv/bin/python scripts/t013_test_audit.py prepare
+.venv/bin/python scripts/t013_test_audit.py validate-response
+.venv/bin/python scripts/t013_test_audit.py build
+.venv/bin/python scripts/t013_test_audit.py check
+```
+
+Decisions: **29 approved / 25 corrected / 6 unsure**; **54 verified** for
+metrics. Draft aspect rows changed from 56 to 75. Built artifacts include the
+reviewed subset, changelog, statistics, and integrity manifest. A notable
+caveat is the large increase in `product_quality` (2 → 15, including 9
+additions on core no-aspect rows), preserved as recorded but flagged for later
+guideline/taxonomy review. Protocol and results:
+`docs/annotation/test_audit_protocol.md` and
+`docs/research/12_test_audit.md`.
 
 ### Stage 1 (external) — Amharic/Oromo benchmark data (writes `data/external/`)
 
@@ -258,5 +285,7 @@ end-to-end pair macro F1 `0.2020`. Tuned thresholds raise aspect macro F1 to
 `0.4014` and pair macro F1 to `0.2292`, but are optimistic because they were
 tuned on the same validation split. `validate` passed all 174 checks; checkpoint
 and TensorBoard artifacts are local/gitignored under `models/t012_absa_heads/`
-and `runs/t012_absa/`. Details: `docs/research/11_absa_heads.md`. Frozen-test
-evaluation, native-speaker review, and Gradio deployment remain planned.
+and `runs/t012_absa/`. Details: `docs/research/11_absa_heads.md`. TASK 013 adds
+a single-student audit of 60 test labels above; final evaluation on the audited
+subset/frozen test, remaining label cleanup, and Gradio deployment remain
+planned.

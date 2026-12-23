@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASK 013 — Test Label Audit</title>
+<style>
+:root {
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #18212f;
+  --muted: #5d6b7c;
+  --line: #dce3eb;
+  --accent: #1565c0;
+  --approve: #1b7f4b;
+  --correct: #0b6b8a;
+  --unsure: #9a6400;
+  --danger: #a12828;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); padding: 14px 20px; box-shadow: 0 2px 8px rgba(15, 30, 50, 0.05); }
+header h1 { margin: 0 0 4px; font-size: 1.25rem; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.notice { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--accent); background: #eef5ff; font-size: 0.9rem; }
+.progress-wrap { margin-top: 10px; height: 10px; border-radius: 99px; background: #e6ebf1; overflow: hidden; }
+.progress-bar { height: 100%; width: 0; background: var(--accent); transition: width 120ms ease; }
+.progress-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 8px; font-size: 0.9rem; }
+.actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.approve { background: var(--approve); border-color: var(--approve); color: #fff; }
+button.correct { background: var(--correct); border-color: var(--correct); color: #fff; }
+button.unsure { background: var(--unsure); border-color: var(--unsure); color: #fff; }
+button.danger { color: var(--danger); }
+main { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; padding: 16px 20px 40px; align-items: start; }
+aside, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+aside { position: sticky; top: 205px; max-height: calc(100vh - 235px); overflow: auto; }
+aside h2 { margin: 0 0 8px; font-size: 1rem; }
+.nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.nav-btn { padding: 7px 0; font-size: 0.82rem; border-radius: 6px; }
+.nav-btn.pending { background: #f1f4f7; }
+.nav-btn.approved { background: #e1f4e9; border-color: var(--approve); color: #0d4c2d; }
+.nav-btn.corrected { background: #e0f2f7; border-color: var(--correct); color: #064354; }
+.nav-btn.unsure { background: #fff1d6; border-color: var(--unsure); color: #664100; }
+.nav-btn.current { outline: 3px solid var(--accent); outline-offset: 1px; font-weight: 700; }
+.card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-title { font-size: 1.1rem; font-weight: 700; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.8rem; background: #eef2f6; color: var(--muted); margin-left: 6px; }
+.badge.approved { background: #e1f4e9; color: #0d4c2d; }
+.badge.corrected { background: #e0f2f7; color: #064354; }
+.badge.unsure { background: #fff1d6; color: #664100; }
+.text-block { margin: 10px 0; }
+.text-block h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.review-text { padding: 10px 12px; border-radius: 8px; background: #f7f9fb; border: 1px solid var(--line); font-size: 1.05rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.draft-summary { font-size: 0.9rem; color: var(--muted); margin: 8px 0 10px; }
+.aspect-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0; background: #fbfcfd; }
+.aspect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+.field.wide { grid-column: 1 / -1; }
+.field input, .field select, textarea { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
+.field input, .field select { font-size: 0.92rem; }
+.no-aspects { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); margin: 8px 0; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.error-box { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #fff0f0; border: 1px solid #efb6b6; color: #7d1b1b; white-space: pre-wrap; }
+.hint { color: var(--muted); font-size: 0.86rem; margin: 6px 0; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.row-actions .spacer { flex: 1 1 auto; }
+.note-field { margin-top: 10px; }
+.small { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+  aside { position: static; max-height: none; order: 2; }
+  .field-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>TASK 013 — Test Label Audit</h1>
+  <div class="meta" id="meta"></div>
+  <div class="notice"><strong>Model predictions are not shown.</strong> Judge each review from the text and <code>docs/annotation/guidelines.md</code>. Evidence must be an exact substring of the original or normalized text. Use <strong>Unsure</strong> rather than guessing, especially for unclear Afaan Oromoo or mixed text. Progress is saved only in this browser; export when all rows are decided.</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="progress-row">
+    <span id="progress-text">Loading…</span>
+    <div class="actions">
+      <button type="button" id="export-btn" class="primary" disabled>Export response JSON</button>
+      <button type="button" id="reset-all-btn" class="danger">Reset local progress</button>
+    </div>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Reviews</h2>
+    <div class="small">Click a number to jump. Grey = pending, green = approved, blue = corrected, amber = unsure.</div>
+    <div class="nav-grid" id="nav-grid" style="margin-top: 10px;"></div>
+  </aside>
+  <section class="panel">
+    <div id="card" hidden>
+      <div class="card-head">
+        <div>
+          <span class="card-title" id="row-title"></span>
+          <span class="badge" id="lang-badge"></span>
+          <span class="badge" id="app-badge"></span>
+        </div>
+        <span class="badge" id="decision-badge"></span>
+      </div>
+      <div class="text-block">
+        <h3>Original review text</h3>
+        <div class="review-text" id="review-text" dir="auto"></div>
+      </div>
+      <div class="text-block" id="normalized-wrap">
+        <h3>Normalized text</h3>
+        <div class="review-text" id="normalized-text" dir="auto"></div>
+      </div>
+      <div class="draft-summary" id="draft-summary"></div>
+      <div id="aspect-list"></div>
+      <div class="no-aspects" id="no-aspects" hidden>No aspects in this form. Keep empty only if the review evaluates no feature/aspect.</div>
+      <div class="inline-actions">
+        <button type="button" id="add-aspect-btn">+ Add aspect</button>
+        <button type="button" id="reset-row-btn">Reset form to draft</button>
+      </div>
+      <div class="hint">Evidence must be copied exactly from the review text. A review can have 0–10 unique aspects; each aspect gets one sentiment.</div>
+      <div class="error-box" id="error-box" role="alert" hidden></div>
+      <label class="field note-field">Reviewer note (optional, max 1000 characters)
+        <textarea id="reviewer-note" rows="2" maxlength="1000"></textarea>
+      </label>
+      <div class="row-actions">
+        <button type="button" id="prev-btn">← Previous</button>
+        <button type="button" id="approve-btn" class="approve">Approve as-is</button>
+        <button type="button" id="save-btn" class="correct">Save correction</button>
+        <button type="button" id="unsure-btn" class="unsure">Unsure</button>
+        <button type="button" id="next-btn">Next →</button>
+      </div>
+      <div class="hint" id="decision-help"></div>
+    </div>
+    <div id="load-error" class="error-box" hidden></div>
+  </section>
+</main>
+<script id="audit-data" type="application/json">{"schema_version":"t013_test_audit_sheet_v1","task":"TASK 013","sample_version":"t013_test_audit_v1","sample_sha256":"87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5","reviewer_id":"student_01","reviewer_role":"single_student_reviewer","reviewer_languages":["am","om","mixed"],"aspects":["ui","transaction_speed","reliability","customer_service","security","payment_experience","app_performance","delivery_experience","product_quality","other"],"sentiments":["positive","negative","neutral"],"confidences":["high","medium","low"],"rows":[{"sheet_index":1,"review_id":"19024d82-9768-436a-855c-e8be8d5b8b4b","application":"telebirr","language":"am","review_text":"ያበደ ነው ብሬን አስጨረሱኝ 😂😂😂","normalized_text":"ያበደ ነው ብሬን አስጨረሱኝ 😂😂😂","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"ያበደ ነው","confidence":"low","note":"loan"}]},{"sheet_index":2,"review_id":"6bdc1de1-3ec5-4504-912a-cffac6ee04b7","application":"awashbirr","language":"om","review_text":"Mobaayil baankiingiin Baankii Awaash baay'ee namatti tola, baay'ee mijataa fi ariitiidhaan maallaqa gara iddoo barbaadameetti daddabarsuuf kan nama gargaaruudha, nagahees download gochuuf waan mijataa taheef baay'ee namatti tola","normalized_text":"mobaayil baankiingiin baankii awaash baay'ee namatti tola, baay'ee mijataa fi ariitiidhaan maallaqa gara iddoo barbaadameetti daddabarsuuf kan nama gargaaruudha, nagahees download gochuuf waan mijataa taheef baay'ee namatti tola","draft_aspects":[{"aspect":"transaction_speed","sentiment":"positive","evidence":"ariitiidhaan maallaqa gara iddoo barbaadameetti daddabarsuuf kan nama gargaaruudha","confidence":"high","note":""},{"aspect":"app_performance","sentiment":"positive","evidence":"download gochuuf waan mijataa taheef","confidence":"medium","note":""}]},{"sheet_index":3,"review_id":"a492c617-efd4-469f-8854-169233ae09c0","application":"boa_mobile","language":"mixed","review_text":"It doesnt send birr immediately to anything","normalized_text":"it doesnt send birr immediately to anything","draft_aspects":[{"aspect":"transaction_speed","sentiment":"negative","evidence":"doesnt send birr immediately","confidence":"high","note":""}]},{"sheet_index":4,"review_id":"63b740a9-63fa-44bc-a6b9-00702212ec74","application":"cbe","language":"am","review_text":"መዘመን የማይችል ድንክ ባንክ። በቃ ሁሉንም ነገር እጅግ በተንዛዛ አካሔድ ለመስራት የሚፈልግ፣ ከቢዝነስ ይልቅ ፖለቲካ ያጠቃው Backward ! Even ጥቃቅን ችግሮችን ለማስተካከል ብዙ ጊዜን የሚያቃጥል ባንክ ፤ Online ማስተካከያዎች የሌሉት እና ህንፃ ብቻ...!","normalized_text":"መዘመን የማይችል ድንክ ባንክ. በቃ ሁሉንም ነገር እጅግ በተንዛዛ አካሄድ ለመስራት የሚፈልግ, ከቢዝነስ ይልቅ ፖለቲካ ያጠቃው Backward ! Even ጥቃቅን ችግሮችን ለማስተካከል ብዙ ጊዜን የሚያቃጥል ባንክ ; Online ማስተካከያዎች የሌሉት እና ህንጻ ብቻ...!","draft_aspects":[{"aspect":"customer_service","sentiment":"negative","evidence":"ችግሮችን ለማስተካከል ብዙ ጊዜን የሚያቃጥል","confidence":"medium","note":""},{"aspect":"app_performance","sentiment":"negative","evidence":"Online ማስተካከያዎች የሌሉት","confidence":"medium","note":""}]},{"sheet_index":5,"review_id":"908f47f0-733e-4096-befc-9c575142bbf6","application":"cbe","language":"am","review_text":"ጥሩ አፕልኬሽን ነው ። ተጨማሪ የዲጂታል ከረንሲዎችን ማስተናገድ እንዲችል ቢሆን ደግሞ ጥሩ ነበር።","normalized_text":"ጥሩ አፕልኬሽን ነው . ተጨማሪ የዲጂታል ከረንሲዎችን ማስተናገድ እንዲችል ቢሆን ደግሞ ጥሩ ነበር.","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"ተጨማሪ የዲጂታል ከረንሲዎችን","confidence":"low","note":"digital currency"}]},{"sheet_index":6,"review_id":"698176b2-972a-4145-8f74-f9127175e824","application":"cbebirr_plus","language":"am","review_text":"ፅቡቅ","normalized_text":"ጽቡቅ","draft_aspects":[]},{"sheet_index":7,"review_id":"e8e390d5-aebc-44d9-87f4-59a87c2c97b2","application":"telebirr","language":"am","review_text":"እጅግ በጣም ጥሩ እና ፈጣን","normalized_text":"እጅግ በጣም ጥሩ እና ፈጣን","draft_aspects":[{"aspect":"transaction_speed","sentiment":"positive","evidence":"ፈጣን","confidence":"medium","note":""}]},{"sheet_index":8,"review_id":"a21027ea-d072-4afe-91ca-0f99d4e11270","application":"telebirr","language":"am","review_text":"ቀላል ፈጣን","normalized_text":"ቀላል ፈጣን","draft_aspects":[{"aspect":"app_performance","sentiment":"positive","evidence":"ቀላል ፈጣን","confidence":"low","note":""}]},{"sheet_index":9,"review_id":"549fd79b-4f58-4aef-8b21-26d7dce3835c","application":"wegagen","language":"am","review_text":"ፈጥኖ ደረሽ የልብ ከልብ መፍትሄ","normalized_text":"ፈጥኖ ደረሽ የልብ ከልብ መፍትሄ","draft_aspects":[{"aspect":"customer_service","sentiment":"positive","evidence":"ፈጥኖ ደረሽ የልብ ከልብ መፍትሄ","confidence":"medium","note":""}]},{"sheet_index":10,"review_id":"3d27f0fa-78fc-4de7-bacc-5f656b973c86","application":"awashbirr","language":"om","review_text":"Baankiin Awaash filannookoo yeroo hundaati naaf jiraadhaa","normalized_text":"baankiin awaash filannookoo yeroo hundaati naaf jiraadhaa","draft_aspects":[]},{"sheet_index":11,"review_id":"d84bfb45-5ee0-4cde-9dc5-b1452cbfc57c","application":"telebirr","language":"am","review_text":"be telebirr derja betam yewered app new tolo bistekakel elalew ......ke ke denenet akoya kehone two stup varfication madereg yechalal","normalized_text":"be telebirr derja betam yewered app new tolo bistekakel elalew ......ke ke denenet akoya kehone two stup varfication madereg yechalal","draft_aspects":[{"aspect":"app_performance","sentiment":"negative","evidence":"betam yewered app new","confidence":"low","note":""}]},{"sheet_index":12,"review_id":"c87c00a6-8e8e-48d6-ad6a-c616d89df89b","application":"cbe","language":"mixed","review_text":"በጣም አሪፍ Application ነው።","normalized_text":"በጣም አሪፍ Application ነው.","draft_aspects":[]},{"sheet_index":13,"review_id":"dbf6d26e-9a99-4475-97d3-2423ab69d519","application":"cbebirr_plus","language":"mixed","review_text":"የበፊቱን አጥፍቼ አዲሱን v2.2 ከጫንኩ በኋላ ስልክ ጠይቆ ሳስገባ ይህን ሜሴጅ ነው የሚያመጣው ይህን አስተካክሉት 951 ደውዬ አራሱ አነሱም ማስተካከል አልቻሉም \"duplicate active device,the phone number you specifid already activated cbebirr app on a device. call 951 to deactivate\"","normalized_text":"የበፊቱን አጥፍቼ አዲሱን v2.2 ከጫንኩ በኋላ ስልክ ጠይቆ ሳስገባ ይህን ሜሴጅ ነው የሚያመጣው ይህን አስተካክሉት 951 ደውዬ አራሱ አነሱም ማስተካከል አልቻሉም \"duplicate active device,the phone number you specifid already activated cbebirr app on a device. call 951 to deactivate\"","draft_aspects":[{"aspect":"app_performance","sentiment":"negative","evidence":"duplicate active device","confidence":"high","note":""},{"aspect":"customer_service","sentiment":"negative","evidence":"951 ደውዬ አራሱ አነሱም ማስተካከል አልቻሉም","confidence":"medium","note":""}]},{"sheet_index":14,"review_id":"3da42b6c-e22f-48fa-b212-5704d8d1a647","application":"telebirr","language":"am","review_text":"Leba hula","normalized_text":"leba hula","draft_aspects":[]},{"sheet_index":15,"review_id":"2823f87b-2fa4-4804-9d77-9f62883896d7","application":"telebirr","language":"am","review_text":"የማረጋገጫ ኮድ ስትልኩልን እራሱ እንዲገባ ብታረጉልን በጣም ደስ ዪለናል","normalized_text":"የማረጋገጫ ኮድ ስትልኩልን እራሱ እንዲገባ ብታረጉልን በጣም ደስ ዪለናል","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"እራሱ እንዲገባ","confidence":"low","note":"OTP autofill"}]},{"sheet_index":16,"review_id":"ed85734f-55c0-4602-8ce2-c995a6fc943a","application":"mpesa","language":"am","review_text":"ፊጥነታቹ በጣም አርፊ ነዉ በዚዉ ቃጥሉባት","normalized_text":"ፊጥነታቹ በጣም አርፊ ነዉ በዚዉ ቃጥሉባት","draft_aspects":[{"aspect":"transaction_speed","sentiment":"positive","evidence":"ፊጥነታቹ በጣም አርፊ ነዉ","confidence":"high","note":""}]},{"sheet_index":17,"review_id":"074bc6f5-2710-4d1d-b3b4-e17bc1ff1fd2","application":"cbe","language":"am","review_text":"ጥሩ ነው በዚሁ ቀጥሉበት።","normalized_text":"ጥሩ ነው በዚሁ ቀጥሉበት.","draft_aspects":[]},{"sheet_index":18,"review_id":"16afcbe2-1e98-4661-8cd4-72c9275e6ea4","application":"ebirr","language":"om","review_text":"maashaa allaah irraa nuuf haa taasisu","normalized_text":"maashaa allaah irraa nuuf haa taasisu","draft_aspects":[]},{"sheet_index":19,"review_id":"93a1644c-2245-4728-9fe8-931e8ac8e278","application":"cbe","language":"am","review_text":"ብዙም ፈጣን አደለም ያስበላል ፍጥነቱ ያናደኛል በጣም.... እና ቢስተካከል መልካም ነዉ","normalized_text":"ብዙም ፈጣን አደለም ያስበላል ፍጥነቱ ያናደኛል በጣም.... እና ቢስተካከል መልካም ነዉ","draft_aspects":[{"aspect":"transaction_speed","sentiment":"negative","evidence":"ፍጥነቱ ያናደኛል","confidence":"high","note":""}]},{"sheet_index":20,"review_id":"3ce7b22d-9ad1-4b27-a325-c340c7b82012","application":"jiji","language":"am","review_text":"Yemiberetata ena arif neger new gin delivery teblo sold yehonutn negeroch mawtat bilemed tru new","normalized_text":"yemiberetata ena arif neger new gin delivery teblo sold yehonutn negeroch mawtat bilemed tru new","draft_aspects":[{"aspect":"delivery_experience","sentiment":"negative","evidence":"delivery teblo sold yehonutn negeroch mawtat bilemed","confidence":"low","note":""}]},{"sheet_index":21,"review_id":"1d72a6fe-3535-4b4e-8df7-973b0c3d9e79","application":"jiji","language":"am","review_text":"አገልግሎታችሁ እና የምታቀርቡት ምርት በጣም ምርጥ ነው። ዋጋው ግን ትንሽ የተጋነነ ይመስላል። ይሁን እንጂ ከሌሎች አንፃር አሪፍ ነው።","normalized_text":"አገልግሎታችሁ እና የምታቀርቡት ምርት በጣም ምርጥ ነው. ዋጋው ግን ትንሽ የተጋነነ ይመስላል. ይሁን እንጂ ከሌሎች አንጻር አሪፍ ነው.","draft_aspects":[{"aspect":"customer_service","sentiment":"positive","evidence":"አገልግሎታችሁ","confidence":"medium","note":""},{"aspect":"product_quality","sentiment":"positive","evidence":"የምታቀርቡት ምርት በጣም ምርጥ ነው","confidence":"medium","note":""},{"aspect":"other","sentiment":"negative","evidence":"ዋጋው ግን ትንሽ የተጋነነ ይመስላል","confidence":"medium","note":"pricing"}]},{"sheet_index":22,"review_id":"aeb76580-261f-4542-bc7e-50be66c0b79b","application":"cbebirr_plus","language":"mixed","review_text":"The Commercial Bank of Ethiopia is a very ugly and shameful institution that should not be mentioned in Ethiopia. እጅግ በጣም አስቀያሚ እና አሳፋሪ በኢትዮጵያ ስም መጠራት የሌለበት ነው የኢትዮጵያ ንግድ ባንክ","normalized_text":"The Commercial Bank of Ethiopia is a very ugly and shameful institution that should not be mentioned in Ethiopia. እጅግ በጣም አስቀያሚ እና አሳፋሪ በኢትዮጵያ ስም መጠራት የሌለበት ነው የኢትዮጵያ ንግድ ባንክ","draft_aspects":[]},{"sheet_index":23,"review_id":"964d85b1-21e8-4ed8-91ea-5f8ae830e483","application":"telebirr","language":"am","review_text":"ኣህመድኢብራሂም:አሊ","normalized_text":"ኣህመድኢብራሂም:አሊ","draft_aspects":[]},{"sheet_index":24,"review_id":"b9411b3f-190c-4aaa-a026-3bcf97fbf2fc","application":"gari","language":"am","review_text":"አጭበርባሪ ናቸው ክፍያ ከከፈልን በኋላ ርሲት ላኩ ይላሉ ከተላከ በኋላም በተደጋጋሚ ርሲት በመጠየቅ ማሰልቸት ነው ስራቸው they are scammers don't use it !!!!","normalized_text":"አጭበርባሪ ናቸው ክፍያ ከከፈልን በኋላ ርሲት ላኩ ይላሉ ከተላከ በኋላም በተደጋጋሚ ርሲት በመጠየቅ ማሰልቸት ነው ስራቸው they are scammers don't use it !!!!","draft_aspects":[{"aspect":"security","sentiment":"negative","evidence":"አጭበርባሪ ናቸው","confidence":"high","note":""},{"aspect":"customer_service","sentiment":"negative","evidence":"በተደጋጋሚ ርሲት በመጠየቅ ማሰልቸት ነው","confidence":"medium","note":""}]},{"sheet_index":25,"review_id":"1a5d8308-5e8b-4c95-bf96-7c29e055a9fd","application":"telebirr","language":"om","review_text":"Baayyee itti gammadeera","normalized_text":"baayyee itti gammadeera","draft_aspects":[]},{"sheet_index":26,"review_id":"a68150c7-e35b-4938-b642-26e360e950f0","application":"jiji","language":"am","review_text":"Mert app nw hulunm nager ezeh lay masatem magnate betam Kalal nw","normalized_text":"mert app nw hulunm nager ezeh lay masatem magnate betam kalal nw","draft_aspects":[{"aspect":"ui","sentiment":"positive","evidence":"betam Kalal nw","confidence":"low","note":""}]},{"sheet_index":27,"review_id":"ce1c41fe-5f0d-4cfc-a33d-9eeb3424da7c","application":"boa_apollo","language":"am","review_text":"አሪፍ ነው ግን ደግሞ ለስራ የሚሆን ቢሆን ጥሩ ነው","normalized_text":"አሪፍ ነው ግን ደግሞ ለስራ የሚሆን ቢሆን ጥሩ ነው","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"ለስራ የሚሆን ቢሆን ጥሩ ነው","confidence":"low","note":"business use"}]},{"sheet_index":28,"review_id":"138ac944-f67c-4dc7-b376-c13c0a438b7b","application":"mpesa","language":"mixed","review_text":"500mb ዋው","normalized_text":"500mb ዋው","draft_aspects":[]},{"sheet_index":29,"review_id":"e644f728-fed2-413d-bbf4-d89e531db90e","application":"telebirr","language":"am","review_text":"በጣም አርፍ ንው","normalized_text":"በጣም አርፍ ንው","draft_aspects":[]},{"sheet_index":30,"review_id":"70799d35-d14e-4ab3-9954-7c3c58e574be","application":"cbe","language":"am","review_text":"ምርጥ አልፎ አልፎ ......","normalized_text":"ምርጥ አልፎ አልፎ ......","draft_aspects":[{"aspect":"app_performance","sentiment":"neutral","evidence":"ምርጥ አልፎ አልፎ","confidence":"low","note":""}]},{"sheet_index":31,"review_id":"50f46eb6-e3e6-4d32-8d6e-dd0e651a887e","application":"mpesa","language":"om","review_text":"baay'een jaalladha isin waliin gara fula duraatti","normalized_text":"baay'een jaalladha isin waliin gara fula duraatti","draft_aspects":[]},{"sheet_index":32,"review_id":"d23982e9-d31c-4b1b-b961-d6ecf47b729d","application":"cbebirr_plus","language":"am","review_text":"ቶሎ አይውድም","normalized_text":"ቶሎ አይውድም","draft_aspects":[{"aspect":"transaction_speed","sentiment":"negative","evidence":"ቶሎ አይውድም","confidence":"medium","note":""}]},{"sheet_index":33,"review_id":"700bd840-7e5b-4fcd-ad6c-726039287760","application":"telebirr","language":"am","review_text":"የኢቲዮቴሌኮም ጨዋታ","normalized_text":"የኢቲዮቴሌኮም ጨዋታ","draft_aspects":[]},{"sheet_index":34,"review_id":"b34d71f7-df8c-48c8-b3f8-17b713fb8fdb","application":"telebirr","language":"am","review_text":"ሁልጊዜ ትክክለኛ መልስ ይስጡ ወይም ግንኙነቱ እንዳይቋረጥ እንጂ በአማርኛ ቋንቋ ትርጉም URL","normalized_text":"ሁልጊዜ ትክክለኛ መልስ ይስጡ ወይም ግንኙነቱ እንዳይቋረጥ እንጂ በአማርኛ ቋንቋ ትርጉም URL","draft_aspects":[{"aspect":"ui","sentiment":"neutral","evidence":"በአማርኛ ቋንቋ ትርጉም","confidence":"low","note":""}]},{"sheet_index":35,"review_id":"c23754d1-d703-4059-a886-d396a111180d","application":"mpesa","language":"am","review_text":"ይህ አፕሊኬሽን የዕለት ተዕለት የገንዘብ ዝውውርን በጣም ቀላልና የተመቸ አድርጎታል። አስተማማኝና ፈጣን አገልግሎት ይሰጠኛል። ለሳፋሪኮም ኢትዮጵያ ደንበኞች በጣም ጠቃሚ ነው","normalized_text":"ይህ አፕሊኬሽን የእለት ተእለት የገንዘብ ዝውውርን በጣም ቀላልና የተመቸ አድርጎታል. አስተማማኝና ፈጣን አገልግሎት ይሰጠኛል. ለሳፋሪኮም ኢትዮጵያ ደንበኞች በጣም ጠቃሚ ነው","draft_aspects":[{"aspect":"payment_experience","sentiment":"positive","evidence":"የገንዘብ ዝውውርን በጣም ቀላልና የተመቸ አድርጎታል","confidence":"high","note":""},{"aspect":"reliability","sentiment":"positive","evidence":"አስተማማኝ","confidence":"high","note":""},{"aspect":"transaction_speed","sentiment":"positive","evidence":"ፈጣን","confidence":"high","note":""}]},{"sheet_index":36,"review_id":"ee67fbbe-15df-4e7e-9ff9-bd14b94a91fe","application":"boa_mobile","language":"am","review_text":"ማስተዋልይርሳው","normalized_text":"ማስተዋልይርሳው","draft_aspects":[]},{"sheet_index":37,"review_id":"2e49c0f7-5725-44a3-a41b-6f4c546783ee","application":"ebirr","language":"mixed","review_text":"The app was great, but if u choose the online option, you will lose money. no one to ask to also. (ገንዘቡም አይሞላም ግን ይቆርጣል)፡፡ The interface is well done and comfortable to use even for newbie(parents). developers please fix it, Its easy.","normalized_text":"The app was great, but if u choose the online option, you will lose money. no one to ask to also. (ገንዘቡም አይሞላም ግን ይቆርጣል)፡፡ The interface is well done and comfortable to use even for newbie(parents). developers please fix it, Its easy.","draft_aspects":[{"aspect":"payment_experience","sentiment":"negative","evidence":"ገንዘቡም አይሞላም ግን ይቆርጣል","confidence":"high","note":""},{"aspect":"ui","sentiment":"positive","evidence":"The interface is well done and comfortable to use","confidence":"high","note":""},{"aspect":"customer_service","sentiment":"negative","evidence":"no one to ask to also","confidence":"medium","note":""}]},{"sheet_index":38,"review_id":"9eaec0ff-a7e3-48b2-a685-8a68b51700c6","application":"telebirr","language":"am","review_text":"ምርጥ ነዉ ቀላል ፈጣን","normalized_text":"ምርጥ ነዉ ቀላል ፈጣን","draft_aspects":[{"aspect":"app_performance","sentiment":"positive","evidence":"ቀላል ፈጣን","confidence":"low","note":""}]},{"sheet_index":39,"review_id":"64f970b4-5013-4d5b-8daf-45785811516b","application":"telebirr","language":"am","review_text":"ነፃ 15 ብር ና70ሜጋባይት","normalized_text":"ነጻ 15 ብር ና70ሜጋባይት","draft_aspects":[{"aspect":"payment_experience","sentiment":"neutral","evidence":"ነፃ 15 ብር","confidence":"low","note":""}]},{"sheet_index":40,"review_id":"9d7ad9aa-0f2e-4cb7-8290-8fdb68fa0e77","application":"mpesa","language":"am","review_text":"እባካችሁን ከዚህ ሌባ ድርጅት እራሳችሁን ጠብቁ ።","normalized_text":"እባካችሁን ከዚህ ሌባ ድርጅት እራሳችሁን ጠብቁ .","draft_aspects":[{"aspect":"security","sentiment":"negative","evidence":"ከዚህ ሌባ ድርጅት እራሳችሁን ጠብቁ","confidence":"low","note":""}]},{"sheet_index":41,"review_id":"1fce37bf-58fd-4e6f-a81b-7708b3c67b39","application":"gari","language":"mixed","review_text":"That so nice but ባይቀየር logo","normalized_text":"That so nice but ባይቀየር logo","draft_aspects":[{"aspect":"ui","sentiment":"neutral","evidence":"ባይቀየር logo","confidence":"low","note":""}]},{"sheet_index":42,"review_id":"382e63f3-047e-41ac-ae53-fd37a02c96ca","application":"telebirr","language":"am","review_text":"Wow betam betam enameseginalen enanite silalachu fetan agelgilot magnget silechalku des bilongal","normalized_text":"wow betam betam enameseginalen enanite silalachu fetan agelgilot magnget silechalku des bilongal","draft_aspects":[{"aspect":"transaction_speed","sentiment":"positive","evidence":"fetan agelgilot","confidence":"medium","note":""}]},{"sheet_index":43,"review_id":"cb08308c-97bb-417c-89cc-116e18b757cc","application":"boa_apollo","language":"am","review_text":"አፖሎ ከሁሉም ይለያል","normalized_text":"አፖሎ ከሁሉም ይለያል","draft_aspects":[]},{"sheet_index":44,"review_id":"bd9821a8-01d5-4592-94b8-6f0e5cab05a6","application":"telebirr","language":"am","review_text":"Yemn safaricom tele birr 👏👏👏","normalized_text":"yemn safaricom tele birr 👏👏👏","draft_aspects":[]},{"sheet_index":45,"review_id":"13aeaf5c-2783-4e51-9679-ca9729c3795d","application":"cbe","language":"am","review_text":"ያለ ዳታ ቢሆን ጥሩ ነው","normalized_text":"ያለ ዳታ ቢሆን ጥሩ ነው","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"ያለ ዳታ ቢሆን ጥሩ ነው","confidence":"low","note":"offline mode"}]},{"sheet_index":46,"review_id":"15caf60d-9dc6-4b74-8f0b-13effdfa5b52","application":"telebirr","language":"am","review_text":"ከተጠቀምኳቸው መተግበሪያወች ግራ የተጋባ መተግበሪያ ነው። ራሱ የሚልከውን የማረጋገጫ ቁጥር መልሶ ተሳስተዋል እያለ የሚያደክም። አይ ቴሌ🤔 ከተከፈተ በሗለ ምርጥ የሆነ አገልግሎት ያለው ቢሆንም :አንድ ጊዜ የሚስጥር ቁጥር ከጠፋ ግን የቴሌ ሰራተኞችን ፍለጋ መዞር ደግድ ነው.. ባጠቃላይ አናድዳችሁኛል 😴","normalized_text":"ከተጠቀምኳቸው መተግበሪያወች ግራ የተጋባ መተግበሪያ ነው. ራሱ የሚልከውን የማረጋገጫ ቁጥር መልሶ ተሳስተዋል እያለ የሚያደክም. አይ ቴሌ🤔 ከተከፈተ በሗለ ምርጥ የሆነ አገልግሎት ያለው ቢሆንም :አንድ ጊዜ የሚስጥር ቁጥር ከጠፋ ግን የቴሌ ሰራተኞችን ፍለጋ መዞር ደግድ ነው.. ባጠቃላይ አናድዳችሁኛል 😴","draft_aspects":[{"aspect":"reliability","sentiment":"negative","evidence":"ራሱ የሚልከውን የማረጋገጫ ቁጥር መልሶ ተሳስተዋል","confidence":"high","note":""},{"aspect":"customer_service","sentiment":"negative","evidence":"የቴሌ ሰራተኞችን ፍለጋ መዞር ደግድ ነው","confidence":"medium","note":""}]},{"sheet_index":47,"review_id":"8fec119b-cd94-473b-b055-21cd2f4afe7a","application":"mpesa","language":"am","review_text":"ሳፋሪ ምቹ","normalized_text":"ሳፋሪ ምቹ","draft_aspects":[{"aspect":"ui","sentiment":"positive","evidence":"ሳፋሪ ምቹ","confidence":"low","note":""}]},{"sheet_index":48,"review_id":"6b992312-4742-41fe-9a73-45c9e293e555","application":"telebirr","language":"am","review_text":"Leba nachew","normalized_text":"leba nachew","draft_aspects":[{"aspect":"security","sentiment":"negative","evidence":"Leba nachew","confidence":"low","note":""}]},{"sheet_index":49,"review_id":"4dbabaab-e064-4331-a328-778befb581e0","application":"beu_delivery","language":"am","review_text":"ከቢዩ ከወራት በፎት ኦርደር አድርጌ ሁለት ሰዓት ያክል አስጠበቁኝ። ደውዬ ዘገየብኝ ብዬ ደቂቃውን ነግሬ እንደማልፈልገው አሳወቅኩ። ይቅርታ ጠይቀው ከዘጉት ከሰላሳ ደቂቃ በኋላ ምግቡን የሚያደርሰው ልጅ ደውሎ ካልተቀበልክ አለኝ። እንደማልፈልግ ነግሬው ዘጋን። ይሄ ከተከሰተ ከሶስት ወራት በኋላ ምግብ ሳዝ ደውለው ከሶስት ወር በፊት ያዘዝከውን ካልተቀበልክ ሌላ ማዘዝ አትችልም አሉኝ። እንዲህ አይነት ፕሮፌሽናል ያልሆነ አሰራር በዘመነ ሶሻል ሚዲያ የት እንደሚያደርስ አብረን እናያለን!","normalized_text":"ከቢዩ ከወራት በፎት ኦርደር አድርጌ ሁለት ሰኣት ያክል አስጠበቁኝ. ደውዬ ዘገየብኝ ብዬ ደቂቃውን ነግሬ እንደማልፈልገው አሳወቅኩ. ይቅርታ ጠይቀው ከዘጉት ከሰላሳ ደቂቃ በኋላ ምግቡን የሚያደርሰው ልጅ ደውሎ ካልተቀበልክ አለኝ. እንደማልፈልግ ነግሬው ዘጋን. ይሄ ከተከሰተ ከሶስት ወራት በኋላ ምግብ ሳዝ ደውለው ከሶስት ወር በፊት ያዘዝከውን ካልተቀበልክ ሌላ ማዘዝ አትችልም አሉኝ. እንዲህ አይነት ፕሮፌሽናል ያልሆነ አሰራር በዘመነ ሶሻል ሚዲያ የት እንደሚያደርስ አብረን እናያለን!","draft_aspects":[{"aspect":"delivery_experience","sentiment":"negative","evidence":"ሁለት ሰዓት ያክል አስጠበቁኝ","confidence":"high","note":""},{"aspect":"customer_service","sentiment":"negative","evidence":"ፕሮፌሽናል ያልሆነ አሰራር","confidence":"high","note":""}]},{"sheet_index":50,"review_id":"8841d8f3-9c9b-4b00-894c-7f2142a2e4ab","application":"cbe","language":"am","review_text":"ብራንች ድረስ መሄድ ምን አስፈለገ verified ለማድረግ sms መላክ ትችላላችሁ እኮ ሰዎች","normalized_text":"ብራንች ድረስ መሄድ ምን አስፈለገ verified ለማድረግ sms መላክ ትችላላችሁ እኮ ሰዎች","draft_aspects":[{"aspect":"customer_service","sentiment":"negative","evidence":"ብራንች ድረስ መሄድ","confidence":"medium","note":""}]},{"sheet_index":51,"review_id":"0b00fd5b-f30f-4c03-9a0d-24f14d152738","application":"telebirr","language":"am","review_text":"በሀይሉተምትሜደሰለኝ","normalized_text":"በሀይሉተምትሜደሰለኝ","draft_aspects":[]},{"sheet_index":52,"review_id":"3244470d-9fc9-4c8d-b5a0-4a12256f1728","application":"beu_delivery","language":"am","review_text":"እንዴት ፒዛ ተጣጥፎ እና ቀዝቅዞ ይመጣል","normalized_text":"እንዴት ፒዛ ተጣጥፎ እና ቀዝቅዞ ይመጣል","draft_aspects":[{"aspect":"delivery_experience","sentiment":"negative","evidence":"ተጣጥፎ እና ቀዝቅዞ ይመጣል","confidence":"high","note":""},{"aspect":"product_quality","sentiment":"negative","evidence":"ቀዝቅዞ ይመጣል","confidence":"medium","note":""}]},{"sheet_index":53,"review_id":"c8333ea7-9530-4fa7-a5f5-f5d6118f80c0","application":"telebirr","language":"om","review_text":"huma jettan xiqqoo kana caala nuf salphisa","normalized_text":"huma jettan xiqqoo kana caala nuf salphisa","draft_aspects":[{"aspect":"ui","sentiment":"positive","evidence":"nuf salphisa","confidence":"low","note":""}]},{"sheet_index":54,"review_id":"566dd3ab-3b7f-45f6-b635-190c635e5b80","application":"cbe","language":"am","review_text":"መጣም በጣም ተመችቶኛል በተላይ ነፃ ብድር ቢኖረው","normalized_text":"መጣም በጣም ተመችቶኛል በተላይ ነጻ ብድር ቢኖረው","draft_aspects":[{"aspect":"other","sentiment":"neutral","evidence":"ነፃ ብድር ቢኖረው","confidence":"low","note":"interest-free loan"}]},{"sheet_index":55,"review_id":"57728d5a-9109-468a-a6b6-f4b409622ba4","application":"amhara_bank","language":"am","review_text":"ደስተኛ ነኝ ግን ጊዜው አነሰ ብሩም አነሰ ቢስተካከል","normalized_text":"ደስተኛ ነኝ ግን ጊዜው አነሰ ብሩም አነሰ ቢስተካከል","draft_aspects":[{"aspect":"other","sentiment":"negative","evidence":"ጊዜው አነሰ ብሩም አነሰ","confidence":"low","note":"time and money limits"}]},{"sheet_index":56,"review_id":"aa3154bf-bfd0-4813-99d1-252ccebe3c53","application":"telebirr","language":"am","review_text":"አሰተማማኝ መላ ይገባዋል","normalized_text":"አሰተማማኝ መላ ይገባዋል","draft_aspects":[{"aspect":"reliability","sentiment":"positive","evidence":"አሰተማማኝ","confidence":"low","note":""}]},{"sheet_index":57,"review_id":"9438c074-4f9d-4d43-94c7-7362df60cfe0","application":"cbebirr_plus","language":"am","review_text":"Waa application fiican weeyi wax yaalo badan ayuu ku fuudeydinaya cbe birr haddi aad isticmaasho adna waad arki fa'idaadiisa","normalized_text":"waa application fiican weeyi wax yaalo badan ayuu ku fuudeydinaya cbe birr haddi aad isticmaasho adna waad arki fa'idaadiisa","draft_aspects":[{"aspect":"app_performance","sentiment":"positive","evidence":"application fiican","confidence":"low","note":""}]},{"sheet_index":58,"review_id":"f4edff1d-e735-49fc-b881-603fc2772079","application":"telebirr","language":"am","review_text":"ፈጣንና ቀልጣፋ እንዲሁም ጊዜን ቆጣቢ ከስተማማኝ አፕ ሁኖ አግኝቼዋለሁ እናመሰግናለን🙏","normalized_text":"ፈጣንና ቀልጣፋ እንዲሁም ጊዜን ቆጣቢ ከስተማማኝ አፕ ሁኖ አግኝቼዋለሁ እናመሰግናለን🙏","draft_aspects":[{"aspect":"transaction_speed","sentiment":"positive","evidence":"ፈጣንና ቀልጣፋ","confidence":"high","note":""},{"aspect":"security","sentiment":"positive","evidence":"ከስተማማኝ አፕ","confidence":"medium","note":""}]},{"sheet_index":59,"review_id":"95f0c508-0b1b-4205-9292-3f5e88401de2","application":"telebirr","language":"om","review_text":"guddaa app","normalized_text":"guddaa app","draft_aspects":[]},{"sheet_index":60,"review_id":"32e8da55-46b2-4c61-95da-b14f9dba5147","application":"telebirr","language":"om","review_text":"akkamitti banatani itti fayyadaman telebirr","normalized_text":"akkamitti banatani itti fayyadaman telebirr","draft_aspects":[{"aspect":"app_performance","sentiment":"neutral","evidence":"akkamitti banatani itti fayyadaman telebirr","confidence":"low","note":""}]}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA;
+  try {
+    DATA = JSON.parse(document.getElementById("audit-data").textContent);
+  } catch (err) {
+    var loadError = document.getElementById("load-error");
+    loadError.hidden = false;
+    loadError.textContent = "Could not read embedded audit data: " + err.message;
+    return;
+  }
+  var STORAGE_KEY = "t013_test_audit::" + DATA.sample_version + "::" + DATA.reviewer_id + "::" + DATA.sample_sha256.slice(0, 16);
+  var ALLOWED_DECISIONS = ["approved", "corrected", "unsure"];
+  var rowById = new Map(DATA.rows.map(function (row) { return [row.review_id, row]; }));
+  var state = { forms: {}, decisions: {}, notes: {}, currentIndex: 0 };
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function isAspectArray(value) { return Array.isArray(value); }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function resetToDefaults() {
+    state.forms = {};
+    state.decisions = {};
+    state.notes = {};
+    state.currentIndex = 0;
+    DATA.rows.forEach(function (row) {
+      state.forms[row.review_id] = clone(row.draft_aspects);
+      state.notes[row.review_id] = "";
+    });
+  }
+
+  function loadState() {
+    resetToDefaults();
+    var saved = null;
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (err) { saved = null; }
+    if (!saved || saved.sample_sha256 !== DATA.sample_sha256 || saved.reviewer_id !== DATA.reviewer_id) return;
+    if (saved.forms && typeof saved.forms === "object") {
+      Object.keys(saved.forms).forEach(function (rid) {
+        if (rowById.has(rid) && isAspectArray(saved.forms[rid])) state.forms[rid] = clone(saved.forms[rid]);
+      });
+    }
+    if (saved.notes && typeof saved.notes === "object") {
+      Object.keys(saved.notes).forEach(function (rid) {
+        if (rowById.has(rid) && typeof saved.notes[rid] === "string") state.notes[rid] = saved.notes[rid];
+      });
+    }
+    if (saved.decisions && typeof saved.decisions === "object") {
+      Object.keys(saved.decisions).forEach(function (rid) {
+        if (!rowById.has(rid)) return;
+        var d = saved.decisions[rid];
+        if (!d || ALLOWED_DECISIONS.indexOf(d.decision) === -1 || !isAspectArray(d.aspects)) return;
+        state.decisions[rid] = {
+          decision: d.decision,
+          aspects: clone(d.aspects),
+          reviewer_note: typeof d.reviewer_note === "string" ? d.reviewer_note : ""
+        };
+      });
+    }
+    if (typeof saved.currentIndex === "number" && saved.currentIndex >= 0 && saved.currentIndex < DATA.rows.length) {
+      state.currentIndex = Math.floor(saved.currentIndex);
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sample_sha256: DATA.sample_sha256,
+        reviewer_id: DATA.reviewer_id,
+        forms: state.forms,
+        decisions: state.decisions,
+        notes: state.notes,
+        currentIndex: state.currentIndex
+      }));
+    } catch (err) {}
+  }
+
+  var errorBox = document.getElementById("error-box");
+  var card = document.getElementById("card");
+  var aspectList = document.getElementById("aspect-list");
+  var noAspects = document.getElementById("no-aspects");
+  var reviewText = document.getElementById("review-text");
+  var normalizedWrap = document.getElementById("normalized-wrap");
+  var normalizedText = document.getElementById("normalized-text");
+  var rowTitle = document.getElementById("row-title");
+  var langBadge = document.getElementById("lang-badge");
+  var appBadge = document.getElementById("app-badge");
+  var decisionBadge = document.getElementById("decision-badge");
+  var draftSummary = document.getElementById("draft-summary");
+  var noteField = document.getElementById("reviewer-note");
+  var decisionHelp = document.getElementById("decision-help");
+  var progressBar = document.getElementById("progress-bar");
+  var progressText = document.getElementById("progress-text");
+  var exportBtn = document.getElementById("export-btn");
+  var navGrid = document.getElementById("nav-grid");
+  var prevBtn = document.getElementById("prev-btn");
+  var nextBtn = document.getElementById("next-btn");
+
+  function setError(message) {
+    if (!message) {
+      errorBox.hidden = true;
+      errorBox.textContent = "";
+      return;
+    }
+    errorBox.hidden = false;
+    errorBox.textContent = message;
+  }
+
+  function canonicalAspect(a) {
+    return {
+      aspect: a.aspect || "",
+      sentiment: a.sentiment || "",
+      evidence: a.evidence || "",
+      confidence: a.confidence || "",
+      note: (a.note || "").trim()
+    };
+  }
+
+  function aspectMap(list) {
+    var map = {};
+    (list || []).forEach(function (a) {
+      var c = canonicalAspect(a);
+      map[c.aspect] = c;
+    });
+    return map;
+  }
+
+  function sameAspects(left, right) {
+    var a = aspectMap(left);
+    var b = aspectMap(right);
+    var ka = Object.keys(a).sort();
+    var kb = Object.keys(b).sort();
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) {
+      if (ka[i] !== kb[i]) return false;
+      var x = a[ka[i]];
+      var y = b[ka[i]];
+      if (x.sentiment !== y.sentiment || x.evidence !== y.evidence || x.confidence !== y.confidence || x.note !== y.note) return false;
+    }
+    return true;
+  }
+
+  function validateAspects(aspects, row) {
+    if (!Array.isArray(aspects)) return "Aspects must be a list.";
+    var seen = {};
+    for (var i = 0; i < aspects.length; i++) {
+      var a = aspects[i] || {};
+      var prefix = "Aspect " + (i + 1) + ": ";
+      if (DATA.aspects.indexOf(a.aspect) === -1) return prefix + "choose a valid aspect.";
+      if (DATA.sentiments.indexOf(a.sentiment) === -1) return prefix + "choose a valid sentiment.";
+      if (DATA.confidences.indexOf(a.confidence) === -1) return prefix + "choose a valid confidence.";
+      if (seen[a.aspect]) return prefix + "duplicate aspect '" + a.aspect + "'.";
+      seen[a.aspect] = true;
+      var evidence = a.evidence || "";
+      if (evidence.trim() === "") return prefix + "evidence is required.";
+      if (row.review_text.indexOf(evidence) === -1 && row.normalized_text.indexOf(evidence) === -1) {
+        return prefix + "evidence must be an exact substring of the original or normalized review text.";
+      }
+      var note = (a.note || "").trim();
+      if (a.aspect === "other" && note === "") return prefix + "note is required when aspect is 'other'.";
+    }
+    return null;
+  }
+
+  function decisionLabel(decision) {
+    if (decision === "approved") return "Approved";
+    if (decision === "corrected") return "Corrected";
+    if (decision === "unsure") return "Unsure";
+    return "Pending";
+  }
+
+  function updateDecisionBadge(rid) {
+    var d = state.decisions[rid];
+    decisionBadge.textContent = decisionLabel(d ? d.decision : null);
+    decisionBadge.className = "badge" + (d ? " " + d.decision : "");
+    if (!d) decisionHelp.textContent = "Choose Approve as-is, edit and Save correction, or Unsure.";
+    else if (d.decision === "approved") decisionHelp.textContent = "Saved: draft labels approved unchanged.";
+    else if (d.decision === "corrected") decisionHelp.textContent = "Saved: corrected labels will be used in the reviewed subset.";
+    else decisionHelp.textContent = "Saved: unsure; this row stays recorded but is excluded from verified_for_metrics.";
+  }
+
+  function readAspectsFromDom() {
+    var cards = aspectList.querySelectorAll(".aspect-card");
+    var aspects = [];
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      aspects.push({
+        aspect: c.querySelector(".aspect-select").value,
+        sentiment: c.querySelector(".sentiment-select").value,
+        evidence: c.querySelector(".evidence-input").value,
+        confidence: c.querySelector(".confidence-select").value,
+        note: c.querySelector(".note-input").value.trim()
+      });
+    }
+    return aspects;
+  }
+
+  function invalidateDecisionIfChanged(rid) {
+    var d = state.decisions[rid];
+    if (!d) return;
+    if (!sameAspects(d.aspects, state.forms[rid])) {
+      delete state.decisions[rid];
+    }
+  }
+
+  function makeSelect(options, value) {
+    var select = document.createElement("select");
+    options.forEach(function (option) {
+      var el = document.createElement("option");
+      el.value = option;
+      el.textContent = option;
+      select.appendChild(el);
+    });
+    select.value = options.indexOf(value) !== -1 ? value : options[0];
+    return select;
+  }
+
+  function makeField(labelText, inputEl, wide) {
+    var label = document.createElement("label");
+    label.className = "field" + (wide ? " wide" : "");
+    var span = document.createElement("span");
+    span.textContent = labelText;
+    label.appendChild(span);
+    label.appendChild(inputEl);
+    return label;
+  }
+
+  function onFormChanged() {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    state.forms[rid] = readAspectsFromDom();
+    invalidateDecisionIfChanged(rid);
+    setError("");
+    saveState();
+    renderNav();
+    updateProgress();
+    updateDecisionBadge(rid);
+  }
+
+  function addAspectCard(aspect, aspectIndex, rid) {
+    var cardEl = document.createElement("div");
+    cardEl.className = "aspect-card";
+    var head = document.createElement("div");
+    head.className = "aspect-head";
+    var title = document.createElement("strong");
+    title.textContent = "Aspect " + (aspectIndex + 1);
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-btn danger";
+    remove.textContent = "Remove";
+    head.appendChild(title);
+    head.appendChild(remove);
+    cardEl.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "field-grid";
+
+    var aspectSelect = makeSelect(DATA.aspects, aspect.aspect);
+    aspectSelect.className = "aspect-select";
+    var sentimentSelect = makeSelect(DATA.sentiments, aspect.sentiment);
+    sentimentSelect.className = "sentiment-select";
+    var confidenceSelect = makeSelect(DATA.confidences, aspect.confidence);
+    confidenceSelect.className = "confidence-select";
+
+    var evidenceInput = document.createElement("input");
+    evidenceInput.type = "text";
+    evidenceInput.className = "evidence-input";
+    evidenceInput.value = aspect.evidence || "";
+    evidenceInput.placeholder = "Exact quote from original or normalized text";
+    evidenceInput.dir = "auto";
+
+    var noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "note-input";
+    noteInput.value = aspect.note || "";
+    noteInput.placeholder = "Required for aspect 'other'";
+    noteInput.maxLength = 200;
+    noteInput.dir = "auto";
+
+    grid.appendChild(makeField("Aspect", aspectSelect, false));
+    grid.appendChild(makeField("Sentiment", sentimentSelect, false));
+    grid.appendChild(makeField("Confidence", confidenceSelect, false));
+    grid.appendChild(makeField("Evidence (exact substring)", evidenceInput, true));
+    grid.appendChild(makeField("Note (required for 'other')", noteInput, true));
+    cardEl.appendChild(grid);
+
+    [aspectSelect, sentimentSelect, confidenceSelect, evidenceInput, noteInput].forEach(function (el) {
+      el.addEventListener("input", onFormChanged);
+      el.addEventListener("change", onFormChanged);
+    });
+
+    remove.addEventListener("click", function () {
+      var current = readAspectsFromDom();
+      var next = current.filter(function (_, index) { return index !== aspectIndex; });
+      state.forms[rid] = next;
+      invalidateDecisionIfChanged(rid);
+      setError("");
+      saveState();
+      renderCurrent();
+      renderNav();
+      updateProgress();
+    });
+    return cardEl;
+  }
+
+  function renderCurrent() {
+    var row = DATA.rows[state.currentIndex];
+    if (!row) return;
+    var rid = row.review_id;
+    if (!state.forms[rid]) state.forms[rid] = clone(row.draft_aspects);
+    var aspects = state.forms[rid];
+
+    card.hidden = false;
+    rowTitle.textContent = "Review " + row.sheet_index + " of " + DATA.rows.length;
+    langBadge.textContent = row.language;
+    appBadge.textContent = row.application;
+    reviewText.textContent = row.review_text;
+    if (row.normalized_text !== row.review_text) {
+      normalizedWrap.hidden = false;
+      normalizedText.textContent = row.normalized_text;
+    } else {
+      normalizedWrap.hidden = true;
+      normalizedText.textContent = "";
+    }
+    draftSummary.textContent = "Draft: " + row.draft_aspects.length + " aspect" + (row.draft_aspects.length === 1 ? "" : "s") + " — use independent judgment, not model output.";
+    noteField.value = state.notes[rid] || "";
+    aspectList.innerHTML = "";
+    noAspects.hidden = aspects.length !== 0;
+    aspects.forEach(function (aspect, index) {
+      aspectList.appendChild(addAspectCard(aspect, index, rid));
+    });
+    updateDecisionBadge(rid);
+    prevBtn.disabled = state.currentIndex === 0;
+    nextBtn.disabled = state.currentIndex === DATA.rows.length - 1;
+    setError("");
+  }
+
+  function renderNav() {
+    navGrid.innerHTML = "";
+    DATA.rows.forEach(function (row, index) {
+      var d = state.decisions[row.review_id];
+      var status = d ? d.decision : "pending";
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "nav-btn " + status + (index === state.currentIndex ? " current" : "");
+      button.textContent = row.sheet_index;
+      button.title = "Row " + row.sheet_index + " — " + row.language + " — " + decisionLabel(status);
+      button.addEventListener("click", function () {
+        state.currentIndex = index;
+        saveState();
+        renderAll();
+      });
+      navGrid.appendChild(button);
+    });
+  }
+
+  function getCounts() {
+    var counts = { pending: 0, approved: 0, corrected: 0, unsure: 0 };
+    DATA.rows.forEach(function (row) {
+      var d = state.decisions[row.review_id];
+      if (d) counts[d.decision] += 1;
+      else counts.pending += 1;
+    });
+    return counts;
+  }
+
+  function updateProgress() {
+    var counts = getCounts();
+    var done = DATA.rows.length - counts.pending;
+    progressBar.style.width = String(Math.round((done / DATA.rows.length) * 100)) + "%";
+    progressText.textContent = "Reviewed " + done + "/" + DATA.rows.length +
+      " · Approved " + counts.approved + " · Corrected " + counts.corrected +
+      " · Unsure " + counts.unsure + " · Pending " + counts.pending;
+    exportBtn.disabled = counts.pending !== 0;
+  }
+
+  function renderAll() {
+    renderNav();
+    renderCurrent();
+    updateProgress();
+  }
+
+  function storeNoteFromDom() {
+    var row = DATA.rows[state.currentIndex];
+    state.notes[row.review_id] = noteField.value;
+    if (state.decisions[row.review_id]) {
+      state.decisions[row.review_id].reviewer_note = noteField.value.trim();
+    }
+    saveState();
+  }
+
+  noteField.addEventListener("input", function () {
+    storeNoteFromDom();
+    renderNav();
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (state.currentIndex > 0) {
+      state.currentIndex -= 1;
+      saveState();
+      renderAll();
+    }
+  });
+
+  nextBtn.addEventListener("click", function () {
+    if (state.currentIndex < DATA.rows.length - 1) {
+      state.currentIndex += 1;
+      saveState();
+      renderAll();
+    }
+  });
+
+  document.getElementById("add-aspect-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var current = readAspectsFromDom();
+    if (current.length >= DATA.aspects.length) {
+      setError("All 10 aspects are already present; remove one before adding another.");
+      return;
+    }
+    var used = new Set(current.map(function (a) { return a.aspect; }));
+    var nextAspect = DATA.aspects.find(function (a) { return !used.has(a); });
+    current.push({ aspect: nextAspect, sentiment: "positive", evidence: "", confidence: "medium", note: "" });
+    state.forms[rid] = current;
+    invalidateDecisionIfChanged(rid);
+    setError("");
+    saveState();
+    renderCurrent();
+    renderNav();
+    updateProgress();
+  });
+
+  document.getElementById("reset-row-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    state.forms[row.review_id] = clone(row.draft_aspects);
+    invalidateDecisionIfChanged(row.review_id);
+    setError("");
+    saveState();
+    renderCurrent();
+    renderNav();
+    updateProgress();
+  });
+
+  document.getElementById("approve-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var current = readAspectsFromDom();
+    var err = validateAspects(current, row);
+    if (err) { setError(err); return; }
+    if (!sameAspects(current, row.draft_aspects)) {
+      setError("The form has edits. Use Save correction to keep edits, or Reset form to draft before approving the original draft.");
+      return;
+    }
+    var draft = clone(row.draft_aspects);
+    state.forms[rid] = clone(draft);
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "approved", aspects: clone(draft), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("save-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var aspects = readAspectsFromDom();
+    state.forms[rid] = clone(aspects);
+    saveState();
+    var err = validateAspects(aspects, row);
+    if (err) { setError(err); return; }
+    if (sameAspects(aspects, row.draft_aspects)) {
+      setError("This form still matches the draft. Use Approve as-is if it is correct.");
+      return;
+    }
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "corrected", aspects: clone(aspects), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("unsure-btn").addEventListener("click", function () {
+    var row = DATA.rows[state.currentIndex];
+    var rid = row.review_id;
+    var aspects = readAspectsFromDom();
+    state.forms[rid] = clone(aspects);
+    saveState();
+    var err = validateAspects(aspects, row);
+    if (err) { setError(err); return; }
+    storeNoteFromDom();
+    state.decisions[rid] = { decision: "unsure", aspects: clone(aspects), reviewer_note: state.notes[rid].trim() };
+    setError("");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("reset-all-btn").addEventListener("click", function () {
+    if (!window.confirm("Clear all decisions, edits, and notes from this browser? This cannot be undone.")) return;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+    resetToDefaults();
+    saveState();
+    renderAll();
+  });
+
+  exportBtn.addEventListener("click", function () {
+    var counts = getCounts();
+    if (counts.pending !== 0) {
+      setError("Complete all " + DATA.rows.length + " rows before exporting (" + counts.pending + " pending).");
+      return;
+    }
+    var decisions = DATA.rows.map(function (row) {
+      var d = state.decisions[row.review_id];
+      return {
+        review_id: row.review_id,
+        decision: d.decision,
+        aspects: d.aspects.map(function (a) {
+          return { aspect: a.aspect, sentiment: a.sentiment, evidence: a.evidence, confidence: a.confidence, note: (a.note || "").trim() };
+        }),
+        reviewer_note: (state.notes[row.review_id] || "").trim()
+      };
+    });
+    var payload = {
+      schema_version: "t013_test_audit_response_v1",
+      task: DATA.task,
+      sample_version: DATA.sample_version,
+      sample_sha256: DATA.sample_sha256,
+      reviewer_id: DATA.reviewer_id,
+      reviewer_languages: DATA.reviewer_languages.slice(),
+      reviewer_role: DATA.reviewer_role,
+      exported_at: new Date().toISOString(),
+      decisions: decisions
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "test_audit_student_01.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setError("");
+    window.alert("Response exported as test_audit_student_01.json. Save it at data/annotation/audit/responses/test_audit_student_01.json and tell the assistant it is ready.");
+  });
+
+  document.getElementById("meta").textContent = DATA.task + " · " + DATA.sample_version + " · Reviewer: " + DATA.reviewer_id + " · " + DATA.rows.length + " test reviews · languages: " + DATA.reviewer_languages.join(", ");
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>

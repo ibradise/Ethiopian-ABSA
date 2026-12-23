@@ -987,6 +987,101 @@ resize, ABSA head training, or Gradio work was done in this task.
   and a separate frozen-test evaluation task, then the interactive Gradio demo.
   Do not start these without approval.
 
+---
+
+## TASK 013 — Solo Stratified Test Label Audit (60 Reviews)
+
+**Status:** Completed — awaiting user review and commit approval
+**Date:** 2026-12-26
+**Stage:** Phase 1 → lightweight annotation quality assurance before final evaluation
+**Depends on:** TASK 008 draft labels (`absa_v1`); TASK 010A split (`split_v1`); TASK 012 validation prototype
+
+### What was done
+
+- Replaced the infeasible 926-review native-speaker/`gold_v1` plan with a
+  single-student audit (`student_01`) of a deterministic 60-review test sample.
+- Built stdlib tooling in `scripts/t013_test_audit.py`
+  (`prepare`/`validate-response`/`build`/`check`) and an offline HTML worksheet
+  showing draft labels/text only (no predictions, metrics, thresholds, or split
+  membership).
+- Sample (seed `20261225`, SHA-256 `87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5`):
+  42 mandatory hard cases (23 low-confidence + 20 rare-aspect, overlap 1) plus
+  18 core no-aspect reviews (10 `am`, 5 `om`, 3 `mixed`); totals 45 `am` /
+  8 `om` / 7 `mixed`, 42 with aspects / 18 no-aspect, 56 draft aspect rows.
+- Validated the student's exported response and moved it unchanged to
+  `data/annotation/audit/responses/test_audit_student_01.json`; built a separate
+  `student_*` subset while preserving original `assistant_draft` /
+  `pending_review` labels byte-identically.
+- Reported the audit honestly as one student reviewer, no second review or
+  adjudication, not native-speaker gold, and not a prevalence estimate for the
+  463 test reviews.
+
+### Results
+
+- Decisions: **29 approved / 25 corrected / 6 unsure**; **54 verified for
+  metrics** (`unsure` excluded).
+- By language: `am` 45 sample (23/17/5; 40 verified; aspect rows 45 → 57;
+  17 changed rows); `om` 8 (2/6/0; 8 verified; 4 → 9; 6 changed); `mixed` 7
+  (4/2/1; 6 verified; 7 → 9; 2 changed).
+- By group: overlap 1 (0/1/0); low-confidence only 22 (12/8/2); rare-aspect
+  only 19 (16/3/0); core no-aspect 18 (1/13/4).
+- Aspect presence: draft 42 with / 18 without → final 55 with / 5 without
+  (verified 53 with / 1 without). Aspect rows: 56 draft → 75 final (73
+  verified). Final sentiment rows: 31 negative / 9 neutral / 35 positive.
+- Change categories (row-level, may co-occur): `no_change` 35,
+  `aspect_added` 19, `aspect_remapped` 2, `confidence_changed` 7,
+  `evidence_changed` 2, `sentiment_changed` 2; 1 reviewer note.
+  New aspect identities: `product_quality` 13, `ui` 3,
+  `payment_experience` 2, `other` 2, `reliability` 1; removed:
+  `app_performance` 1, `other` 1.
+- **Qualitative caveat:** `product_quality` rose 2 → 15, with 9 additions on
+  core no-aspect rows; several additions attach it to generic app/service
+  reviews despite the guideline definition (quality/authenticity/condition of
+  a purchased product). Decisions were preserved as recorded and not altered;
+  this flags taxonomy/guideline ambiguity for later review.
+- Response SHA-256 `40f2e51418614276716096d199b653b8d14eb7939bcc6bdc939a00c112161036`;
+  exported `2026-12-26T09:44:36.424Z`; reviewed-subset SHA-256
+  `b134b06e5166e0ef252b5c35979e88ac8b3f808c313faf0875f5381f01981c2b`.
+
+### Files created/modified
+
+- `configs/t013_test_audit.toml`
+- `scripts/t013_test_audit.py`, `scripts/t013_test_audit_template.html`
+- `docs/annotation/test_audit_protocol.md`
+- `docs/research/12_test_audit.md`
+- `data/annotation/audit/` sample/sample manifest/worksheet/response/reviewed
+  subset/changelog/stats/manifest
+- `TASK.md`, `README.md`, `PROGRESS.md`, `docs/final_report.md`
+
+### Validation and test results
+
+- `py_compile` passed; generated worksheet JS passed `node --check`.
+- Synthetic response test exercised valid approved/corrected/unsure rows and
+  rejected missing rows, invalid evidence, and corrected-equals-draft.
+- Real response passed `validate-response` (60/60) and `build`; `check` reports
+  `status: "student_review_built"`, `sample_size: 60`,
+  `protected_inputs: "ok"`, no errors.
+- Deterministic sample/worksheet/subset/changelog/stats regeneration matches
+  existing files.
+
+### Known limitations
+
+- Single student reviewer (`student_01`, self-reported languages); no second
+  review, adjudication, agreement measure, or native-speaker gold claim.
+- Hard-case-enriched sample; not a prevalence estimate. Six `unsure` rows are
+  excluded from verified metrics.
+- `product_quality` addition pattern suggests guideline/taxonomy ambiguity and
+  should be reviewed before treating those labels as authoritative.
+- 403 test reviews remain un-audited `assistant_draft` / `pending_review`
+  labels; full-test evaluation must disclose this.
+
+### Next recommended task
+
+- Propose **TASK 014 — Evaluation of TASK 012 Prototype on Student-Audited Test
+  Subset & Error Analysis**, plus full 463-test draft-label metrics with the
+  draft-label caveat, followed by the Gradio demo task. Requires separate user
+  approval; do not start without it.
+
 
 
 

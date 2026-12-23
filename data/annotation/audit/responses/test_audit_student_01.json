@@ -1,0 +1,956 @@
+{
+  "schema_version": "t013_test_audit_response_v1",
+  "task": "TASK 013",
+  "sample_version": "t013_test_audit_v1",
+  "sample_sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5",
+  "reviewer_id": "student_01",
+  "reviewer_languages": [
+    "am",
+    "om",
+    "mixed"
+  ],
+  "reviewer_role": "single_student_reviewer",
+  "exported_at": "2026-12-26T09:44:36.424Z",
+  "decisions": [
+    {
+      "review_id": "19024d82-9768-436a-855c-e8be8d5b8b4b",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "negative",
+          "evidence": "ያበደ ነው",
+          "confidence": "low",
+          "note": "loan"
+        }
+      ],
+      "reviewer_note": "It expresses frustration/annoyance"
+    },
+    {
+      "review_id": "6bdc1de1-3ec5-4504-912a-cffac6ee04b7",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "ariitiidhaan maallaqa gara iddoo barbaadameetti daddabarsuuf kan nama gargaaruudha",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "app_performance",
+          "sentiment": "positive",
+          "evidence": "download gochuuf waan mijataa taheef",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "a492c617-efd4-469f-8854-169233ae09c0",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "negative",
+          "evidence": "doesnt send birr immediately",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "63b740a9-63fa-44bc-a6b9-00702212ec74",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "ችግሮችን ለማስተካከል ብዙ ጊዜን የሚያቃጥል",
+          "confidence": "medium",
+          "note": ""
+        },
+        {
+          "aspect": "app_performance",
+          "sentiment": "negative",
+          "evidence": "በተንዛዛ አካሔድ ለመስራት",
+          "confidence": "medium",
+          "note": ""
+        },
+        {
+          "aspect": "ui",
+          "sentiment": "negative",
+          "evidence": "Online ማስተካከያዎች የሌሉት",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "908f47f0-733e-4096-befc-9c575142bbf6",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "neutral",
+          "evidence": "ተጨማሪ የዲጂታል ከረንሲዎችን",
+          "confidence": "high",
+          "note": "digital currency"
+        },
+        {
+          "aspect": "payment_experience",
+          "sentiment": "positive",
+          "evidence": "ጥሩ አፕልኬሽን ነው",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "698176b2-972a-4145-8f74-f9127175e824",
+      "decision": "approved",
+      "aspects": [],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "e8e390d5-aebc-44d9-87f4-59a87c2c97b2",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "ፈጣን",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "a21027ea-d072-4afe-91ca-0f99d4e11270",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "positive",
+          "evidence": "ቀላል ፈጣን",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "549fd79b-4f58-4aef-8b21-26d7dce3835c",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "customer_service",
+          "sentiment": "positive",
+          "evidence": "ፈጥኖ ደረሽ የልብ ከልብ መፍትሄ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "3d27f0fa-78fc-4de7-bacc-5f656b973c86",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "payment_experience",
+          "sentiment": "positive",
+          "evidence": "Baankiin Awaash filannookoo yeroo hundaati",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "d84bfb45-5ee0-4cde-9dc5-b1452cbfc57c",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "reliability",
+          "sentiment": "negative",
+          "evidence": "betam yewered app new",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "negative",
+          "evidence": "betam yewered app new ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "c87c00a6-8e8e-48d6-ad6a-c616d89df89b",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "በጣም አሪፍ Application",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "dbf6d26e-9a99-4475-97d3-2423ab69d519",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "negative",
+          "evidence": "duplicate active device",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "951 ደውዬ አራሱ አነሱም ማስተካከል አልቻሉም",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "3da42b6c-e22f-48fa-b212-5704d8d1a647",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "negative",
+          "evidence": "Leba hula",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "2823f87b-2fa4-4804-9d77-9f62883896d7",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "neutral",
+          "evidence": "እራሱ እንዲገባ",
+          "confidence": "medium",
+          "note": "OTP autofill"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "ed85734f-55c0-4602-8ce2-c995a6fc943a",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "ፊጥነታቹ በጣም አርፊ ነዉ",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "074bc6f5-2710-4d1d-b3b4-e17bc1ff1fd2",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "ጥሩ ነው ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "16afcbe2-1e98-4661-8cd4-72c9275e6ea4",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "maashaa allaah",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "93a1644c-2245-4728-9fe8-931e8ac8e278",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "negative",
+          "evidence": "ፍጥነቱ ያናደኛል",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "3ce7b22d-9ad1-4b27-a325-c340c7b82012",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "delivery_experience",
+          "sentiment": "negative",
+          "evidence": "delivery teblo sold yehonutn negeroch mawtat bilemed",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "Yemiberetata ena arif neger new",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "1d72a6fe-3535-4b4e-8df7-973b0c3d9e79",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "customer_service",
+          "sentiment": "positive",
+          "evidence": "አገልግሎታችሁ",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "የምታቀርቡት ምርት በጣም ምርጥ ነው",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "other",
+          "sentiment": "negative",
+          "evidence": "ዋጋው ግን ትንሽ የተጋነነ ይመስላል",
+          "confidence": "high",
+          "note": "pricing"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "aeb76580-261f-4542-bc7e-50be66c0b79b",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "negative",
+          "evidence": "እጅግ በጣም አስቀያሚ እና አሳፋሪ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "964d85b1-21e8-4ed8-91ea-5f8ae830e483",
+      "decision": "unsure",
+      "aspects": [],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "b9411b3f-190c-4aaa-a026-3bcf97fbf2fc",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "security",
+          "sentiment": "negative",
+          "evidence": "አጭበርባሪ ናቸው",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "በተደጋጋሚ ርሲት በመጠየቅ ማሰልቸት ነው",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "1a5d8308-5e8b-4c95-bf96-7c29e055a9fd",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "Baayyee itti gammadeera",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "a68150c7-e35b-4938-b642-26e360e950f0",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "positive",
+          "evidence": "betam Kalal nw",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "ce1c41fe-5f0d-4cfc-a33d-9eeb3424da7c",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "neutral",
+          "evidence": "ለስራ የሚሆን ቢሆን ጥሩ ነው",
+          "confidence": "low",
+          "note": "business use"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "138ac944-f67c-4dc7-b376-c13c0a438b7b",
+      "decision": "unsure",
+      "aspects": [],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "e644f728-fed2-413d-bbf4-d89e531db90e",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "በጣም አርፍ ንው",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "70799d35-d14e-4ab3-9954-7c3c58e574be",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "positive",
+          "evidence": "ምርጥ ",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "negative",
+          "evidence": "አልፎ አልፎ ...",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "50f46eb6-e3e6-4d32-8d6e-dd0e651a887e",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "positive",
+          "evidence": "baay'een jaalladha",
+          "confidence": "medium",
+          "note": "ማስታወሻ: ለአገልግሎቱ አጠቃላይ ፍቅርና ድጋፍ የሚገልጽ አስተያየት ነው፤ የተለየ የመተግበሪያውን ገጽታ አይጠቅስም።"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "d23982e9-d31c-4b1b-b961-d6ecf47b729d",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "negative",
+          "evidence": "ቶሎ አይውድም",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "700bd840-7e5b-4fcd-ad6c-726039287760",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "negative",
+          "evidence": "የኢቲዮቴሌኮም ጨዋታ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "b34d71f7-df8c-48c8-b3f8-17b713fb8fdb",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "neutral",
+          "evidence": "በአማርኛ ቋንቋ ትርጉም",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "c23754d1-d703-4059-a886-d396a111180d",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "payment_experience",
+          "sentiment": "positive",
+          "evidence": "የገንዘብ ዝውውርን በጣም ቀላልና የተመቸ አድርጎታል",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "reliability",
+          "sentiment": "positive",
+          "evidence": "አስተማማኝ",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "ፈጣን",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "ee67fbbe-15df-4e7e-9ff9-bd14b94a91fe",
+      "decision": "unsure",
+      "aspects": [],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "2e49c0f7-5725-44a3-a41b-6f4c546783ee",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "payment_experience",
+          "sentiment": "negative",
+          "evidence": "ገንዘቡም አይሞላም ግን ይቆርጣል",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "ui",
+          "sentiment": "positive",
+          "evidence": "The interface is well done and comfortable to use",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "no one to ask to also",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "9eaec0ff-a7e3-48b2-a685-8a68b51700c6",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "positive",
+          "evidence": "ቀላል ፈጣን",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "64f970b4-5013-4d5b-8daf-45785811516b",
+      "decision": "unsure",
+      "aspects": [
+        {
+          "aspect": "payment_experience",
+          "sentiment": "neutral",
+          "evidence": "ነፃ 15 ብር",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "9d7ad9aa-0f2e-4cb7-8290-8fdb68fa0e77",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "security",
+          "sentiment": "negative",
+          "evidence": "ከዚህ ሌባ ድርጅት እራሳችሁን ጠብቁ",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "1fce37bf-58fd-4e6f-a81b-7708b3c67b39",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "neutral",
+          "evidence": "ባይቀየር logo",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "382e63f3-047e-41ac-ae53-fd37a02c96ca",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "fetan agelgilot",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "cb08308c-97bb-417c-89cc-116e18b757cc",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "አፖሎ ከሁሉም ይለያል",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "bd9821a8-01d5-4592-94b8-6f0e5cab05a6",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "👏👏👏",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "13aeaf5c-2783-4e51-9679-ca9729c3795d",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "neutral",
+          "evidence": "ያለ ዳታ ቢሆን ጥሩ ነው",
+          "confidence": "low",
+          "note": "offline mode"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "15caf60d-9dc6-4b74-8f0b-13effdfa5b52",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "reliability",
+          "sentiment": "negative",
+          "evidence": "ራሱ የሚልከውን የማረጋገጫ ቁጥር መልሶ ተሳስተዋል",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "የቴሌ ሰራተኞችን ፍለጋ መዞር ደግድ ነው",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "8fec119b-cd94-473b-b055-21cd2f4afe7a",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "positive",
+          "evidence": "ሳፋሪ ምቹ",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "6b992312-4742-41fe-9a73-45c9e293e555",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "security",
+          "sentiment": "negative",
+          "evidence": "Leba nachew",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "4dbabaab-e064-4331-a328-778befb581e0",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "delivery_experience",
+          "sentiment": "negative",
+          "evidence": "ሁለት ሰዓት ያክል አስጠበቁኝ",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "ፕሮፌሽናል ያልሆነ አሰራር",
+          "confidence": "high",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "8841d8f3-9c9b-4b00-894c-7f2142a2e4ab",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "customer_service",
+          "sentiment": "negative",
+          "evidence": "ብራንች ድረስ መሄድ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "0b00fd5b-f30f-4c03-9a0d-24f14d152738",
+      "decision": "unsure",
+      "aspects": [],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "3244470d-9fc9-4c8d-b5a0-4a12256f1728",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "delivery_experience",
+          "sentiment": "negative",
+          "evidence": "ተጣጥፎ እና ቀዝቅዞ ይመጣል",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "negative",
+          "evidence": "ቀዝቅዞ ይመጣል",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "c8333ea7-9530-4fa7-a5f5-f5d6118f80c0",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "ui",
+          "sentiment": "positive",
+          "evidence": "nuf salphisa",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "566dd3ab-3b7f-45f6-b635-190c635e5b80",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "neutral",
+          "evidence": "ነፃ ብድር ቢኖረው",
+          "confidence": "low",
+          "note": "interest-free loan"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "57728d5a-9109-468a-a6b6-f4b409622ba4",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "negative",
+          "evidence": "ጊዜው አነሰ ብሩም አነሰ",
+          "confidence": "low",
+          "note": "time and money limits"
+        },
+        {
+          "aspect": "product_quality",
+          "sentiment": "positive",
+          "evidence": "ደስተኛ ነኝ ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "aa3154bf-bfd0-4813-99d1-252ccebe3c53",
+      "decision": "unsure",
+      "aspects": [
+        {
+          "aspect": "reliability",
+          "sentiment": "positive",
+          "evidence": "አሰተማማኝ",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "9438c074-4f9d-4d43-94c7-7362df60cfe0",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "positive",
+          "evidence": "application fiican",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "f4edff1d-e735-49fc-b881-603fc2772079",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "transaction_speed",
+          "sentiment": "positive",
+          "evidence": "ፈጣንና ቀልጣፋ",
+          "confidence": "high",
+          "note": ""
+        },
+        {
+          "aspect": "security",
+          "sentiment": "positive",
+          "evidence": "ከስተማማኝ አፕ",
+          "confidence": "medium",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "95f0c508-0b1b-4205-9292-3f5e88401de2",
+      "decision": "corrected",
+      "aspects": [
+        {
+          "aspect": "other",
+          "sentiment": "positive",
+          "evidence": "guddaa app",
+          "confidence": "medium",
+          "note": "አፑን በአጠቃላይ የሚያወድስ አጭር አስተያየት ነው፤ የተለየ ገጽታ አይጠቅስም"
+        }
+      ],
+      "reviewer_note": ""
+    },
+    {
+      "review_id": "32e8da55-46b2-4c61-95da-b14f9dba5147",
+      "decision": "approved",
+      "aspects": [
+        {
+          "aspect": "app_performance",
+          "sentiment": "neutral",
+          "evidence": "akkamitti banatani itti fayyadaman telebirr",
+          "confidence": "low",
+          "note": ""
+        }
+      ],
+      "reviewer_note": ""
+    }
+  ]
+}

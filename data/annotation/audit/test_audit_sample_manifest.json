@@ -1,0 +1,114 @@
+{
+  "task": "TASK 013",
+  "audit_version": "t013_test_audit_v1",
+  "sample_version": "t013_test_audit_v1",
+  "split_version": "split_v1",
+  "target_split": "test",
+  "seed": 20261225,
+  "sample_size": 60,
+  "selection_method": "deterministic SHA-256 ranking without replacement",
+  "mandatory_rules": {
+    "low_confidence": "any draft aspect has confidence low",
+    "rare_aspects": [
+      "product_quality",
+      "delivery_experience",
+      "transaction_speed",
+      "customer_service"
+    ],
+    "core_no_aspect": "fixed-seed stratified selection from remaining no-aspect test reviews",
+    "no_aspect_quotas": {
+      "am": 10,
+      "om": 5,
+      "mixed": 3
+    }
+  },
+  "counts": {
+    "sample_size": 60,
+    "by_language": {
+      "am": 45,
+      "om": 8,
+      "mixed": 7
+    },
+    "by_selection_group": {
+      "mandatory_low_confidence_and_rare_aspect": 1,
+      "mandatory_low_confidence": 22,
+      "mandatory_rare_aspect": 19,
+      "core_no_aspect": 18
+    },
+    "with_aspect": 42,
+    "no_aspect": 18,
+    "mandatory_reviews": 42,
+    "core_no_aspect_reviews": 18,
+    "low_confidence_reviews": 23,
+    "rare_aspect_reviews": 20,
+    "low_confidence_rare_overlap": 1,
+    "draft_aspect_rows": 56
+  },
+  "diagnostics": {
+    "seed": 20261225,
+    "rare_aspects": [
+      "customer_service",
+      "delivery_experience",
+      "product_quality",
+      "transaction_speed"
+    ],
+    "core_no_aspect_quotas": {
+      "am": 10,
+      "om": 5,
+      "mixed": 3
+    },
+    "low_confidence_counts": {
+      "am": 20,
+      "mixed": 1,
+      "om": 2
+    },
+    "rare_aspect_counts": {
+      "am": 16,
+      "mixed": 3,
+      "om": 1
+    },
+    "overlap_counts": {
+      "am": 1
+    }
+  },
+  "inputs": {
+    "annotations": {
+      "path": "data/annotation/absa_annotations.jsonl",
+      "bytes": 879479,
+      "sha256": "3f8d480ec0cfea424775f59b7db73e8a51677276d2f12bd5a4451728bcfe7de4"
+    },
+    "pool": {
+      "path": "data/annotation/annotation_pool.jsonl",
+      "bytes": 986197,
+      "sha256": "8da8cd6e6cf972cfa9bf7fb1f766854843137a9b82107829246c195cee271949"
+    },
+    "splits": {
+      "path": "data/splits/absa_splits.jsonl",
+      "bytes": 515062,
+      "sha256": "6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b"
+    },
+    "guidelines": {
+      "path": "docs/annotation/guidelines.md",
+      "bytes": 6053,
+      "sha256": "2f94f770817557dc871a37a5897b1a734beef0b50012f5e50ff4c1059a65cabd"
+    },
+    "config": {
+      "path": "configs/t013_test_audit.toml",
+      "bytes": 2429,
+      "sha256": "6a3e27d93154aba65c7bc7c9dc12cc5b5077ee3fa4fcfb0092bc0165ea7160f6"
+    }
+  },
+  "artifacts": {
+    "sample": {
+      "path": "data/annotation/audit/test_audit_sample.jsonl",
+      "bytes": 14884,
+      "sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5"
+    },
+    "worksheet": {
+      "path": "data/annotation/audit/worksheets/test_audit_student_01.html",
+      "bytes": 60338,
+      "sha256": "2b7407b266349365c2d71ad39522e58a6720b1aa0cff18cefc86f0452b6502ca"
+    }
+  },
+  "sample_sha256": "87160c064a68766aefb20be087e1e0149d23821deb5f89c1104a2fc3788cf1e5"
+}

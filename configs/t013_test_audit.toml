@@ -1,0 +1,82 @@
+[inputs.annotations]
+path = "data/annotation/absa_annotations.jsonl"
+sha256 = "3f8d480ec0cfea424775f59b7db73e8a51677276d2f12bd5a4451728bcfe7de4"
+lines = 3087
+
+[inputs.pool]
+path = "data/annotation/annotation_pool.jsonl"
+sha256 = "8da8cd6e6cf972cfa9bf7fb1f766854843137a9b82107829246c195cee271949"
+lines = 3087
+
+[inputs.splits]
+path = "data/splits/absa_splits.jsonl"
+sha256 = "6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b"
+lines = 3087
+
+[inputs.guidelines]
+path = "docs/annotation/guidelines.md"
+sha256 = "2f94f770817557dc871a37a5897b1a734beef0b50012f5e50ff4c1059a65cabd"
+lines = 112
+
+[audit]
+task = "TASK 013"
+audit_version = "t013_test_audit_v1"
+sample_version = "t013_test_audit_v1"
+sheet_schema_version = "t013_test_audit_sheet_v1"
+response_schema_version = "t013_test_audit_response_v1"
+split_version = "split_v1"
+target_split = "test"
+expected_target_reviews = 463
+sample_size = 60
+seed = 20261225
+reviewer_id = "student_01"
+reviewer_role = "single_student_reviewer"
+reviewer_languages = ["am", "om", "mixed"]
+language_order = ["am", "om", "mixed"]
+
+[audit.expected_test]
+languages = { am = 330, om = 78, mixed = 55 }
+with_aspect = 213
+no_aspect = 250
+low_confidence_reviews = 23
+rare_aspect_reviews = 20
+low_confidence_rare_overlap = 1
+mandatory_reviews = 42
+
+[audit.sampling]
+rare_aspects = [
+  "product_quality",
+  "delivery_experience",
+  "transaction_speed",
+  "customer_service",
+]
+core_no_aspect_quotas = { am = 10, om = 5, mixed = 3 }
+expected_sample_languages = { am = 45, om = 8, mixed = 7 }
+expected_sample_with_aspect = 42
+expected_sample_no_aspect = 18
+
+[labels]
+aspects = [
+  "ui",
+  "transaction_speed",
+  "reliability",
+  "customer_service",
+  "security",
+  "payment_experience",
+  "app_performance",
+  "delivery_experience",
+  "product_quality",
+  "other",
+]
+sentiments = ["positive", "negative", "neutral"]
+confidences = ["high", "medium", "low"]
+
+[outputs]
+sample = "data/annotation/audit/test_audit_sample.jsonl"
+sample_manifest = "data/annotation/audit/test_audit_sample_manifest.json"
+worksheet = "data/annotation/audit/worksheets/test_audit_student_01.html"
+response = "data/annotation/audit/responses/test_audit_student_01.json"
+reviewed_subset = "data/annotation/audit/test_audit_reviewed_subset.jsonl"
+changelog = "data/annotation/audit/test_audit_changelog.jsonl"
+stats = "data/annotation/audit/test_audit_stats.json"
+manifest = "data/annotation/audit/test_audit_manifest.json"
