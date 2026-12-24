@@ -1,7 +1,7 @@
 # Stage 4 — AfriBERTa MLM Adaptation (TASK 011, Step 7)
 
 **Date:** 2026-12-23
-**Status:** Completed — awaiting user review
+**Status:** Completed — committed `44c2924`
 **Depends on:** TASK 010 resized checkpoint; TASK 010A frozen split
 **Route:** Full-pool one-epoch masked-language-modeling (MLM) adaptation on Play
 `train` reviews plus deterministic auxiliary Amharic/Oromo text, evaluated and

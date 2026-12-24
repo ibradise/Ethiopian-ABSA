@@ -11,6 +11,20 @@ data/external/raw/
 data/processed/external/
 
 # Local model checkpoints are large and are not committed.
-models/
+# Only model cards (README files) under models/ are tracked.
+models/*
+!models/README.md
+!models/afriberta_extended_resized/
+!models/afriberta_mlm_adapted/
+!models/afriberta_mlm_adapted_pilot50/
+!models/t012_absa_heads/
+models/afriberta_extended_resized/*
+!models/afriberta_extended_resized/README.md
+models/afriberta_mlm_adapted/*
+!models/afriberta_mlm_adapted/README.md
+models/afriberta_mlm_adapted_pilot50/*
+!models/afriberta_mlm_adapted_pilot50/README.md
+models/t012_absa_heads/*
+!models/t012_absa_heads/README.md
 
 runs/

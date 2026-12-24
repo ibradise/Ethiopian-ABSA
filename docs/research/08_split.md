@@ -1,7 +1,7 @@
 # Pre-Modeling Data Governance — Deterministic ABSA Train/Validation/Test Split (TASK 010A)
 
 **Date:** 2026-12-20  
-**Status:** Implemented — awaiting user review (not committed)  
+**Status:** Completed — committed `229e3ed`
 **Scope:** Split the 3,087 draft-annotated in-target Play reviews into frozen train/validation/test partitions. No model resize, MLM adaptation, tokenizer change, annotation change, or raw/processed data change was performed.
 
 ## Summary

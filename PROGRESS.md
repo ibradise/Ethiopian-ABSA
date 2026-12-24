@@ -94,7 +94,7 @@ Log of completed tasks, technical decisions, files, test results, and limitation
 ---
 
 ## TASK 003 — Full Play Store Data Collection
-**Status:** Completed (awaiting user review)
+**Status:** Completed — committed `c4a3c14`
 **Date:** 2026-11-18
 
 ### What was done
@@ -138,11 +138,10 @@ Log of completed tasks, technical decisions, files, test results, and limitation
 - telebirr still has unexploited depth if more Amharic volume is needed later.
 
 ### Next recommended task
-- **TASK 004 (proposed):** Stage 2 — build language identification and
+- **TASK 004 (completed):** Stage 2 — language identification and
   normalization/cleaning pipeline reading `data/raw/` and writing `data/processed/`
   (Fidel homophone normalization, Qubee normalization, dedupe, noise removal,
   code-switching/romanization handling), with raw-vs-processed demo output.
-  Awaiting approval.
 
 ---
 
@@ -202,7 +201,7 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 ---
 
 ## TASK 004 — Stage 2: Normalization, Cleaning & Language Identification
-**Status:** Completed — implemented 2026-12-06, awaiting user review
+**Status:** Completed — committed `b92aaf7` (2026-12-06)
 **Date:** 2026-12-06
 
 ### What was done
@@ -311,7 +310,7 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 
 ## TASK 006 — Play Store Domain Expansion (2026-12-09)
 
-**Status:** Completed — awaiting review
+**Status:** Completed — committed `eee9851`
 **Stage:** Phase 1 → Stage 1 (Data Collection)
 
 ### What was done
@@ -381,7 +380,7 @@ commit; afterwards Stage 2 (normalization + language handling) is the proposed t
 
 ## TASK 007 — Naming & Order Cleanup (2026-12-09)
 
-**Status:** Completed — awaiting review
+**Status:** Completed — committed `a40465b`
 
 ### What changed
 - Renamed scripts to task order: `t002_probe_play.py`,
@@ -776,7 +775,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ## TASK 011 — Full-Pool One-Epoch AfriBERTa MLM Adaptation (Step 7)
 
-**Status:** Completed — awaiting user review
+**Status:** Completed — committed `44c2924`
 **Date:** 2026-12-23
 
 ### What was done
@@ -866,8 +865,8 @@ resize, ABSA head training, or Gradio work was done in this task.
 - Sequences are truncated to 128 tokens (27 training and 4 validation texts).
 - Masked-token counts per batch are small, so step-level loss is noisy.
 - TASK 009 tokenizer transductive caveat remains.
-- No ABSA heads, test evaluation, confusion matrix, or Gradio work was done;
-  no commit has been created pending user review.
+- No ABSA heads, test evaluation, confusion matrix, or Gradio work was done in
+  TASK 011 (completed later in TASK 012 and TASK 015).
 
 ### Next recommended task
 
@@ -880,7 +879,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ## TASK 012 — Custom ABSA Aspect and Per-Aspect Sentiment Heads (Step 8)
 
-**Status:** Completed — awaiting user review
+**Status:** Completed — committed `507a44d`
 **Date:** 2026-12-25
 **Stage:** Phase 1 → Stage 4–5 (custom ABSA modeling and validation evaluation)
 **Depends on:** TASK 011 adapted checkpoint; TASK 010A frozen split; TASK 008 draft labels
@@ -964,7 +963,6 @@ resize, ABSA head training, or Gradio work was done in this task.
 - Smoke/reload: finite aspect `[3, 10]` and sentiment `[3, 10, 3]` outputs,
   `max_abs_diff = 0.0`.
 - Frozen test split untouched; no test rows loaded/used.
-- No commit created yet; awaiting user review.
 
 ### Known limitations
 
@@ -991,7 +989,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ## TASK 013 — Solo Stratified Test Label Audit (60 Reviews)
 
-**Status:** Completed — awaiting user review and commit approval
+**Status:** Completed — committed `0d65922`
 **Date:** 2026-12-26
 **Stage:** Phase 1 → lightweight annotation quality assurance before final evaluation
 **Depends on:** TASK 008 draft labels (`absa_v1`); TASK 010A split (`split_v1`); TASK 012 validation prototype
@@ -1086,7 +1084,7 @@ resize, ABSA head training, or Gradio work was done in this task.
 
 ## TASK 015 — Frozen-Test Evaluation, Error Analysis, and Gradio Demo
 
-**Status:** Completed — validated, awaiting user review and commit approval
+**Status:** Completed — committed `57eb5aa`
 **Date:** 2026-12-26
 **Stage:** Phase 1 → Step 9 final evaluation and Step 10 local demo
 **Depends on:** TASK 010A split (`split_v1`); TASK 012 checkpoint/report; TASK 013 student audit
@@ -1228,6 +1226,79 @@ resize, ABSA head training, or Gradio work was done in this task.
   next step: native-speaker/taxonomy label review and gold-set construction
   (starting with `product_quality`/rare aspects), then model/calibration
   improvements selected strictly on validation before any new held-out claim.
+
+---
+
+## Follow-up — Final Documentation and Presentation Refresh (2026-12-27)
+
+**Status:** Completed — pending user review and commit
+
+### What changed
+
+- Updated `README.md`, `TASK.md`, `AGENTS.md`, and `docs/final_report.md` to
+  reflect completed/committed tasks and the final end-to-end prototype.
+- Replaced stale review/commit status headers in stage reports with committed
+  hashes (`docs/research/01_data_sources.md`, `08_split.md`,
+  `10_mlm_adaptation.md`, `11_absa_heads.md`, `12_test_audit.md`).
+- Rewrote `docs/presentation/ABSA_Presentation.md` into 16 slide-by-slide
+  speaker-note sections covering the completed pipeline, results, demo, error
+  analysis, and next steps.
+- Regenerated `docs/presentation/ABSA_Project_Overview.docx` as a
+  polished standalone project overview with updated metrics and completed status.
+- TASK 015 core commit remains `57eb5aa`; this documentation refresh is
+  uncommitted pending user review.
+
+### Validation
+
+- Verified updated DOCX opens with Python `python-docx` and preserves valid ZIP
+  structure and OOXML child ordering.
+- Checked presentation metrics and status statements against
+  `runs/t015_final_eval/final_evaluation_report.json` and tracked reports.
+- Confirmed presentation materials no longer contain stale review, commit, or
+  planning status labels.
+
+---
+
+## Follow-up — Model Cards for Checkpoints (2026-12-27)
+
+**Status:** Completed — pending user review and commit
+
+### What changed
+
+- Added `models/README.md` collection model card (Hugging Face metadata,
+  lineage, final label schema/order, headline validation/test metrics,
+  caveats, intended/out-of-scope use, download layout, licensing).
+- Added per-checkpoint model cards:
+  - `models/afriberta_extended_resized/README.md`
+  - `models/afriberta_mlm_adapted/README.md`
+  - `models/afriberta_mlm_adapted_pilot50/README.md`
+  - `models/t012_absa_heads/README.md`
+- Each checkpoint card documents role/lineage, training/evaluation summary,
+  exact file sizes/SHA-256 checksums, loading snippets, limitations, and
+  reproduction references. The archived pilot card explicitly marks the
+  checkpoint as superseded and notes its report's stale output-directory
+  metadata.
+- Updated `.gitignore` to keep checkpoint weights, configs, tokenizers, and
+  reports ignored while tracking `models/README.md` and each model folder's
+  `README.md`.
+- Updated `README.md` and `docs/final_report.md` documentation/layout
+  references for model cards.
+
+### Validation
+
+- Verified 22 file-size/SHA-256 rows in the four checkpoint cards against actual
+  files (`5 + 5 + 5 + 7`) and checked all card YAML front matter with PyYAML.
+- Verified all relative links resolve and no trailing whitespace exists in the
+  five card files; `git diff --check` passed.
+- Verified `.gitignore` behavior: five `models/**/README.md` files are
+  unignored/trackable, while weight/config/tokenizer/report files remain
+  ignored.
+- Executed the T012 loading/inference snippet with `.venv/bin/python`:
+  strict state-dict load succeeded, finite outputs had shapes `(1, 10)` and
+  `(1, 10, 3)` for aspect and sentiment logits, and default-threshold decoding
+  produced a valid prediction on the sample review.
+- No checkpoint weights, reports, or data were modified. No commit, push, or
+  Hugging Face upload was performed.
 
 
 

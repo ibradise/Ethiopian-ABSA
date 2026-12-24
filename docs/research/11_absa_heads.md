@@ -1,7 +1,7 @@
 # Stage 4–5 — Custom ABSA Aspect and Per-Aspect Sentiment Heads (TASK 012, Step 8)
 
 **Date:** 2026-12-25
-**Status:** Completed — awaiting user review
+**Status:** Completed — committed `507a44d`
 **Depends on:** TASK 011 MLM-adapted checkpoint; TASK 010A frozen split; TASK 008 draft ABSA labels
 **Route:** Custom PyTorch full fine-tuning of the adapted AfriBERTa encoder with
 separate aspect and per-aspect sentiment heads, trained on Play `train` and

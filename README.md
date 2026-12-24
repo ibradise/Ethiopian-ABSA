@@ -12,6 +12,11 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
   pretrained-vs-scratch choices, results, limitations, and remaining work.
 - Stage reports: [`docs/research/`](docs/research/)
 - Annotation guidelines and audit: [`docs/annotation/`](docs/annotation/)
+- Presentation materials: [`docs/presentation/ABSA_Presentation.md`](docs/presentation/ABSA_Presentation.md)
+  (speaker notes) and [`ABSA_Project_Overview.docx`](docs/presentation/ABSA_Project_Overview.docx)
+  (overview handout)
+- Model cards: [`models/README.md`](models/README.md) (collection card) and
+  per-checkpoint READMEs under `models/`
 - Task history and decisions: [`PROGRESS.md`](PROGRESS.md)
 
 ## Status
@@ -41,11 +46,11 @@ TASK 014 (AI second-pass relabel/retrain) was cancelled due token budget.
 | TASK 009 | AfriBERTa tokenizer audit + vocabulary extension | Completed — approved |
 | TASK 010A | Deterministic ABSA train/validation/test split (3,087 reviews) | Completed — committed |
 | TASK 010 | AfriBERTa embedding resize to 70,298 tokens (Step 6) | Completed — committed |
-| TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — awaiting review |
-| TASK 012 | Custom ABSA aspect/per-aspect sentiment heads (Step 8) | Completed — awaiting review |
-| TASK 013 | Single-student audit of 60 test labels (`student_01`) | Completed — awaiting review |
+| TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — committed `44c2924` |
+| TASK 012 | Custom ABSA aspect/per-aspect sentiment heads (Step 8) | Completed — committed `507a44d` |
+| TASK 013 | Single-student audit of 60 test labels (`student_01`) | Completed — committed `0d65922` |
 | TASK 014 | AI second-pass label review/retraining | Cancelled — token budget; no artifacts |
-| TASK 015 | Frozen-test evaluation + local Gradio demo (Steps 9–10) | Completed — awaiting review |
+| TASK 015 | Frozen-test evaluation + local Gradio demo (Steps 9–10) | Completed — committed `57eb5aa` |
 | Next stages | Native-speaker/taxonomy label review, further model improvements | Planned — not implemented |
 
 ## Project Structure
@@ -66,7 +71,8 @@ TASK 014 (AI second-pass relabel/retrain) was cancelled due token budget.
 │   ├── t010a_split.toml   # ABSA split ratios/seed/version and checks
 │   ├── t011_mlm_adaptation.toml # MLM data selection, masks, training budget
 │   ├── t012_absa_heads.toml # ABSA custom heads, data contract, training/reporting
-│   └── t013_test_audit.toml # Test-audit sample contract, hashes, outputs
+│   ├── t013_test_audit.toml # Test-audit sample contract, hashes, outputs
+│   └── t015_final_eval_demo.toml # Final evaluation and Gradio demo settings
 ├── data/
 │   ├── raw/               # immutable collected data (never edited)
 │   │   ├── play/          # 58,659 reviews (41 apps) + manifest + SHA256SUMS
@@ -81,8 +87,9 @@ TASK 014 (AI second-pass relabel/retrain) was cancelled due token budget.
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
 │   ├── research/          # reports numbered in task order (01_…14_)
-│   └── annotation/        # guidelines, annotation report, test-audit protocol
-├── models/                # local gitignored checkpoints (resized, MLM, ABSA heads)
+│   ├── annotation/        # guidelines, annotation report, test-audit protocol
+│   └── presentation/      # slide notes and project overview handout
+├── models/                # tracked model cards; checkpoint weights gitignored
 ├── runs/                  # local gitignored TensorBoard events and run artifacts
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
 └── scripts/               # scripts numbered in task order (t002_…t015)

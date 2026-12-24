@@ -3,7 +3,7 @@
 **Project:** ABSA for Ethiopian E-Commerce & Banking (Amharic / Afaan Oromoo)
 **Task:** TASK 001 — Data Source Research & Collection Strategy
 **Date:** 2026-11-17
-**Status:** Awaiting user review
+**Status:** Completed — committed `c42447f`
 
 > **Verification rule honored:** No language availability below is assumed. Items marked
 > **verified** were confirmed against live web evidence (Play Store pages, dataset cards,

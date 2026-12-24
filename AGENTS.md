@@ -146,40 +146,24 @@ Preserve original review text exactly as collected.
 
 Do not overwrite raw data during subsequent processing.
 
-### 8. Current Development Scope: Phase 1 — Data Preparation
+### 8. Development Scope and Current Status
 
-**Our immediate responsibility is Phase 1.**
+As of 2026-12-27, the project has completed the full course pipeline (TASK 001–TASK 013 and TASK 015): data collection, cleaning/language ID, draft ABSA annotation, tokenizer extension, frozen split, embedding resize, MLM adaptation, custom ABSA heads, single-student label audit, frozen-test evaluation, and a local Gradio demo. TASK 014 was cancelled due to token budget and produced no artifacts.
 
-Phase 1 contains three main stages:
+Phase 1 data preparation covered:
 
-#### Stage 1: Data Collection
-- Research available review sources.
-- Identify reliable collection methods.
-- Investigate Play Store scraping options.
-- Collect authentic customer reviews.
-- Prioritize Amharic and Afaan Oromoo.
-- Store the original reviews in structured files.
-- Record source metadata and collection information.
+#### Stage 1: Data Collection (completed)
+- Researched review sources and collected authentic customer reviews.
+- Prioritized Amharic and Afaan Oromoo.
 
-#### Stage 2: Normalization and Cleaning
-- Inspect the raw dataset.
-- Handle duplicated reviews.
-- Remove irrelevant noise.
-- Perform appropriate Amharic Fidel normalization.
-- Perform appropriate Afaan Oromoo Qubee normalization.
-- Handle code-switching.
-- Preserve original text separately from normalized text.
+#### Stage 2: Normalization and Cleaning (completed)
+- Applied Fidel and Qubee normalization, noise removal, deduplication, and code-switching preservation.
 
-#### Stage 3: Subword Tokenization
-- Investigate BPE and WordPiece.
-- Use Hugging Face Tokenizers.
-- Prepare suitable training text.
-- Train a custom tokenizer or investigate vocabulary extension.
-- Inspect token splits, especially for complex Amharic and Afaan Oromoo words.
+#### Stage 3: Subword Tokenization (completed)
+- Audited AfriBERTa's tokenizer and extended its vocabulary with domain lexemes using Hugging Face Tokenizers.
+- Inspected token splits on complex Amharic and Afaan Oromoo words.
 
-**Current priority: Stage 1 — Data Collection.**
-
-Do not prematurely move to normalization, tokenization, model training, or deployment.
+**Current focus:** final documentation, presentation, and backup/archival. Check `TASK.md` and `PROGRESS.md` for the active task; do not start new modeling or data work without user approval.
 
 ### 9. Important Data Collection Rules
 
@@ -200,28 +184,28 @@ Our development environment:
 
 - Operating system: Ubuntu through WSL.
 - Development agent: OpenCode.
-- AI model: GLM-5.3-Flash Free (initially selected).
 - Main programming language: Python for NLP and data collection.
 - Data formats: CSV and JSONL.
-- NLP ecosystem: Hugging Face.
-- Scraping tools: To be selected based on the actual sources.
+- NLP ecosystem: Hugging Face (`transformers`, `tokenizers`, `safetensors`) and PyTorch (CPU).
+- Collection tools: `google-play-scraper`, BeautifulSoup/requests where documented.
+- Demonstration/UI: Gradio 6.34.0 (local).
 - Version control: Git.
 
 Use Python virtual environments and keep project dependencies organized.
 
 Do not install unnecessary libraries before establishing the actual implementation requirements.
 
-### 11. Expected Final Project Demonstration
+### 11. Final Project Demonstration
 
-Our instructor expects the following live artifacts:
+All five instructor-expected artifacts are implemented locally:
 
-1. **Data Pipeline Demo:** Show raw versus normalized/cleaned text.
-2. **Subword Tokenizer:** Visualize token splits on complex Amharic/Afaan Oromoo words.
-3. **Training Logs:** Demonstrate training loss curves using TensorBoard or Weights & Biases.
-4. **Evaluation:** Show quantitative evaluation results and confusion matrices.
-5. **Live Application:** Demonstrate an interactive Gradio or Streamlit interface.
+1. **Data Pipeline Demo:** raw versus normalized/cleaned text in the pipeline reports and demo.
+2. **Subword Tokenizer:** token splits on complex Amharic/Afaan Oromoo words in the TASK 009 report and Gradio demo.
+3. **Training Logs:** TensorBoard events from TASK 011 MLM adaptation and TASK 012 ABSA fine-tuning.
+4. **Evaluation:** quantitative metrics and confusion matrices in TASK 012/015 outputs.
+5. **Live Application:** local Gradio 6.34.0 interface (`scripts/t015_gradio_app.py`).
 
-These are final project requirements, not our immediate development tasks.
+Optional online deployment, native-speaker gold labels, and further model improvements remain future work.
 
 ### 12. Instructions for the AI Coding Agent
 
@@ -246,34 +230,11 @@ Follow these rules:
 13. Keep implementation aligned with our instructor's requirements.
 14. Document what was collected, how it was collected, and any limitations.
 
-### 13. How We Should Start
+### 13. Current Working Focus
 
-We are currently at the beginning of Phase 1.
+The initial research, collection, and implementation stages are complete. The current focus is final documentation, presentation preparation, and backup/archival.
 
-**Your first assignment is research, NOT coding.**
-
-Please:
-
-1. Analyze the project requirements.
-2. Research potential Google Play Store review sources for Telebirr and CBE.
-3. Investigate relevant Ethiopian e-commerce applications.
-4. Determine whether authentic Amharic and Afaan Oromoo reviews are available.
-5. Investigate existing relevant datasets from EthioNLP and Hugging Face.
-6. Compare possible collection methods and tools.
-7. Identify technical limitations, including language availability and scraping restrictions.
-
-Present your findings in a structured report containing:
-- Source/platform name.
-- Application or dataset name.
-- Available languages (verified or unknown).
-- Collection method.
-- Accessibility and restrictions.
-- Advantages and limitations.
-- Recommendation.
-
-**Do not start implementing scraping scripts until we review and approve the research findings.**
-
-Our immediate goal is to establish a reliable, reproducible data collection strategy before writing any code.
+Use `TASK.md` and `PROGRESS.md` as the source of truth for the active task. Historical requirements and source research remain in `docs/final_report.md` and `docs/research/` for reference. Do not restart completed stages or begin new modeling/data work without user approval.
 
 
 ### 14. Task Management and Development Workflow

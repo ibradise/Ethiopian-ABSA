@@ -6,7 +6,7 @@
 
 ## TASK 015 — Frozen-Test Evaluation, Error Analysis, and Gradio Demo
 
-**Status:** Completed — validated; awaiting user review and commit approval
+**Status:** Completed — validated; committed `57eb5aa` (2026-12-24)
 **Date:** 2026-12-26
 **Stage:** Phase 1 → final evaluation (Step 9) and Gradio demonstration (Step 10)
 **Depends on:** TASK 010A split (`split_v1`), TASK 012 checkpoint/report, TASK 013 student audit (`0d65922`)
