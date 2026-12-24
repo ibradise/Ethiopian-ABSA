@@ -1,0 +1,69 @@
+[paths]
+t012_config = "configs/t012_absa_heads.toml"
+checkpoint_dir = "models/t012_absa_heads"
+splits = "data/splits/absa_splits.jsonl"
+annotation_pool = "data/annotation/annotation_pool.jsonl"
+annotations = "data/annotation/absa_annotations.jsonl"
+audit_subset = "data/annotation/audit/test_audit_reviewed_subset.jsonl"
+output_dir = "runs/t015_final_eval"
+
+[hashes]
+t012_config = "164efdd2d8265e818d84a4679a2e06b64a79a1d09e018715468ccbf05b4a8dca"
+splits = "6178fddeadcfd03244ca430fb69daa172ae438f82eed2af3a4e3b00806c03e5b"
+annotation_pool = "8da8cd6e6cf972cfa9bf7fb1f766854843137a9b82107829246c195cee271949"
+annotations = "3f8d480ec0cfea424775f59b7db73e8a51677276d2f12bd5a4451728bcfe7de4"
+audit_subset = "b134b06e5166e0ef252b5c35979e88ac8b3f808c313faf0875f5381f01981c2b"
+model = "a3448dcd60700a47a76cb7808b521a02fa7603f003e08edef06ee2cc49ee058e"
+tokenizer = "d6e52d176e1ad679f8b4f8190371e51140ec2b308d46ed29f7345b3f33c2db1f"
+tokenizer_config = "1eb5b28bc46af2a79bb4b7e6a70905a58079cc104c15f739f10d68029fdacfd5"
+label_map = "43f3e7ce72bcfc125fc4202a996a4ca8329a360062f2865d2d4cecf36742829b"
+thresholds = "a06556df13124ffa409105e7a6ae6b2a6ec3da61d29c5591ec7b5aa785a81ca9"
+absa_config = "66b0153bb36f12d80120246c7cf61d48ed6c7539859dffbd0e119fd97bda341c"
+absa_report = "702288398db3c0a2bd1bff0559e06f8cd42025e1ecabf6662a6dcdedff6fbc56"
+
+[inputs]
+split_version = "split_v1"
+test_split = "test"
+expected_total = 3087
+expected_test_reviews = 463
+expected_test_languages = { am = 330, om = 78, mixed = 55 }
+expected_test_with_aspect = 213
+expected_test_no_aspect = 250
+expected_audit_subset_rows = 60
+expected_audit_verified_rows = 54
+expected_audit_unsure_rows = 6
+expected_audit_verified_languages = { am = 40, om = 8, mixed = 6 }
+
+[labels]
+aspects = [
+  "ui",
+  "transaction_speed",
+  "reliability",
+  "customer_service",
+  "security",
+  "payment_experience",
+  "app_performance",
+  "delivery_experience",
+  "product_quality",
+  "other",
+]
+sentiments = ["positive", "negative", "neutral"]
+confidences = ["high", "medium", "low"]
+languages = ["am", "om", "mixed"]
+
+[thresholds]
+default_value = 0.5
+tuned = { ui = 0.75, transaction_speed = 0.5, reliability = 0.65, customer_service = 0.45, security = 0.7, payment_experience = 0.95, app_performance = 0.7, delivery_experience = 0.75, product_quality = 0.5, other = 0.75 }
+
+[evaluation]
+batch_size = 16
+max_examples_per_error_category = 8
+
+[demo]
+title = "Ethiopian ABSA — Aspect-Based Sentiment Analysis Demo"
+description = "Aspect and per-aspect sentiment predictions from the custom ABSA model, with tokenizer inspection, probabilities, and confidence scores."
+examples = [
+  "ቴሌብር አፑ ጥሩ ነው ግን ግብይት በጣም ይዘገያል",
+  "App baayyee gaariidha, garuu dabalata kaffaltii baayee qaala",
+  "The login is slow and the app crashes when I open it",
+]

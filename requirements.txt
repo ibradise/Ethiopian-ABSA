@@ -1,5 +1,6 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 accelerate==1.16.0
+gradio==6.34.0
 
 google-play-scraper==1.2.7
 pandas==3.1.1

@@ -4,173 +4,210 @@
 
 ---
 
-## TASK 013 — Solo Stratified Test Label Audit (60 Reviews)
+## TASK 015 — Frozen-Test Evaluation, Error Analysis, and Gradio Demo
 
-**Status:** Completed — validated response built; awaiting user review and commit approval
+**Status:** Completed — validated; awaiting user review and commit approval
 **Date:** 2026-12-26
-**Stage:** Phase 1 → lightweight annotation quality assurance before final evaluation
-**Depends on:** TASK 008 draft labels (`absa_v1`), TASK 010A split (`split_v1`), TASK 012 validation prototype
-
-**Result:** 60/60 decisions from `student_01` — **29 approved, 25 corrected,
-6 unsure**; **54 verified for metrics**. Response validated, artifacts built,
-and `check` passes with status `student_review_built`; protected inputs
-unchanged. This is a single-student audit, not native-speaker gold.
+**Stage:** Phase 1 → final evaluation (Step 9) and Gradio demonstration (Step 10)
+**Depends on:** TASK 010A split (`split_v1`), TASK 012 checkpoint/report, TASK 013 student audit (`0d65922`)
 
 ### Objective
 
-Give the student a practical, single-reviewer audit of a fixed stratified sample
-of **60 test reviews** from `split_v1`. The student reviews the worksheet
-manually and exports decisions; the script validates the response and builds a
-separate student-reviewed subset, changelog, statistics, and integrity manifest.
+Evaluate the existing TASK 012 custom ABSA model on the frozen 463-review
+`test` split, perform error analysis, and build a local Gradio demonstration.
+Use the current labels honestly: the full test set has AI-drafted labels, while
+only 60 test reviews were student-audited (54 verified for metrics, 6 unsure).
+Do not retrain the model or revise labels.
 
-This is **not** the earlier full native-speaker `gold_v1` task. There is one
-student reviewer (`student_01`), no independent second reviewer, no
-adjudication, and no claim of native-speaker gold labels. Original draft labels
-remain `assistant_draft` / `pending_review`.
+**Important context:** TASK 014 (AI second-pass label review/retraining) was
+stopped because the token budget was exhausted during Phase 1 calibration and
+its working changes were removed. There is no TASK 014 revised-label file or
+retrained checkpoint. Evaluate only the existing TASK 012 model.
 
 ### Scope Boundaries
 
 **In scope:**
 
-- Review only the **463 test reviews** in `split_v1`; construct a deterministic
-  **60-review** sample:
-  - **42 mandatory hard cases:**
-    - all **23** test reviews with any draft `confidence == "low"`;
-    - all **20** test reviews containing a rare aspect:
-      `product_quality`, `delivery_experience`, `transaction_speed`, or
-      `customer_service`;
-    - these sets overlap by 1 review, giving 42 unique reviews.
-  - **18 core no-aspect reviews:** 10 `am`, 5 `om`, 3 `mixed`, selected with a
-    fixed seed from remaining test no-aspect reviews.
-  - Expected sample totals: **60** reviews; **45 `am` / 8 `om` / 7 `mixed`**;
-    **42 with aspects / 18 without**.
-- A self-contained offline HTML worksheet showing original and normalized text
-  plus draft labels only. It must not show model predictions, metrics,
-  thresholds, checkpoints, or split membership.
-- Student decisions for every sample row: `approved`, `corrected`, or `unsure`.
-  `unsure` rows stay in the audit record but are excluded from verified metrics.
-- Validation of response schema, coverage, vocabulary, aspect uniqueness,
-  `other` notes, and evidence as an exact substring of original or normalized
-  text.
-- A separate student-reviewed subset, row-level changelog, summary statistics,
-  and integrity manifest. Original annotation and split files stay byte-identical.
-- Protocol and report documentation. No claims beyond a single student audit.
+- Final evaluation of the saved TASK 012 model on the frozen `test` split,
+  using **both** label views separately:
+  1. **Full test — 463 draft-labeled reviews:** report as draft-label results
+     only, with the `assistant_draft` / `pending_review` caveat.
+  2. **Student-audited verified subset — 54 reviews:** use the reviewed labels
+     from `test_audit_reviewed_subset.jsonl` where
+     `verified_for_metrics == true`; exclude the 6 `unsure` rows and report
+     separately. This is a single-student audit, not native-speaker gold, and
+     is hard-case-enriched.
+- Fixed-threshold evaluation with the saved checkpoint: report both
+  **default threshold `0.5`** and the **validation-tuned thresholds** stored in
+  TASK 012 `thresholds.json`. Do not tune thresholds, select epochs, or
+  otherwise use test labels for any model selection.
+- Metrics: aspect presence micro/macro precision, recall, F1; gold-conditioned
+  sentiment accuracy and micro/macro F1; end-to-end predicted-aspect/sentiment
+  pair micro/macro F1; per-aspect and per-language (`am`, `om`, `mixed`)
+  breakdowns; confusion matrices; support counts; and simple baselines
+  (all-no-aspect and majority-sentiment). Include honest zero/missing-support
+  handling.
+- Qualitative error analysis on the test predictions: false positives, false
+  negatives, aspect errors, sentiment errors, per-language patterns, and
+  qualitative examples with review IDs. Do not invent evidence or reasons.
+- A local Gradio application using the existing TASK 012 checkpoint: accept raw
+  Amharic, Afaan Oromoo, or mixed input; show the original and normalized text;
+  show tokenizer pieces/IDs for complex words; display predicted aspects,
+  sentiments, and probabilities/confidence; and clearly state limitations.
+- Reproducible evaluation tooling, configuration, reports, validation checks,
+  and documentation.
 
 **Out of scope:**
 
-- Reviewing train or validation labels; reviewing all 463 test rows.
-- Producing `gold_v1`, claiming native-speaker verification, or a second-review /
-  inter-annotator agreement workflow.
-- Changing the 10-aspect / 3-sentiment / 3-confidence taxonomy or the split.
-- Model inference, retraining, threshold tuning, test evaluation, Gradio demo,
-  or deployment. Those belong to a later approved task.
-- Modifying `data/raw/`, `data/processed/`, `data/annotation/annotation_pool.jsonl`,
-  `data/annotation/absa_annotations.jsonl`, `data/splits/`, `tokenizer/`,
-  `models/`, or `docs/presentation/`.
+- Retraining, fine-tuning, MLM adaptation, tokenizer changes, or producing a
+  new checkpoint.
+- Any AI second-pass label review, label correction, or relabeling of test,
+  validation, or train data.
+- Replacing TASK 012 checkpoint/report/tokenizer/label map/thresholds; keep
+  `models/t012_absa_heads/` unchanged.
+- Changing the 10-aspect / 3-sentiment taxonomy, `split_v1`, evidence, or
+  original review text.
+- Training/selecting/tuning on test labels; calculating test metrics and then
+  choosing thresholds or epochs from them.
+- Native-speaker gold claims, inter-annotator agreement, or treating the
+  54-row student-audited subset as representative of all 463 test reviews.
+- Automatic evidence-span extraction or adding an evidence-generation head.
+- Online deployment, authentication, or modifying any existing web resource.
+- Committing any change without explicit user approval after review.
 
-### Label Contract
+### Data and Label Constraints
 
-Each final aspect object retains fields `aspect`, `sentiment`, `evidence`,
-`confidence`, and `note` (`""` when not needed):
+- **Frozen test rows:** exactly **463** rows from `split_v1`, with no row
+  dropped or added. Verify coverage and row order against the split manifest.
+- **Full test labels:** use `data/annotation/absa_annotations.jsonl` unchanged;
+  these are **AI-assisted draft labels**, not human ground truth. Report them
+  as draft-label metrics only.
+- **Audited subset labels:** use
+  `data/annotation/audit/test_audit_reviewed_subset.jsonl`; include only rows
+  with `verified_for_metrics == true` (expected **54**), and record that
+  **6** rows are `unsure` and excluded. Keep the two label views separate in
+  every output.
+- **Existing model contract:** load `models/t012_absa_heads/model.safetensors`,
+  `tokenizer.json`, `tokenizer_config.json`, `label_map.json`,
+  `thresholds.json`, and `absa_report.json`; verify their recorded hashes/
+  metadata where available before inference.
+- **No test leakage:** training/checkpoint selection and threshold tuning
+  already occurred on train/validation only. This task must not change any
+  model parameter, threshold, or preprocessing rule based on test results.
+- **Input normalization:** reuse the project's established normalization for
+  display/inference; do not silently translate or alter raw review text. Keep
+  raw and normalized views clearly distinguishable in the demo.
+- **Evidence rule:** the existing TASK 012 model predicts aspect/sentiment; it
+  does not predict evidence spans. Do not fabricate evidence quotes in the
+  demo or evaluation. Show only what the model actually produces.
 
-- Aspects (10): `ui`, `transaction_speed`, `reliability`, `customer_service`,
-  `security`, `payment_experience`, `app_performance`, `delivery_experience`,
-  `product_quality`, `other`.
-- Sentiments (3): `positive`, `negative`, `neutral`.
-- Confidence (3): `high`, `medium`, `low`.
-- Evidence: non-empty exact substring of `review_text` or `normalized_text`.
-- `other` requires a non-empty `note`; aspect identities must be unique per row;
-  `aspects: []` means no evaluated aspect.
-- Reviewers must follow `docs/annotation/guidelines.md` and
-  `docs/annotation/test_audit_protocol.md`; do not translate, rewrite, or
-  fabricate review text or evidence.
+### Evaluation Design
 
-### Reviewer Workflow
+- **Model input:** tokenized `normalized_text` using the TASK 012 local
+  tokenizer and `max_length` from TASK 012 config, with the same encoding
+  behavior used during validation.
+- **Inference:** load the saved TASK 012 checkpoint exactly as validated;
+  deterministic inference on CPU; preserve the model's saved label mapping.
+- **Thresholds:** report both fixed threshold sets from TASK 012
+  `thresholds.json` (default `0.5` for every aspect and validation-tuned
+  per-aspect thresholds). Label the tuned set as selected on TASK 012
+  validation and not retuned here.
+- **Metric views:** produce separate reports for:
+  - full 463 draft-labeled test rows;
+  - 54 student-verified audited test rows.
+  Do not pool these label sources into a single headline metric.
+- **Error analysis:** include per-aspect and per-language errors, confusion
+  matrices, support/count warnings for rare aspects, and a bounded set of
+  examples per category (using review IDs and short textual excerpts). Preserve
+  the `product_quality` caveat from TASK 013 where relevant.
+- **Baselines:** report at least all-no-aspect and majority-sentiment
+  baselines under the same label view so absolute scores are interpretable.
 
-1. Open `data/annotation/audit/worksheets/test_audit_student_01.html` in a
-   browser. The worksheet embeds only the prepared sample and draft labels.
-2. For each of the 60 rows:
-   - **Approve as-is** if draft labels are correct;
-   - edit aspect fields/add/remove aspects and click **Save correction**;
-   - mark **Unsure** if unable to verify confidently (do not guess).
-3. Progress auto-saves in browser local storage. When all 60 rows have a
-   decision, export the JSON response.
-4. Save/place the exported file at
-   `data/annotation/audit/responses/test_audit_student_01.json` and tell the
-   assistant it is ready.
-5. The assistant runs response validation and builds the reviewed subset. Any
-   schema/evidence errors are reported for correction; the assistant must not
-   invent or edit reviewer decisions.
+### Gradio Demo Requirements
+
+- Provide a local runnable app (for example `scripts/t015_gradio_app.py`) with
+  launch command documented in `README.md` and the task report.
+- Load the TASK 012 checkpoint locally; do not call external APIs or require
+  network access for inference from the app.
+- Input: one raw review string in Amharic, Afaan Oromoo, or mixed text.
+- Outputs:
+  - raw input text;
+  - normalized text;
+  - tokenizer split/token IDs for the input or selected complex words;
+  - predicted aspects and each aspect's sentiment;
+  - model probabilities or confidence values;
+  - a concise research-prototype notice stating that predictions come from the
+    saved model for demonstration and pointing to the project report for
+    evaluation methodology and label scope.
+- Handle empty/whitespace-only input, long input (truncate as in evaluation),
+  and tokenizer/model errors gracefully.
+- Include a short smoke test or CLI validation proving the app imports and
+  produces deterministic predictions for fixed example inputs. Do not claim
+  the app works without running it.
+- Add the Gradio dependency only as needed, in the project virtual
+  environment, and record the exact pinned version in requirements files.
+  Do not upgrade unrelated packages.
 
 ### Deliverables
 
-- `configs/t013_test_audit.toml` — hashes, fixed sampling parameters, label
-  contract, reviewer metadata, and output paths.
-- `scripts/t013_test_audit.py` — stdlib-only tooling with commands:
-  - `prepare` — verify inputs, build deterministic sample/sample manifest and
-    offline HTML worksheet;
-  - `validate-response` — validate the exported reviewer response;
-  - `build` — validate response and write reviewed subset, changelog, stats,
-    and integrity manifest;
-  - `check` — verify protected hashes, deterministic sample/worksheet rebuild,
-    and built artifacts if present; report pending review state honestly.
-- `docs/annotation/test_audit_protocol.md` — concise solo-review instructions
-  and edge-case rules.
-- `docs/research/12_test_audit.md` — method, reviewer coverage, corrections,
-  results, and limitations from the real validated response.
-- `data/annotation/audit/`:
-  - `test_audit_sample.jsonl` — 60 sample rows and selection strata;
-  - `test_audit_sample_manifest.json` — sampling parameters, counts, hashes;
-  - `worksheets/test_audit_student_01.html` — local review page;
-  - `responses/test_audit_student_01.json` — validated user-exported decisions;
-  - `test_audit_reviewed_subset.jsonl`, `test_audit_changelog.jsonl`,
-    `test_audit_stats.json`, `test_audit_manifest.json` — built from the valid
-    response.
+- `configs/t015_final_eval_demo.toml` — paths, frozen hashes, label-view
+  definitions, fixed threshold choices, output paths, and demo settings.
+- `scripts/t015_final_eval.py` (or equivalent name) — deterministic evaluation
+  tool with commands to validate inputs, run test inference, compute both
+  label views, write predictions/errors/metrics, and run integrity checks.
+- `scripts/t015_gradio_app.py` (or equivalent name) — local Gradio demo.
+- `runs/t015_final_eval/` (local/gitignored) — full-test and audited-subset
+  predictions, metrics, confusion matrices, error examples, and manifest;
+  preserve enough detail to regenerate reports.
+- `docs/research/13_final_evaluation.md` — final evaluation methods, all
+  results/tables, error analysis, caveats, and validation evidence.
+- `docs/research/14_gradio_demo.md` — demo design, launch command, smoke-test
+  output, limitations, and screenshots/instructions if available.
+- Updates to `requirements.txt`/`requirements.lock` only for the verified
+  Gradio dependency, and updates to `TASK.md`, `PROGRESS.md`, `README.md`, and
+  `docs/final_report.md` after validated completion.
+- No commits until the user reviews and approves the completed task.
 
 ### Acceptance Criteria
 
-- [x] `TASK.md` replaced with the approved 60-review solo audit plan.
-- [x] Source inputs pass expected hash/count checks; originals remain unchanged.
-- [x] Sample is exactly 60 unique test reviews: all 23 low-confidence and all 20
-      rare-aspect rows (42 unique), plus 18 no-aspect rows with 10 `am` / 5 `om`
-      / 3 `mixed`; totals are 45 `am` / 8 `om` / 7 `mixed` and 42 with aspects.
-- [x] HTML is deterministic, offline, shows draft labels/text only, includes
-      validation and local progress/export, and leaks no model predictions or
-      thresholds.
-- [x] `validate-response` checks schema, sample hash/version, reviewer ID,
-      60/60 coverage, decision validity, label contract, evidence substrings,
-      aspect uniqueness, and notes.
-- [x] `build` produces only after a valid response: reviewed subset has 60 rows
-      in sample order, changelog covers all rows, stats summarize decisions and
-      changes, manifest records hashes; `approved` must match draft and
-      `corrected` must differ.
-- [x] `check` and `py_compile` pass; deterministic sample/worksheet/subset/
-      changelog/stats regeneration matches existing files.
-- [x] Report clearly labels this a single student audit, not native-speaker
-      gold; full test remains draft/unverified and `unsure` rows are excluded
-      from verified counts.
-- [x] Student reviewed all 60 rows and provided the exported response; assistant
-      validated/built the response and asks for approval before committing.
+- [x] TASK 015 plan approved by the user before implementation begins.
+- [x] No retraining, label revision, threshold re-tuning, or changes to TASK
+      012 checkpoint/report or protected source artifacts occur.
+- [x] Evaluation validates the 463-row frozen test split, model/tokenizer/
+      threshold artifacts, and both label views; coverage and exclusions are
+      reported exactly.
+- [x] Full 463-row draft-label metrics and 54-row verified-student metrics are
+      reported separately, including aspect/sentiment/pair metrics, confusion
+      matrices, per-aspect/per-language breakdowns, support counts, and
+      baselines.
+- [x] Default and validation-tuned thresholds are both reported without
+      test-based selection; tuned results carry the validation-tuning caveat.
+- [x] Error analysis documents concrete error counts/examples and qualitative
+      patterns, with the student-audit and `product_quality` caveats.
+- [x] Gradio app loads the local TASK 012 checkpoint, handles raw/normalized
+      text, tokenizer pieces, aspect/sentiment/probability output, and empty/
+      long input gracefully; smoke test passes and instructions are documented.
+- [x] Reproducibility checks, `py_compile`, deterministic regeneration, and
+      protected-input unchanged checks pass; no fabricated metrics or claims.
+- [x] `TASK.md`, `PROGRESS.md`, `README.md`, and `docs/final_report.md` are
+      updated after validation; commit only after explicit user approval.
 
 ### Known Limitations
 
-- One reviewer, no independent second review; no inter-annotator agreement or
-  adjudication.
-- The sample is enriched for low-confidence and rare-aspect cases (42/60 with
-  aspects), so it is not a prevalence-representative estimate of full-test
-  label accuracy.
-- If the reviewer is unsure about a language or label, `unsure` must be used;
-  the response cannot be auto-filled, and unverified rows are reported.
-- The audit observed a notable increase in `product_quality` (2 draft → 15
-  final; 9 additions on core no-aspect rows), including generic app/service
-  reviews. Reviewer decisions were preserved, not altered; this signals
-  taxonomy/guideline ambiguity for later review.
-- Full-test evaluation must still disclose that 403 un-audited test labels
-  remain AI-drafted in a later task.
-
-### Next Task (requires separate approval)
-
-After a valid student response and build, propose **TASK 014 — Evaluation of
-TASK 012 Prototype on Student-Audited Test Subset & Error Analysis**, with full
-463-test draft-label metrics reported only with the draft-label caveat, followed
-by the Gradio demo task.
+- Full-test metrics are evaluated against **AI-drafted** labels; they are not
+  unbiased ground-truth accuracy. The 54 verified student-audited rows are a
+  small, hard-case-enriched, single-reviewer subset, not native-speaker gold.
+- Six unsure audit rows are excluded; 403 test labels remain un-audited drafts.
+- TASK 013 found `product_quality` labels potentially misapplied in generic
+  app/service reviews; the taxonomy/guideline ambiguity remains.
+- Validation-tuned thresholds may be optimistic; test evaluation does not
+  remove that selection caveat. Rare aspects and Afaan Oromoo support are
+  small, so per-label metrics may be unstable.
+- The model predicts aspect labels/sentiments, not evidence spans; the demo
+  cannot provide verified quotes unless such extraction is explicitly built.
+- No retrained model or AI second-pass labels exist because TASK 014 was
+  cancelled due token budget.
+- Gradio 6.34.0 is installed in `.venv` and recorded in requirements files;
+  the smoke test verified local launch and deterministic output. The forced
+  `tomlkit` 0.15.3 → 0.14.0 downgrade is documented in
+  `docs/research/14_gradio_demo.md`.

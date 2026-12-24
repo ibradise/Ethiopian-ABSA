@@ -9,7 +9,7 @@ customer reviews of Ethiopian banking apps (Telebirr, CBE) and e-commerce platfo
 
 - **[Full project report: `docs/final_report.md`](docs/final_report.md)** —
   end-to-end documentation: sources, processing, algorithms, tools, decisions,
-  pretrained-vs-scratch choices, results, limitations, and planned stages.
+  pretrained-vs-scratch choices, results, limitations, and remaining work.
 - Stage reports: [`docs/research/`](docs/research/)
 - Annotation guidelines and audit: [`docs/annotation/`](docs/annotation/)
 - Task history and decisions: [`PROGRESS.md`](PROGRESS.md)
@@ -20,10 +20,13 @@ Current repository scope: data collection, cleaning/language ID, external
 benchmarks, draft ABSA annotation, AfriBERTa tokenizer extension, a
 deterministic frozen ABSA train/validation/test split manifest, an
 embedding-resized AfriBERTa checkpoint, a full-pool one-epoch MLM-adapted
-checkpoint, custom ABSA aspect/sentiment heads evaluated on draft labels using
-the validation split, and a **single-student audit of 60 test reviews** (not a
-native-speaker gold set). Frozen-test evaluation, remaining label cleanup, and
-deployment remain **planned but not yet implemented**.
+checkpoint, custom ABSA aspect/sentiment heads, a **single-student audit of 60
+test reviews** (54 verified; not native-speaker gold), **frozen-test evaluation
+of the TASK 012 checkpoint** (full 463 draft labels and the 54 audited rows
+reported separately), and a **local Gradio demo** (Step 10). Remaining label
+cleanup/native-speaker verification and further model improvements are planned.
+Test metrics use draft or single-student labels, not native-speaker gold, and
+TASK 014 (AI second-pass relabel/retrain) was cancelled due token budget.
 
 | Task | Description | Status |
 |---|---|---|
@@ -41,7 +44,9 @@ deployment remain **planned but not yet implemented**.
 | TASK 011 | Full-pool one-epoch AfriBERTa MLM adaptation (Step 7) | Completed — awaiting review |
 | TASK 012 | Custom ABSA aspect/per-aspect sentiment heads (Step 8) | Completed — awaiting review |
 | TASK 013 | Single-student audit of 60 test labels (`student_01`) | Completed — awaiting review |
-| Next stages | Evaluation on audited/frozen test, remaining label cleanup, Gradio | Planned — not implemented |
+| TASK 014 | AI second-pass label review/retraining | Cancelled — token budget; no artifacts |
+| TASK 015 | Frozen-test evaluation + local Gradio demo (Steps 9–10) | Completed — awaiting review |
+| Next stages | Native-speaker/taxonomy label review, further model improvements | Planned — not implemented |
 
 ## Project Structure
 
@@ -75,12 +80,12 @@ deployment remain **planned but not yet implemented**.
 │   └── splits/            # TASK 010A manifest + stats (test split frozen)
 ├── docs/
 │   ├── final_report.md    # end-to-end project documentation and report
-│   ├── research/          # reports numbered in task order (01_…12_)
+│   ├── research/          # reports numbered in task order (01_…14_)
 │   └── annotation/        # guidelines, annotation report, test-audit protocol
 ├── models/                # local gitignored checkpoints (resized, MLM, ABSA heads)
 ├── runs/                  # local gitignored TensorBoard events and run artifacts
 ├── tokenizer/             # TASK 009 audit, candidates, extended tokenizer
-└── scripts/               # scripts numbered in task order (t002_…t013)
+└── scripts/               # scripts numbered in task order (t002_…t015)
 ```
 
 ## Setup
@@ -286,6 +291,50 @@ end-to-end pair macro F1 `0.2020`. Tuned thresholds raise aspect macro F1 to
 tuned on the same validation split. `validate` passed all 174 checks; checkpoint
 and TensorBoard artifacts are local/gitignored under `models/t012_absa_heads/`
 and `runs/t012_absa/`. Details: `docs/research/11_absa_heads.md`. TASK 013 adds
-a single-student audit of 60 test labels above; final evaluation on the audited
-subset/frozen test, remaining label cleanup, and Gradio deployment remain
-planned.
+a single-student audit of 60 test labels (`docs/research/12_test_audit.md`);
+TASK 015 evaluates the saved heads on the frozen test split and documents the
+local demo (`docs/research/13_final_evaluation.md`,
+`docs/research/14_gradio_demo.md`). Remaining native-speaker label cleanup and
+model improvements require separate approval.
+
+### Step 9 — frozen-test evaluation and error analysis (TASK 015)
+
+```bash
+.venv/bin/python scripts/t015_final_eval.py validate \
+  --config configs/t015_final_eval_demo.toml
+.venv/bin/python scripts/t015_final_eval.py run --overwrite \
+  --config configs/t015_final_eval_demo.toml
+.venv/bin/python scripts/t015_final_eval.py check \
+  --config configs/t015_final_eval_demo.toml
+```
+
+Evaluates the unchanged TASK 012 checkpoint on all **463 frozen test reviews**
+and separately on the **54 verified student-audited rows** (6 `unsure` excluded),
+with default `0.5` and validation-tuned thresholds, per-aspect/per-language
+metrics and confusion matrices, baselines, and bounded error examples. Results
+are **not native-speaker gold**: the full view uses AI draft labels and the
+audited subset is one-student, hard-case-enriched. Full draft default aspect
+micro/macro F1 is `0.4064/0.2898`, gold-conditioned sentiment macro F1
+`0.7432`, pair micro/macro F1 `0.3405/0.2035`; audited defaults are
+`0.3111/0.2740`, `0.6547`, and `0.2333/0.1870`. Local outputs are under
+`runs/t015_final_eval/`.
+
+### Step 10 — local Gradio ABSA demo (TASK 015)
+
+```bash
+.venv/bin/python scripts/t015_gradio_app.py serve \
+  --config configs/t015_final_eval_demo.toml
+# http://127.0.0.1:7860
+
+.venv/bin/python scripts/t015_gradio_app.py smoke \
+  --config configs/t015_final_eval_demo.toml \
+  --output runs/t015_final_eval/gradio_smoke.json
+```
+
+Shows raw vs normalized text, tokenizer pieces/IDs, default and tuned predicted
+aspects/sentiments, probabilities, truncation and empty-input handling, and a
+concise research-prototype notice pointing to the evaluation report for
+methodology and label scope. Inference is local CPU-only (Gradio `6.34.0`); the
+smoke test verifies deterministic output and a local Gradio API roundtrip. The
+fixed-example results and model weaknesses are documented in
+`docs/research/14_gradio_demo.md`.

@@ -10,17 +10,20 @@
 This repository currently contains the completed **data collection, cleaning,
 draft annotation, tokenizer-extension, deterministic split-manifest,
 AfriBERTa embedding-resize, full-pool one-epoch MLM-adaptation, custom ABSA
-aspect/sentiment head training with validation evaluation, and a single-student
-audit of 60 test labels** work. Frozen-test evaluation, native-speaker gold
-label review, and a deployed demo are **planned but not yet implemented**.
+aspect/sentiment head training with validation evaluation, single-student audit
+of 60 test labels, frozen-test evaluation and error analysis, and local Gradio
+demonstration** work (TASK 015). Remaining native-speaker/taxonomy label review,
+gold-set construction, and further model improvements are **planned but not yet
+implemented**. TASK 014 (AI second-pass label review/retraining) was cancelled
+because the token budget was exhausted during calibration; no revised labels or
+retrained checkpoint exist.
 
 This distinction is important: this report describes the engineering that was
-actually executed, and clearly labels remaining stages as planned work. The
-ABSA metrics reported here are **draft-label validation results only**; no
-native-speaker-verified or frozen-test ABSA accuracy is claimed, and no live
-Gradio demonstration exists yet. TASK 013 adds a separate 60-review
-single-student audit (not native-speaker gold), which has not yet been used for
-model evaluation.
+actually executed, and clearly separates it from remaining future work. ABSA
+metrics are **not native-speaker gold results**: the full 463-review test view
+uses AI draft labels, while the 54-row student-audited view is a single-student,
+hard-case-enriched subset (6 unsure rows excluded). The Gradio demo is
+local-only; no online deployment exists.
 
 | Pipeline stage | Current status | Main result |
 |---|---|---|
@@ -32,12 +35,12 @@ model evaluation.
 | Pre-modeling — ABSA split | Implemented | Deterministic 70/15/15 manifest (2,161 / 463 / 463), seed 42, test frozen |
 | Stage 4 — Embedding resize | Implemented | AfriBERTa embeddings resized 70,006×768 → 70,298×768; 292 new rows mean-initialized; reload verified |
 | Stage 4 — MLM adaptation | Implemented (one full epoch) | 771 CPU steps, all 6,161 examples once; fixed-mask validation loss 5.321945 → 4.496408 (-15.512%) on all 3 seeds; TensorBoard logged |
-| Stage 4–5 — Custom ABSA heads | Implemented validation prototype (draft labels) | Full fine-tune, 4 epochs / best epoch 2; validation aspect macro F1 0.3331 (default) / 0.4014 (tuned), gold-conditioned sentiment macro F1 0.7395, end-to-end pair macro F1 0.2020 / 0.2292; frozen test unused |
-| Stage 5 — Final evaluation | Not implemented | Planned: evaluation on the 54 verified audited test rows and full-test draft labels with caveats; F1/precision/recall, confusion matrices, error analysis; native-speaker gold review remains future work |
-| Stage 6 — Deployment | Not implemented | Planned: Gradio interface; optional FastAPI |
+| Stage 4–5 — Custom ABSA heads | Implemented validation prototype (draft labels) | Full fine-tune, 4 epochs / best epoch 2; validation aspect macro F1 0.3331 (default) / 0.4014 (tuned), gold-conditioned sentiment macro F1 0.7395, end-to-end pair macro F1 0.2020 / 0.2292; frozen test unused during TASK 012 |
+| Stage 5 — Final evaluation | Implemented (TASK 015; not native gold) | Frozen 463 test: draft-label aspect micro/macro F1 0.4064/0.2898, gold-conditioned sentiment macro F1 0.7432, pair micro/macro F1 0.3405/0.2035 (default); 54 verified audited rows: 0.3111/0.2740, 0.6547, 0.2333/0.1870; confusion matrices, baselines, language breakdowns, error analysis |
+| Stage 6 — Deployment | Implemented local prototype (TASK 015) | Local Gradio 6.34.0 demo: raw/normalized text, tokenizer pieces/IDs, aspect/sentiment predictions/probabilities, caveats, truncation/error handling; smoke passed; optional FastAPI/online deployment not implemented |
 
 Detailed stage reports are in `docs/research/01_data_sources.md` through
-`docs/research/12_test_audit.md`, and annotation documentation is in
+`docs/research/14_gradio_demo.md`, and annotation documentation is in
 `docs/annotation/` (including `test_audit_protocol.md`).
 
 ---
@@ -86,14 +89,14 @@ The course assignment requires an end-to-end pipeline using collection,
 normalization, tokenization, pretrained-model adaptation, evaluation, and
 deployment tools. The project maps to those requirements as follows:
 
-| Required area | Required tools/techniques | What was used or planned |
+| Required area | Required tools/techniques | What was used |
 |---|---|---|
 | Data collection | Play Store Scraper, BeautifulSoup, Scrapy, Telethon, EthioNLP, Hugging Face | Play Store via `google-play-scraper`; external corpora from pinned Hugging Face/GitHub releases including EthioNLP datasets; Telethon evaluated but rejected due to platform ToS. BeautifulSoup/Scrapy were not required for the Play API-based collection. |
 | Normalization | Amharic Fidel normalization, Qubee normalization, noise removal, code-switching handling | Deterministic rules in `scripts/textnorm.py` and `scripts/t004_build_processed.py`; code-switched text preserved |
 | Tokenization | Custom BPE/WordPiece or vocabulary extension using Hugging Face Tokenizers | Official AfriBERTa tokenizer extended with 150 domain lexemes using Hugging Face `transformers`/`tokenizers`; no from-scratch tokenizer |
 | Fine-tuning/adaptation | AfriBERTa, XLM-RoBERTa, MLM adaptation/PEFT, Hugging Face Trainer, PyTorch | AfriBERTa tokenizer, resized embeddings, full-pool one-epoch MLM adaptation, and full fine-tuning of custom ABSA aspect/sentiment heads were implemented with PyTorch 2.16.0+cpu, Hugging Face Trainer/Transformers, and TensorBoard; PEFT/further tuning remains planned |
-| Evaluation | F1, precision, recall, confusion matrix, qualitative analysis | MLM validation loss/perplexity measured; ABSA aspect/sentiment metrics, confusion matrices, per-language breakdown, baselines, and qualitative error analysis implemented on **validation draft labels only**; frozen-test evaluation remains planned |
-| Deployment | Gradio/Streamlit, optionally FastAPI | Gradio planned, not yet implemented |
+| Evaluation | F1, precision, recall, confusion matrix, qualitative analysis | MLM validation loss/perplexity measured; ABSA aspect/sentiment metrics, confusion matrices, per-language breakdown, baselines, and qualitative error analysis implemented on validation draft labels, full-test draft labels, and the 54-row student-audited subset; **no native-speaker gold evaluation yet** |
+| Deployment | Gradio/Streamlit, optionally FastAPI | Local Gradio 6.34.0 demo implemented and smoke-tested (`scripts/t015_gradio_app.py`); optional FastAPI/online deployment not implemented |
 
 ---
 
@@ -681,6 +684,70 @@ one-epoch MLM training on that checkpoint is reported in section 4.7.
   passed **174/174 checks**; reload smoke outputs finite with `max_abs_diff =
   0.0`. Full details: `docs/research/11_absa_heads.md`.
 
+### 4.9 Frozen-test evaluation and error analysis (TASK 015, Step 9)
+
+- **Frozen inputs:** the 463-row `test` split (330 `am`, 78 `om`, 55 `mixed`;
+  213 with aspects / 261 aspect rows; 250 without aspects). No model, tokenizer,
+  threshold, split, or label was changed and no test-based model selection was
+  performed. The audit subset is 60 rows (`student_01`): 54 verified (40 `am`,
+  8 `om`, 6 `mixed`; 73 aspect rows) and 6 `unsure` excluded.
+- **Two label views reported separately:**
+  - Full 463 draft labels (AI `assistant_draft / pending_review`): default 0.5
+    aspect micro/macro F1 `0.4064 / 0.2898`, gold-conditioned sentiment
+    accuracy/macro F1 `0.8276 / 0.7432`, end-to-end pair micro/macro F1
+    `0.3405 / 0.2035`. Validation-tuned thresholds: aspect `0.4165 / 0.2726`,
+    pair `0.3603 / 0.1772` (gold-sentiment unchanged).
+  - Audited 54 verified rows: default aspect micro/macro F1 `0.3111 / 0.2740`,
+    gold-sentiment accuracy/macro F1 `0.7260 / 0.6547`, pair micro/macro F1
+    `0.2333 / 0.1870`. Tuned: aspect `0.2963 / 0.2268`, pair `0.2667 / 0.1802`.
+- **Confusion matrices** for gold-aspect-conditioned sentiment (rows gold,
+  columns predicted; positive/negative/neutral):
+  - Full draft: `[[78, 16, 1], [6, 126, 10], [2, 10, 12]]`; F1 positive
+    0.8619, negative 0.8571, neutral 0.5106.
+  - Audited: `[[25, 5, 4], [4, 24, 3], [1, 3, 4]]`; F1 positive 0.7813,
+    negative 0.7619, neutral 0.4211.
+- **Errors and baselines:** full default had 82 aspect FN / 441 aspect FP / 29
+  sentiment error records (552 total), tuned 135/218/17 (370); audited default
+  45/79/7 (131), tuned 53/42/2 (97). Oracle-aspect majority-sentiment baseline
+  pair micro/macro F1 is `0.5441 / 0.2820` (full draft) and `0.4247 / 0.2816`
+  (audited); all-no-aspect is 0. The model trails the oracle-aspect baseline
+  because aspect detection dominates end-to-end error.
+- **Observed patterns:** default 0.5 over-predicts aspects; validation-tuned
+  thresholds raise precision but suppress recall and lower macro aspect F1 in
+  both views. `product_quality` (support 2 draft / 15 audited, TASK 013
+  ambiguity caveat) is never predicted; `delivery_experience` (support 3) is not
+  learned. Qualitative errors include missed payment/reliability aspects under
+  tuned thresholds, polarity inversion on mixed praise/complaint reviews, and
+  aspect spillover in code-switched text. Full details and examples:
+  `docs/research/13_final_evaluation.md`.
+- **Validation:** `validate`, `run --overwrite`, and `check` passed (9 outputs,
+  protected inputs unchanged); two runs produced byte-identical deterministic
+  artifacts; CPU inference took 27.5 s and truncated 5/463 inputs at 128 tokens.
+
+### 4.10 Local Gradio demonstration (TASK 015, Step 10)
+
+- Implemented `scripts/t015_gradio_app.py` using the unchanged TASK 012
+  checkpoint locally on CPU; installed pinned `gradio==6.34.0` in `.venv` and
+  updated `requirements.txt`/`requirements.lock` (resolution forced
+  `tomlkit` 0.15.3 → 0.14.0). Launch:
+  `.venv/bin/python scripts/t015_gradio_app.py serve --config configs/t015_final_eval_demo.toml`
+  (default `http://127.0.0.1:7860`).
+- Interface shows raw vs normalized text, full-input and complex-word tokenizer
+  pieces/IDs, default and validation-tuned predicted aspects/sentiments, all
+  aspect and per-aspect sentiment probabilities, truncation notice, and a
+  concise research-prototype notice pointing to this report for evaluation
+  methodology and label scope. Detailed label-audit limitations remain in
+  Section 4.9, `docs/research/13_final_evaluation.md`, and
+  `docs/research/14_gradio_demo.md`. The app handles empty/whitespace input and
+  tokenizer/model errors.
+- `smoke` verified deterministic fixed Amharic/Oromo/mixed examples, tokenizer
+  inspection, truncation, error handling, and an actual local Gradio API
+  roundtrip (status passed, Gradio 6.34.0, elapsed 11.2 s). The fixed Amharic
+  project example produces `payment_experience: positive` at 0.5 and none at
+  tuned thresholds, illustrating that the prototype does not match the
+  illustrative UI-positive/transaction-speed-negative interpretation. Full
+  details: `docs/research/14_gradio_demo.md`.
+
 ---
 
 ## 5. Pretrained or Built From Scratch?
@@ -697,7 +764,7 @@ one-epoch MLM training on that checkpoint is reported in section 4.7.
 | Tokenizer | **Pretrained tokenizer, extended** | Base AfriBERTa tokenizer; 292 new IDs added; no from-scratch BPE/WordPiece training |
 | Embedding resize | **Pretrained model, resized** | AfriBERTa embeddings resized to 70,298 tokens; old rows preserved, 292 new rows mean-initialized |
 | MLM adaptation | **Pretrained model, MLM-adapted (full one-epoch pass)** | 771 CPU steps over all 6,161 Play train + deterministic external texts once; fixed-mask validation loss improved 5.321945 → 4.496408 on all 3 seeds |
-| Aspect and sentiment heads | **Pretrained encoder, custom heads built and full-fine-tuned** | Custom PyTorch mean-pooled aspect/sentiment heads on the adapted AfriBERTa checkpoint, trained on Play `train` and selected/reported on Play `validation` (draft labels); test evaluation and deployment remain planned |
+| Aspect and sentiment heads | **Pretrained encoder, custom heads built and full-fine-tuned** | Custom PyTorch mean-pooled aspect/sentiment heads on the adapted AfriBERTa checkpoint, trained on Play `train` and selected/reported on Play `validation` (draft labels); evaluated on the frozen test split in TASK 015 (draft and student-audited views, not native gold); local Gradio prototype implemented |
 
 In short: the **data pipeline, tokenizer extension, and custom ABSA heads are
 our implementation**; the **language backbone is pretrained AfriBERTa**; the
@@ -705,8 +772,10 @@ tokenizer is an extension of the pretrained tokenizer rather than a new
 tokenizer from scratch; the resized checkpoint was further adapted for one full
 epoch over the MLM training pool; and the custom ABSA heads were full-fine-tuned
 for validation evaluation on draft labels. TASK 013 adds a single-student audit
-of 60 test labels, not a native-speaker gold set. Frozen-test evaluation,
-remaining label cleanup, and deployment remain future work.
+of 60 test labels, not a native-speaker gold set. TASK 015 evaluates the saved
+checkpoint on the frozen test split (draft and audited views separately) and
+adds a local Gradio demo. Native-speaker gold label review, taxonomy cleanup,
+and further model improvement remain future work.
 
 ---
 
@@ -726,16 +795,17 @@ remaining label cleanup, and deployment remain future work.
 | 4a. Embedding resize | `resize_token_embeddings` to 70,298; mean-init 292 new rows; old rows preserved; save/reload smoke test | PyTorch 2.16.0+cpu, Transformers 5.27.1, Safetensors 0.8.0 | Make pretrained AfriBERTa compatible with extended tokenizer | Deterministic, auditable initialization; structural validation before any training | Implemented; 22 resize + 17 validate checks pass |
 | 4b. MLM adaptation | One-epoch MLM on Play train + deterministic external sample; fixed-mask validation evaluation on seeds 42/43/44 | Hugging Face `Trainer`, `DataCollatorForLanguageModeling`, TensorBoard, CPU PyTorch | Adapt the resized checkpoint to Amharic/Oromo/domain text | Full-pool single-epoch CPU experiment with validation selection and no test leakage | Implemented: all 6,161 examples once over 771 steps; val loss 5.321945 → 4.496408 |
 | 5. Modeling | Shared AfriBERTa encoder + custom mean-pooled aspect and per-aspect sentiment heads; full fine-tuning | PyTorch custom `AbsaModel`, Transformers encoder, HF-style training loop, TensorBoard | Predict aspects and polarity per aspect | Directly satisfies ABSA objective and custom-head requirement | Implemented as validation prototype (TASK 012); draft labels, frozen test reserved |
-| 5. Evaluation | Aspect/sentiment precision/recall/F1, confusion matrices, support, per-language breakdown, baselines, qualitative errors | PyTorch metrics/report JSON, validation predictions/errors JSONL | Measure aspect and sentiment performance honestly | Matches instructor requirements and exposes language/bias gaps | Implemented for **validation draft labels only**; TASK 013 audited subset complete; final audited/frozen-test evaluation planned |
-| 6. Deployment | Interactive review input → normalization/tokenization → aspects + sentiment | Planned: Gradio (Streamlit alternative), optional FastAPI | Demonstrate the pipeline live | Installer-friendly interactive demo expected by instructor | **Not implemented** |
+| 5. Evaluation | Aspect/sentiment precision/recall/F1, confusion matrices, support, per-language breakdown, baselines, qualitative errors | PyTorch metrics/report JSON, validation/test predictions/errors JSONL | Measure aspect and sentiment performance honestly | Matches instructor requirements and exposes language/bias gaps | Implemented for validation (draft), frozen test (draft full view + 54 verified student-audited rows); no native-speaker gold |
+| 6. Deployment | Interactive review input → normalization/tokenization → aspects + sentiment | Gradio 6.34.0 local app (`scripts/t015_gradio_app.py`); optional FastAPI not implemented | Demonstrate the pipeline live | Installer-friendly interactive demo expected by instructor | Implemented local prototype and smoke-tested; online deployment not implemented |
 | Experiment tracking | Training/validation loss curves and run logs | TensorBoard via TensorBoard callback/logger | Demonstrate training behavior | Required live artifact for training evidence | Implemented for TASK 011 (`runs/t011_mlm/tensorboard/`) and TASK 012 (`runs/t012_absa/tensorboard/`); W&B not configured |
 
 ### 6.1 Model adaptation and classification design
 
 Embedding resize, full-pool one-epoch MLM adaptation, TASK 012 custom ABSA
-validation prototype, and TASK 013 single-student label audit are implemented;
-remaining label cleanup, final audited/frozen-test evaluation, and deployment
-remain proposed and subject to task approval.
+validation prototype, TASK 013 single-student label audit, TASK 015 frozen-test
+evaluation, and local Gradio demo are implemented; native-speaker gold label
+review, taxonomy cleanup, and further model improvements remain proposed and
+subject to task approval.
 
 1. **Embedding resize (TASK 010 — implemented):** load the extended tokenizer
    and AfriBERTa model, resize embeddings to `len(tokenizer) = 70,298`, keep
@@ -759,19 +829,22 @@ remain proposed and subject to task approval.
    `0.4014` (tuned), gold-conditioned sentiment macro F1 `0.7395`, end-to-end
    pair macro F1 `0.2020` / `0.2292` on draft labels. Full details are in
    `docs/research/11_absa_heads.md`.
-4. **Evaluation (implemented for validation; final test planned):** aspect
-   detection precision/recall/F1 and support, gold-aspect-conditioned and
+4. **Evaluation (implemented for validation and frozen test in TASK 015):**
+   aspect detection precision/recall/F1 and support, gold-aspect-conditioned and
    end-to-end sentiment micro/macro F1, confusion matrices, per-language
    (`am`/`om`/`mixed`) breakdowns, baselines, and qualitative error analysis
-   are implemented on the 463 validation reviews with draft labels. Thresholds
-   tuned on the same validation set make tuned metrics optimistic. TASK 013
-   additionally produced a 60-review single-student audited test subset (54
-   verified, 6 unsure, not native-speaker gold). Evaluation on that subset and
-   on frozen-test draft labels with caveats, plus remaining label cleanup,
-   remain planned for a later approved task.
-5. **Deployment (planned):** a Gradio demo showing raw vs. normalized text,
-   tokenizer splits for complex words, and predicted aspects/sentiment;
-   Streamlit is an acceptable alternative and FastAPI is optional.
+   are implemented on the 463 validation reviews and frozen 463 test reviews
+   with draft labels, plus separately on the 54 verified single-student audited
+   rows (6 unsure excluded). Thresholds tuned on validation make tuned metrics
+   optimistic; no test labels were used for selection or tuning. These are not
+   native-speaker gold results, and full label cleanup remains future work.
+5. **Deployment (implemented local prototype in TASK 015):** a Gradio 6.34.0
+   app shows raw vs. normalized text, tokenizer splits for complex words and
+   the full model input, default and validation-tuned predicted
+   aspects/sentiments, all probabilities, truncation/error handling, and a
+   concise research-prototype notice pointing to the evaluation report for
+   methodology and label scope. It is local-only; online deployment and
+   optional FastAPI remain unimplemented.
 
 ---
 
@@ -908,14 +981,62 @@ optimistic because they were tuned on the same validation set.
   changelog, stats, and manifest; `check` reports `student_review_built` with
   protected inputs unchanged. Details: `docs/research/12_test_audit.md`.
 
-### What is not yet available
+### Frozen-test evaluation results (TASK 015, Step 9)
 
-- No native-speaker-verified gold ABSA labels and no frozen-test ABSA F1,
-  precision, recall, or confusion matrix yet.
-- No evaluation of TASK 012 on the 54 verified student-audited rows or on the
-  frozen test split yet.
-- No final test-split evaluation of the custom heads and no Gradio/Streamlit/
-  FastAPI application yet.
+Evaluated the unchanged TASK 012 checkpoint on the frozen 463-review test split
+with default `0.5` and TASK 012 validation-tuned thresholds. The full test view
+uses AI draft labels; the 54-row student-audited view is separate and not
+native-speaker gold.
+
+| View / thresholds | Aspect micro / macro F1 | Gold-sentiment accuracy / macro F1 | Pair micro / macro F1 |
+|---|---:|---:|---:|
+| Full 463 draft, default 0.5 | 0.4064 / 0.2898 | 0.8276 / 0.7432 | 0.3405 / 0.2035 |
+| Full 463 draft, tuned | 0.4165 / 0.2726 | 0.8276 / 0.7432 | 0.3603 / 0.1772 |
+| Audited 54 verified, default 0.5 | 0.3111 / 0.2740 | 0.7260 / 0.6547 | 0.2333 / 0.1870 |
+| Audited 54 verified, tuned | 0.2963 / 0.2268 | 0.7260 / 0.6547 | 0.2667 / 0.1802 |
+
+- Gold-aspect-conditioned sentiment confusion matrices (rows gold, columns
+  predicted; positive/negative/neutral): full draft
+  `[[78, 16, 1], [6, 126, 10], [2, 10, 12]]` (F1 0.8619 / 0.8571 / 0.5106);
+  audited `[[25, 5, 4], [4, 24, 3], [1, 3, 4]]` (F1 0.7813 / 0.7619 / 0.4211).
+- Error records (counts, not unique reviews): full default 82 aspect FN / 441
+  aspect FP / 29 sentiment; tuned 135 / 218 / 17; audited default 45 / 79 / 7;
+  tuned 53 / 42 / 2. See `docs/research/13_final_evaluation.md`.
+- Default aspect precision/recall is `0.2887 / 0.6858` full and `0.2617 /
+  0.3836` audited; tuned raises precision and lowers recall. `product_quality`
+  is never predicted (support 2 draft / 15 audited, with TASK 013 ambiguity) and
+  `delivery_experience` has support 3. The model trails oracle-aspect
+  majority-sentiment pair micro F1 (`0.5441` full, `0.4247` audited) because
+  aspect errors dominate.
+- `validate`, `run --overwrite`, and `check` passed; 9 outputs verified,
+  protected inputs unchanged, deterministic artifacts byte-identical across two
+  runs; inference 27.51 s on CPU; 5/463 examples truncated at 128 tokens.
+
+### Local Gradio demonstration (TASK 015, Step 10)
+
+- `scripts/t015_gradio_app.py` loads the local TASK 012 checkpoint and shows raw
+  and normalized text, tokenizer pieces/IDs, default/tuned predicted aspects and
+  sentiments, all probabilities, truncation and error notices, and draft/audit
+  caveats. `serve` defaults to `http://127.0.0.1:7860`; inference requires no
+  external API. `gradio==6.34.0` is pinned and `tomlkit` was forced from 0.15.3
+  to 0.14.0 by Gradio's dependency constraint.
+- Smoke test passed: deterministic fixed Amharic/Oromo/mixed examples, local
+  Gradio API roundtrip, tokenizer output, empty/whitespace input, exception
+  handling, and long-input truncation (2,559 chars / 722 untruncated tokens →
+  128 tokens). The Amharic project example returned `payment_experience:
+  positive` at 0.5 and none at tuned thresholds, exposing the prototype's
+  mismatch with the illustrative interpretation. Full details:
+  `docs/research/14_gradio_demo.md`.
+
+### Remaining gaps
+
+- No native-speaker-verified gold ABSA labels; 403 test labels remain
+  un-audited drafts.
+- `product_quality` taxonomy/guideline ambiguity requires review, and rare
+  aspects/Oromo support make per-label metrics unstable.
+- The model predicts aspects/sentiments without evidence spans; no retrained
+  model or second-pass labels exist (TASK 014 cancelled).
+- Local Gradio only; no online deployment or FastAPI service.
 
 ---
 
@@ -968,12 +1089,11 @@ optimistic because they were tuned on the same validation set.
     and sequences are truncated at 128 tokens (27 training and 4 validation
     texts).
 11. **Current submission scope:** TASK 012 implements custom ABSA aspect and
-    per-aspect sentiment heads and reports validation evaluation on draft
-    labels; TASK 013 adds a single-student audit of 60 test reviews, not
-    native-speaker gold. Evaluation on the audited subset, final frozen-test
-    evaluation, native-speaker verifications, and Gradio/Streamlit/FastAPI
-    deployment have not been executed; test-split ABSA metrics must not be
-    claimed from the validation prototype.
+    per-aspect sentiment heads; TASK 013 adds a single-student audit of 60 test
+    reviews, not native-speaker gold; TASK 015 evaluates the frozen test split
+    on both draft and student-audited views and provides a local Gradio demo.
+    Native-speaker verification and online/FastAPI deployment have not been
+    executed; reported test metrics must not be described as native gold.
 12. **Aspect detection is the main bottleneck:** at default threshold 0.5 the
     aspect head has low precision (0.3085) and high recall (0.6846); tuned
     thresholds raise precision to 0.4325 but lower recall to 0.5423.
@@ -986,9 +1106,11 @@ optimistic because they were tuned on the same validation set.
 14. **Training scope:** full fine-tuning only (no frozen-encoder baseline), CPU
     runtime bounded to 4 completed epochs (best epoch 2), and 12 train / 4
     validation reviews truncated at 128 tokens.
-15. **Deployment:** no interactive Gradio/Streamlit/FastAPI application exists
-    yet; TASK 012 reports and artifacts are local/gitignored except tracked
-    config/script/report/documentation files.
+15. **Deployment:** TASK 015 provides a local-only Gradio 6.34.0 prototype;
+    online deployment and FastAPI do not exist. Gradio added a sizable web
+    dependency stack and forced a `tomlkit` 0.15.3 → 0.14.0 downgrade. TASK
+    012/015 reports and artifacts remain local/gitignored except tracked
+    config/script/documentation files.
 16. **Student audit limits (TASK 013):** one student reviewer, no second
     review/adjudication/agreement measure, and self-reported language coverage;
     the 60-review sample is hard-case enriched (42/60 with aspects), so rates
@@ -998,6 +1120,23 @@ optimistic because they were tuned on the same validation set.
     including generic app/service reviews inconsistent with the guideline
     definition; this flags taxonomy ambiguity and should be reviewed before
     treating those labels as authoritative. Original labels were not modified.
+17. **Frozen-test evaluation caveats (TASK 015):** the 463-review full test view
+    uses AI draft labels, while the 54 verified rows are single-student,
+    hard-case-enriched, and exclude 6 unsure rows; neither is native gold. Test
+    metrics are frozen-checkpoint evaluations without confidence intervals or
+    repeated seeds. Gold-aspect-conditioned sentiment macro F1 is 0.7432 full
+    draft / 0.6547 audited, but end-to-end pair macro F1 is only 0.2035 / 0.1870
+    default because aspect detection dominates errors. Tuned thresholds lower
+    macro aspect F1 on both test views (0.2898 → 0.2726 full; 0.2740 → 0.2268
+    audited) despite raising precision.
+18. **Model and demo weaknesses:** `product_quality` has zero predicted aspects
+    in both views, `delivery_experience` has support 3, neutral sentiment F1 is
+    weak (0.5106 full / 0.4211 audited under gold aspects), and errors include
+    missed payment/reliability aspects under tuned thresholds, polarity
+    inversions, and aspect spillover on code-switched/mixed reviews. The model
+    predicts no evidence spans; 5/463 test inputs were truncated at 128 tokens;
+    the Gradio app is local-only and was verified through CLI/API smoke tests,
+    not online deployment or committed screenshots.
 
 ---
 
@@ -1015,7 +1154,12 @@ embedding-resize, MLM, and ABSA-head work uses `torch==2.16.0+cpu` (CPU wheel
 index), `transformers`, `tokenizers`, `safetensors`, `sentencepiece`,
 `protobuf`, `accelerate==1.16.0`, and `tensorboard==2.22.0`; Play collection
 uses `google-play-scraper`; data utilities use `pandas`. TASK 012 added no new
-dependencies.
+dependencies. TASK 015 added `gradio==6.34.0` (and its web-stack dependencies,
+including `gradio_client==2.7.2`, `fastapi==0.168.5`, `uvicorn==0.58.0`,
+`starlette==1.11.2`, `httpx==0.29.0`, and other newly installed packages) and
+regenerated `requirements.lock`; Gradio's `<0.15.0` constraint forced
+`tomlkit` 0.15.3 → 0.14.0. Verify the installed environment with
+`.venv/bin/pip check` before a fresh run.
 
 ### Key commands
 
@@ -1069,6 +1213,21 @@ dependencies.
 .venv/bin/python scripts/t012_absa_heads.py validate \
   --config configs/t012_absa_heads.toml
 .venv/bin/tensorboard --logdir runs/t012_absa/tensorboard
+
+# Step 9 — frozen-test evaluation, both label views, and error analysis
+.venv/bin/python scripts/t015_final_eval.py validate \
+  --config configs/t015_final_eval_demo.toml
+.venv/bin/python scripts/t015_final_eval.py run --overwrite \
+  --config configs/t015_final_eval_demo.toml
+.venv/bin/python scripts/t015_final_eval.py check \
+  --config configs/t015_final_eval_demo.toml
+
+# Step 10 — local Gradio demo and deterministic smoke test
+.venv/bin/python scripts/t015_gradio_app.py serve \
+  --config configs/t015_final_eval_demo.toml
+.venv/bin/python scripts/t015_gradio_app.py smoke \
+  --config configs/t015_final_eval_demo.toml \
+  --output runs/t015_final_eval/gradio_smoke.json
 ```
 
 ### Repository layout
@@ -1076,10 +1235,10 @@ dependencies.
 ```
 .
 ├── AGENTS.md                 project context and working rules
-├── TASK.md                   current task (TASK 013 completed, awaiting review)
+├── TASK.md                   current task (TASK 015 completed, awaiting review)
 ├── PROGRESS.md               completed-task log, decisions, and limitations
 ├── README.md                 project front page and quick start
-├── configs/                  tracked TOML configs (external, split, tokenizer, resize, MLM, ABSA heads, test audit)
+├── configs/                  tracked TOML configs (external, split, tokenizer, resize, MLM, ABSA heads, test audit, final eval/demo)
 ├── data/
 │   ├── raw/                  immutable Play/probe raw data and checksums
 │   ├── external/             pinned external manifests/checksums
@@ -1088,12 +1247,12 @@ dependencies.
 │   └── splits/               frozen split manifest and validation statistics
 ├── docs/
 │   ├── final_report.md       this end-to-end documentation
-│   ├── research/             stage research reports 01–12
+│   ├── research/             stage research reports 01–14
 │   └── annotation/           annotation guidelines, audit, test-audit protocol
 ├── models/                   local gitignored checkpoints (resized, MLM-adapted, ABSA heads)
-├── runs/                     local gitignored TensorBoard events, masks, manifests, predictions, and reports
+├── runs/                     local gitignored TensorBoard events, masks, manifests, predictions, reports, and smoke tests
 ├── tokenizer/                tokenizer audit, candidates, extension metadata/artifacts
-└── scripts/                  collection, cleaning, annotation, audit, split, tokenizer, resize, MLM, and ABSA-head scripts
+└── scripts/                  collection, cleaning, annotation, audit, split, tokenizer, resize, MLM, ABSA, evaluation, and Gradio scripts
 ```
 
 ### Supporting reports
@@ -1110,6 +1269,8 @@ dependencies.
 - `docs/research/10_mlm_adaptation.md` — full-pool one-epoch MLM adaptation, fixed masks, metrics, logs, and limitations
 - `docs/research/11_absa_heads.md` — custom ABSA heads, training, validation metrics, confusion matrices, error analysis, and limitations
 - `docs/research/12_test_audit.md` — TASK 013 single-student test audit sample, decisions, changes, and limitations
+- `docs/research/13_final_evaluation.md` — TASK 015 frozen-test evaluation, metrics, error analysis, caveats, and validation evidence
+- `docs/research/14_gradio_demo.md` — TASK 015 local Gradio demo design, smoke-test results, dependencies, and limitations
 - `docs/annotation/guidelines.md` — ABSA label definitions and rules
 - `docs/annotation/annotation_report.md` — draft label statistics and QA audit
 - `docs/annotation/test_audit_protocol.md` — TASK 013 solo-review workflow and edge-case rules
@@ -1128,8 +1289,9 @@ dependencies.
 Raw external payloads and the derived external corpus are gitignored and can
 be regenerated with the pinned fetch script. The resized, MLM-adapted, and
 ABSA-head model checkpoints and `runs/` artifacts are also gitignored because
-they are large; they are regenerated with the pinned resize, MLM, and ABSA
-scripts. Play raw data remains in the repository as immutable source-of-truth
+they are large; they are regenerated with the pinned resize, MLM, ABSA, and TASK 015
+evaluation/demo scripts. TASK 015 test artifacts are also local/gitignored and
+can be reproduced with `scripts/t015_final_eval.py` and `t015_gradio_app.py`. Play raw data remains in the repository as immutable source-of-truth
 evidence, with
 checksums.
 
@@ -1160,15 +1322,25 @@ Amharic/Afaan Oromoo ABSA:
   validation checks passed), with TensorBoard events and run artifacts under
   `runs/t011_mlm/`;
 - a locally saved **custom ABSA head checkpoint** full-fine-tuned for 4 epochs
-  (selected epoch 2) on the 2,161 Play `train` reviews and evaluated only on
-  the 463 Play `validation` reviews (frozen test unused). Draft-label
-  validation results: aspect macro F1 **0.3331** (default) / **0.4014**
-  (tuned; optimistic), gold-conditioned sentiment macro F1 **0.7395**,
-  end-to-end pair macro F1 **0.2020** / **0.2292**; **174/174** validation
-  checks passed, with TensorBoard and error artifacts under `runs/t012_absa/`.
+  (selected epoch 2) on the 2,161 Play `train` reviews and evaluated on the
+  463 Play `validation` reviews (validation draft-label aspect macro F1
+  **0.3331** default / **0.4014** tuned; gold-conditioned sentiment macro F1
+  **0.7395**; pair macro F1 **0.2020 / 0.2292**; 174/174 checks passed);
+- a **frozen-test evaluation** of that unchanged checkpoint with two separate
+  views: all 463 reviews with AI draft labels (default aspect micro/macro F1
+  **0.4064 / 0.2898**, gold-conditioned sentiment macro F1 **0.7432**, pair
+  micro/macro F1 **0.3405 / 0.2035**) and the 54 verified student-audited rows
+  (aspect **0.3111 / 0.2740**, gold-conditioned sentiment **0.7260 / 0.6547**,
+  pair **0.2333 / 0.1870**), plus tuned-threshold results, confusion matrices,
+  baselines, per-language/aspect breakdowns, and error analysis;
+- a **local Gradio 6.34.0 demonstration** (`scripts/t015_gradio_app.py`) showing
+  raw/normalized text, tokenizer pieces/IDs, default/tuned predictions,
+  probabilities, truncation/error handling, and limitations; the smoke test
+  passed deterministic fixed-example and local API-roundtrip checks.
 
-The next approved stages must use the 54 verified student-audited rows and
-disclose that the remaining test labels are draft, evaluate the saved custom
-ABSA heads on the frozen test split with those caveats at the final evaluation
-stage, continue label cleanup with native speakers where possible, and provide
-an interactive Gradio demonstration.
+The remaining work requires separate approval: native-speaker/taxonomy label
+verification and gold-set construction (starting with `product_quality` and
+rare aspects), further model or calibration improvements selected strictly on
+validation, evidence-span support if required, and optional online deployment.
+No claim of native-speaker-gold performance should be made from the current
+draft or single-student-audited test results.

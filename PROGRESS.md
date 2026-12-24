@@ -1082,6 +1082,153 @@ resize, ABSA head training, or Gradio work was done in this task.
   draft-label caveat, followed by the Gradio demo task. Requires separate user
   approval; do not start without it.
 
+---
+
+## TASK 015 — Frozen-Test Evaluation, Error Analysis, and Gradio Demo
+
+**Status:** Completed — validated, awaiting user review and commit approval
+**Date:** 2026-12-26
+**Stage:** Phase 1 → Step 9 final evaluation and Step 10 local demo
+**Depends on:** TASK 010A split (`split_v1`); TASK 012 checkpoint/report; TASK 013 student audit
+
+### What was done
+
+- Note: TASK 014 (AI second-pass label review/retraining) was abandoned because
+  the token budget was exhausted during calibration; no TASK 014 labels or
+  checkpoint exist. TASK 015 evaluated only the existing TASK 012 checkpoint
+  with unchanged labels, thresholds, split, and preprocessing.
+- Implemented `scripts/t015_final_eval.py` and
+  `configs/t015_final_eval_demo.toml` with commands `validate`, `run
+  --overwrite`, and `check`. The tool validates protected input/checkpoint
+  hashes, runs deterministic CPU inference on the frozen 463-row test split,
+  evaluates full draft labels and the 54 verified student-audited rows
+  separately, applies fixed default (`0.5`) and validation-tuned thresholds,
+  computes per-aspect/per-language metrics, confusion matrices, baselines, and
+  bounded error examples, and writes a manifest.
+- Implemented `scripts/t015_gradio_app.py` with `serve` and `smoke` commands. It
+  loads the local TASK 012 checkpoint and supports raw/normalized text, selected
+  complex-word and full-input token pieces/IDs, default and tuned predictions,
+  aspect/sentiment probabilities, truncation and error notices, and empty-input
+  handling. Installed `gradio==6.34.0` in `.venv` and recorded it in
+  `requirements.txt`/`requirements.lock`; dependency resolution forced
+  `tomlkit` 0.15.3 → 0.14.0 (Gradio requires `<0.15.0`).
+- Added `docs/research/13_final_evaluation.md` and
+  `docs/research/14_gradio_demo.md` and updated `README.md`,
+  `docs/final_report.md`, and `TASK.md`.
+- Follow-up (2026-12-27, user-requested presentation refinement): replaced the
+  repeated draft/audit/ground-truth/evidence disclaimers in the visible Gradio
+  interface with one concise research-prototype notice pointing to the project
+  report; removed the redundant per-result notice and evidence-span caveat from
+  rendered results; kept all factual evaluation/label limitations in the
+  reports and markdown documentation. `docs/presentation/` was not modified.
+  Reran validation/evaluation and smoke checks; metrics are unchanged.
+- Follow-up (2026-12-27, demo title): renamed the Gradio title from
+  `Ethiopian ABSA — TASK 015 Demo` to
+  `Ethiopian ABSA — Aspect-Based Sentiment Analysis Demo`; regenerated
+  evaluation/smoke artifacts and updated hashes. Metrics and prediction output
+  digest are unchanged.
+
+### Results
+
+- Full 463-review draft-labeled view (261 aspect rows; 330 `am`, 78 `om`, 55
+  `mixed`):
+  - Default 0.5: aspect micro/macro F1 `0.4064/0.2898`, gold-conditioned
+    sentiment accuracy/macro F1 `0.8276/0.7432`, end-to-end pair micro/macro F1
+    `0.3405/0.2035`.
+  - Validation-tuned: aspect micro/macro F1 `0.4165/0.2726`, pair micro/macro
+    F1 `0.3603/0.1772`; gold-conditioned sentiment unchanged.
+  - Default aspect micro P/R `0.2887/0.6858`; tuned `0.3663/0.4828`. Mean
+    predicted aspects/review fell from `1.3391` to `0.7430`. Exact
+    aspect-presence match was 230/463 default and 259/463 tuned.
+- Student-audited 54 verified rows (73 aspect rows; `am` 40, `om` 8, `mixed` 6;
+  6 `unsure` rows excluded):
+  - Default 0.5: aspect micro/macro F1 `0.3111/0.2740`, gold-conditioned
+    sentiment accuracy/macro F1 `0.7260/0.6547`, pair micro/macro F1
+    `0.2333/0.1870`.
+  - Validation-tuned: aspect micro/macro F1 `0.2963/0.2268`, pair micro/macro
+    F1 `0.2667/0.1802`; gold-conditioned sentiment unchanged.
+- Gold-aspect sentiment confusion matrices (`positive, negative, neutral`):
+  - Full draft: `[[78,16,1],[6,126,10],[2,10,12]]`; F1 positive `0.8619`,
+    negative `0.8571`, neutral `0.5106`.
+  - Audited: `[[25,5,4],[4,24,3],[1,3,4]]`; F1 positive `0.7813`, negative
+    `0.7619`, neutral `0.4211`.
+- Error records (not unique reviews):
+  - Full default: 82 aspect FN / 441 aspect FP / 29 sentiment errors (552
+    total); tuned: 135/218/17 (370 total).
+  - Audited default: 45/79/7 (131 total); tuned: 53/42/2 (97 total).
+  - Error artifacts cap displayed examples at 8 per category; full counts are
+    retained.
+- Oracle-aspect majority-sentiment (negative) baseline pair micro/macro F1 is
+  `0.5441/0.2820` (full draft) and `0.4247/0.2816` (audited); all-no-aspect
+  baseline is 0. The model is below the oracle-aspect sentiment baseline on pair
+  micro F1 because aspect detection errors dominate.
+- Rare/ambiguous aspects: `product_quality` has 2 draft / 15 audited support and
+  is never predicted (F1 0); `delivery_experience` has 3 support in both views
+  and is not learned. Per-description hypotheses and errors include threshold
+  suppression of `payment_experience`/`reliability`, polarity inversion on
+  mixed praise/complaint reviews, and aspect spillover in code-switched text.
+- Smoke test passed all checks with Gradio 6.34.0 (`gradio_client` local API
+  roundtrip, fixed Amharic/Oromo/mixed examples, raw/normalized output,
+  tokenizer tokens/IDs, truncation, empty input, exception handling, and
+  deterministic repeated output). Long-input check: 2,559 chars / 722
+  untruncated tokens → 128 model tokens, truncated. Fixed-example observations
+  including the model not matching the project illustration are recorded in
+  `docs/research/14_gradio_demo.md`.
+
+### Files created/modified
+
+- `configs/t015_final_eval_demo.toml`
+- `scripts/t015_final_eval.py`, `scripts/t015_gradio_app.py`
+- `requirements.txt`, `requirements.lock`
+- `docs/research/13_final_evaluation.md`, `docs/research/14_gradio_demo.md`
+- `TASK.md`, `PROGRESS.md`, `README.md`, `docs/final_report.md`
+- Local/gitignored outputs: `runs/t015_final_eval/` (full/audited
+  predictions/errors/metrics, `final_evaluation_report.json`, `manifest.json`,
+  `gradio_smoke.json`)
+
+### Validation and test results
+
+- `scripts/t015_final_eval.py validate`, `run --overwrite`, and `check` all
+  passed; `check` verified 9 outputs with no failures and protected inputs
+  unchanged. Detailed-metric/report/error consistency checks were added and
+  passed.
+- Two full runs produced byte-identical outputs for all eight deterministic
+  artifacts (predictions, error JSONL, detailed metrics JSON). Report/manifest
+  differ only by timestamps/runtime.
+- `py_compile` passed for `scripts/t015_final_eval.py` and
+  `scripts/t015_gradio_app.py`.
+- `gradio_smoke.json` status `passed`, all checks true; Gradio 6.34.0,
+  deterministic digest
+  `4c58b895497876f2806d95fd575ed67b1d26f579fcbf84fd4c2c3b90f4f9f550`.
+- Key hashes: config
+  `fa7e77e41cab4834884e848a93cf65b7e5b3da763e76428ce2e2f5230d66b94f`;
+  evaluation report
+  `0bc2f07346f67dc384dbd8e0399762740717adec368619fe84c3449ac958ee63`;
+  manifest `95e594c98e85b8e16cbf0dbf980a2cd8cac10badc6b4dae78ccdb203a3a6afdb`;
+  smoke
+  `2cf1403d77f0851bf4b934e59c85919bc489d292d1e028b78bd9ff07807e000c`.
+
+### Known limitations
+
+- Full-test metrics are against AI-drafted labels; 403 test labels remain
+  un-audited. The 54 verified rows are one-student, hard-case-enriched, and not
+  native-speaker gold; 6 unsure rows are excluded.
+- `product_quality` label ambiguity remains (TASK 013 added many generic-review
+  labels), and sparse aspect support makes several per-aspect metrics unstable.
+- Tuned thresholds inherit validation-selection optimism and were not tuned on
+  test; tuned results lower macro aspect F1 on both test views.
+- Model predicts aspects/sentiments only, with no evidence spans; neutral
+  sentiment is weak; CPU/128-token truncation applies; no retraining occurred.
+- Demo is local-only; no online deployment/screenshots; Gradio added a web
+  dependency stack and forced the recorded `tomlkit` downgrade.
+
+### Next recommended task
+
+- Require explicit user approval before any next task or commit. Recommended
+  next step: native-speaker/taxonomy label review and gold-set construction
+  (starting with `product_quality`/rare aspects), then model/calibration
+  improvements selected strictly on validation before any new held-out claim.
+
 
 
 
