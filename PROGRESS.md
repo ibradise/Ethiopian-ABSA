@@ -1300,6 +1300,32 @@ resize, ABSA head training, or Gradio work was done in this task.
 - No checkpoint weights, reports, or data were modified. No commit, push, or
   Hugging Face upload was performed.
 
+---
+
+## Follow-up — Hugging Face Publication and Model-Card Cleanup (2026-12-28)
+
+**Status:** Completed — published to Hugging Face and synced to both GitHub repositories
+
+### What changed
+
+- Published the 27-file `models/` collection (~1.89 GiB) to the public Hugging
+  Face model repository `ibradise/ethiopian-absa-models`, preserving all four
+  checkpoint folders.
+- Updated the root model card's download examples from the `<hf-user>`
+  placeholder to `ibradise`, and removed group-number attribution and
+  final-course wording from the model cards.
+- Synced identical model-card wording across both GitHub repositories and
+  refreshed the Hugging Face cards in commit `c2ba6b3`.
+
+### Validation
+
+- Verified all 27 local `models/` files exist remotely with matching sizes;
+  Hugging Face's `.gitattributes` is the only extra remote file.
+- Checked the remote root and subfolder model cards for the removed group
+  references and confirmed none remain.
+- Verified both GitHub repositories have identical model-card files and clean
+  working trees after pushing.
+
 
 
 

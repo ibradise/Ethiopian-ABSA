@@ -19,8 +19,7 @@ library_name: pytorch
 
 Aspect-Based Sentiment Analysis (ABSA) model collection for **Amharic** and
 **Afaan Oromoo** customer reviews of Ethiopian mobile-banking applications
-(Telebirr, Commercial Bank of Ethiopia/CBE) and e-commerce platforms. This is
-the final project model collection (2026).
+(Telebirr, Commercial Bank of Ethiopia/CBE) and e-commerce platforms.
 
 The selected inference path is `t012_absa_heads/`, which is built on the
 selected MLM-adapted encoder in `afriberta_mlm_adapted/`. The collection also
@@ -136,7 +135,7 @@ banking, financial, or moderation system.
 ## Repository layout and download
 
 This collection is arranged to be published as a single Hugging Face model
-repository (for example `<hf-user>/ethiopian-absa-models`) that preserves the
+repository (for example `ibradise/ethiopian-absa-models`) that preserves the
 subfolders:
 
 ```text
@@ -153,7 +152,7 @@ co-located with their checkpoints. After publication, download the collection
 with the Hugging Face CLI:
 
 ```bash
-hf download <hf-user>/ethiopian-absa-models \
+hf download ibradise/ethiopian-absa-models \
   --repo-type model \
   --local-dir models
 ```
